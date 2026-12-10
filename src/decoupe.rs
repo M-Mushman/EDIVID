@@ -97,12 +97,65 @@ pub fn phrases(analyses: &[(String, Arc<Analyse>)]) -> Vec<Phrase> {
     res
 }
 
-/// Phrases du projet : les phrases soudées à la main sont réunies (sous la clé de la première), puis les
-/// corrections de texte sont appliquées.
+/// Phrases coupées à la main : chaque phrase d'origine se coupe avant les mots qui commencent aux instants notés.
+/// Le premier morceau garde la clé d'origine, les suivants prennent `<clé d'origine>+<rang du mot>` : aucune autre
+/// phrase ne change de clé, leurs décisions restent valables.
+pub fn fragmenter(brutes: Vec<Phrase>, coupures: &std::collections::BTreeMap<String, Vec<f64>>) -> Vec<Phrase> {
+    let mut res = Vec::new();
+    for ph in brutes {
+        let mut rangs: Vec<usize> = coupures
+            .get(&ph.cle)
+            .map(|ts| ts.iter().filter_map(|t| ph.mots.iter().position(|m| m.t0 >= t - 0.001)).filter(|&j| j > 0).collect())
+            .unwrap_or_default();
+        if rangs.is_empty() {
+            res.push(ph);
+            continue;
+        }
+        rangs.sort_unstable();
+        rangs.dedup();
+        let mut bornes = vec![0];
+        bornes.extend(rangs);
+        bornes.push(ph.mots.len());
+        let mut fin_prec = ph.t0 - ph.silence_avant;
+        for w in bornes.windows(2) {
+            let mots = ph.mots[w[0]..w[1]].to_vec();
+            let (t0, t1) = (mots[0].t0, mots[mots.len() - 1].t1);
+            res.push(Phrase {
+                cle: if w[0] == 0 { ph.cle.clone() } else { format!("{}+{}", ph.cle, w[0]) },
+                rush: ph.rush.clone(),
+                t0,
+                t1,
+                silence_avant: ((t0 - fin_prec) * 100.0).round() / 100.0,
+                db: mots.iter().map(|m| m.db).fold(f64::MIN, f64::max),
+                texte: recoller(&mots.iter().map(|m| m.mot.as_str()).collect::<Vec<_>>()),
+                mots,
+                fusionnees: vec![],
+            });
+            fin_prec = t1;
+        }
+    }
+    res
+}
+
+/// Phrases du découpage, coupées à la main, avant soudure et correction.
+pub fn phrases_coupees(p: &Projet, analyses: &[(String, Arc<Analyse>)]) -> Vec<Phrase> {
+    fragmenter(phrases(analyses), &p.coupures)
+}
+
+/// Clé d'origine d'un morceau de phrase coupée, et rang de son premier mot dans la phrase d'origine.
+pub fn origine_morceau(cle: &str) -> (String, usize) {
+    match cle.rsplit_once('+').and_then(|(b, r)| r.parse::<usize>().ok().map(|r| (b, r))) {
+        Some((b, r)) => (b.to_string(), r),
+        None => (cle.to_string(), 0),
+    }
+}
+
+/// Phrases du projet : coupées à la main, puis les phrases soudées sont réunies (sous la clé de la première), enfin
+/// les corrections de texte sont appliquées.
 pub fn phrases_projet(p: &Projet, analyses: &[(String, Arc<Analyse>)]) -> Vec<Phrase> {
     let mut ps: Vec<Phrase> = Vec::new();
     let mut souder = false;
-    for ph in phrases(analyses) {
+    for ph in phrases_coupees(p, analyses) {
         match ps.last_mut() {
             Some(prec) if souder && prec.rush == ph.rush => {
                 prec.t1 = ph.t1;
@@ -1281,7 +1334,7 @@ mod tests {
         let s = 1.3f64;
         Grille {
             source: (3840.0, 2160.0),
-            haut: 0.0,
+            utile: Rect { x: 0.0, y: 0.0, w: 3840.0, h: 2160.0 },
             base: (3840.0, 2160.0),
             niveaux: (0..niveaux).map(|k| s.powi(k as i32)).collect(),
             plafond: s.powi(niveaux as i32 - 1),
@@ -1313,6 +1366,30 @@ mod tests {
         assert_eq!(e(&["moment-là"]), vec![9, 10]);
         assert_eq!(e(&["Pluie"]), vec![8]);
         assert!(e(&["sous la neige"]).is_empty());
+    }
+
+    #[test]
+    fn coupure_a_la_main() {
+        let mots: Vec<Mot> = ["un", "deux", "trois", "quatre", "cinq"]
+            .iter()
+            .enumerate()
+            .map(|(i, m)| Mot { t0: i as f64, t1: i as f64 + 0.8, mot: m.to_string(), db: -20.0 })
+            .collect();
+        let ph = Phrase { cle: "r:3".into(), rush: "r".into(), t0: 0.0, t1: 4.8, silence_avant: 0.5, db: -20.0,
+                          texte: "un deux trois quatre cinq".into(), mots, fusionnees: vec![] };
+        let mut c = std::collections::BTreeMap::new();
+        c.insert("r:3".to_string(), vec![3.0, 2.0, 9.0]);
+        let f = fragmenter(vec![ph.clone()], &c);
+        let cles: Vec<&str> = f.iter().map(|x| x.cle.as_str()).collect();
+        assert_eq!(cles, ["r:3", "r:3+2", "r:3+3"]);
+        assert_eq!(f[1].texte, "trois");
+        assert_eq!((f[2].t0, f[2].t1), (3.0, 4.8));
+        assert!((f[1].silence_avant - 0.2).abs() < 1e-9);
+        assert_eq!(origine_morceau("r:3+3"), ("r:3".to_string(), 3));
+        assert_eq!(origine_morceau("r:3"), ("r:3".to_string(), 0));
+        // Une phrase sans coupure, ou coupée avant son premier mot, reste entière.
+        c.insert("r:3".to_string(), vec![0.0]);
+        assert_eq!(fragmenter(vec![ph], &c).len(), 1);
     }
 
     #[test]

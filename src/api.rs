@@ -85,6 +85,7 @@ pub fn routes(etat: EtatPartage) -> Router {
         .route("/api/projets/{id}/accroche", post(changer_accroche))
         .route("/api/projets/{id}/chapitre", post(changer_chapitre))
         .route("/api/projets/{id}/fusion", post(fusionner))
+        .route("/api/projets/{id}/coupure", post(couper_phrase))
         .route("/api/projets/{id}/incrustations", post(ajouter_incrustation))
         .route("/api/projets/{id}/incrustations/{iid}", delete(retirer_incrustation).post(modifier_incrustation))
         .route("/api/projets/{id}/commentaire", post(commenter))
@@ -205,6 +206,7 @@ async fn creer_projet(State(etat): State<EtatPartage>, entetes: axum::http::Head
         postprod: Default::default(),
         corrections: Default::default(),
         fusions: vec![],
+        coupures: Default::default(),
         exports: vec![],
         habillage: vec![],
         generique: Default::default(),
@@ -870,6 +872,97 @@ async fn fusionner(State(etat): State<EtatPartage>, Path(id): Path<String>, Json
     })
     .await?;
     Ok(Json(json!({"fait": true})))
+}
+
+#[derive(Deserialize)]
+struct Coupure {
+    cle: String,
+    /// Début (temps du rush) du mot qui ouvre la seconde moitié.
+    t: f64,
+}
+
+/// Coupe une phrase en deux avant un mot (la tête de lecture, ou le mot choisi). La seconde moitié garde les choix de
+/// la phrase (rythme, cadre, mouvement), sans transition d'entrée ; ses mots retirés, forcés ou en emphase la suivent.
+async fn couper_phrase(State(etat): State<EtatPartage>, Path(id): Path<String>, Json(c): Json<Coupure>) -> Reponse {
+    let p = etat.projet(&id).await?;
+    let analyses = etat.analyses_du_projet(&p).await?;
+    let ps = decoupe::phrases_projet(&p, &analyses);
+    let ph = ps.iter().find(|x| x.cle == c.cle).cloned().ok_or_else(|| refus("phrase introuvable"))?;
+    // L'interface reçoit les temps arrondis au centième.
+    let k = ph.mots.iter().position(|m| m.t0 >= c.t - 0.006).filter(|&k| k > 0)
+        .ok_or_else(|| refus("placez la coupe entre deux mots de la phrase, pas à son bord"))?;
+    let tk = ph.mots[k].t0;
+    // Morceaux d'origine qui composent la phrase affichée, et le mot d'origine le plus proche de la coupe (le texte
+    // corrigé peut avoir un autre nombre de mots).
+    let membres: Vec<&String> = std::iter::once(&ph.cle).chain(&ph.fusionnees).collect();
+    let brutes = decoupe::phrases_coupees(&p, &analyses);
+    let morceaux: Vec<&crate::modele::Phrase> = membres.iter().filter_map(|m| brutes.iter().find(|b| &&b.cle == m)).collect();
+    let mut proche = (0usize, 0usize, f64::MAX);
+    for (a, b) in morceaux.iter().enumerate() {
+        for (j, m) in b.mots.iter().enumerate() {
+            let e = (m.t0 - tk).abs();
+            if e < proche.2 {
+                proche = (a, j, e);
+            }
+        }
+    }
+    let (a, j, _) = proche;
+    if morceaux.is_empty() || (a == 0 && j == 0) {
+        return Err(refus("placez la coupe entre deux mots de la phrase, pas à son bord"));
+    }
+    let base = morceaux[a];
+    let (origine, rang0) = decoupe::origine_morceau(&base.cle);
+    let nouvelle = if j == 0 { base.cle.clone() } else { format!("{origine}+{}", rang0 + j) };
+    let t_coupe = base.mots[j].t0;
+    let precedent = if j == 0 { morceaux[a - 1].cle.clone() } else { String::new() };
+    let base_cle = base.cle.clone();
+    let reponse = nouvelle.clone();
+    etat.modifier(&id, move |p| {
+        if j == 0 {
+            // La coupe tombe sur une soudure : on la défait.
+            p.fusions.retain(|x| x != &precedent);
+        } else {
+            let ts = p.coupures.entry(origine.clone()).or_default();
+            ts.push(t_coupe);
+            ts.sort_by(|x, y| x.total_cmp(y));
+            ts.dedup_by(|x, y| (*x - *y).abs() < 0.001);
+            // Le morceau coupé était soudé à son suivant : c'est désormais sa seconde moitié qui l'est.
+            for f in p.fusions.iter_mut().filter(|f| **f == base_cle) {
+                *f = nouvelle.clone();
+            }
+        }
+        if p.corrections.contains_key(&ph.cle) {
+            let mots: Vec<&str> = ph.mots.iter().map(|m| m.mot.as_str()).collect();
+            p.corrections.insert(ph.cle.clone(), mots[..k].join(" "));
+            p.corrections.insert(nouvelle.clone(), mots[k..].join(" "));
+        }
+        for inc in p.incrustations.iter_mut().filter(|i| i.phrase == ph.cle && ph.t0 + i.decalage >= tk - 0.01) {
+            inc.decalage = (ph.t0 + inc.decalage - tk).max(0.0);
+            inc.phrase = nouvelle.clone();
+        }
+        if let Some(m) = p.montage.as_mut() {
+            if let Some(d) = m.phrases.iter_mut().find(|d| d.cle == ph.cle) {
+                let avant = |v: &Vec<usize>| v.iter().copied().filter(|&i| i < k).collect::<Vec<_>>();
+                let apres = |v: &Vec<usize>| v.iter().filter(|&&i| i >= k).map(|i| i - k).collect::<Vec<_>>();
+                let n = Decision {
+                    cle: nouvelle.clone(),
+                    transition: None,
+                    transition_choisie: None,
+                    masques: apres(&d.masques),
+                    forces: apres(&d.forces),
+                    emphase: d.emphase.as_ref().map(apres),
+                    ..d.clone()
+                };
+                d.masques = avant(&d.masques);
+                d.forces = avant(&d.forces);
+                d.emphase = d.emphase.as_ref().map(avant);
+                m.phrases.retain(|x| x.cle != n.cle);
+                m.phrases.push(n);
+            }
+        }
+    })
+    .await?;
+    Ok(Json(json!({"fait": true, "cle": reponse})))
 }
 
 async fn changer_phrase(State(etat): State<EtatPartage>, Path(id): Path<String>, Json(c): Json<ChangementPhrase>) -> Reponse {
@@ -2010,7 +2103,7 @@ struct Correction {
 async fn corriger_phrase(State(etat): State<EtatPartage>, Path(id): Path<String>, Json(c): Json<Correction>) -> Reponse {
     let p = etat.projet(&id).await?;
     let analyses = etat.analyses_du_projet(&p).await?;
-    let origine = decoupe::phrases(&analyses).into_iter().find(|ph| ph.cle == c.cle).ok_or_else(|| anyhow!("phrase introuvable"))?;
+    let origine = decoupe::phrases_coupees(&p, &analyses).into_iter().find(|ph| ph.cle == c.cle).ok_or_else(|| anyhow!("phrase introuvable"))?;
     let texte: String = c.texte.split_whitespace().collect::<Vec<_>>().join(" ");
     let cle = c.cle.clone();
     let avant = decoupe::phrases_projet(&p, &analyses).into_iter().find(|ph| ph.cle == c.cle).map(|ph| ph.mots.len()).unwrap_or(0);

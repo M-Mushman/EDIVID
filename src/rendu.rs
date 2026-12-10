@@ -1613,6 +1613,10 @@ pub fn empreinte_finale(p: &Projet) -> String {
                    p.medias.iter().map(|m| [&m.id, &m.fichier]).collect::<Vec<_>>(), p.rushs.iter().map(|r| &r.id).collect::<Vec<_>>()]);
     let mut h = std::collections::hash_map::DefaultHasher::new();
     v.to_string().hash(&mut h);
+    // Les coupures à la main ne comptent que s'il y en a : l'empreinte des projets sans coupure ne change pas.
+    if !p.coupures.is_empty() {
+        json!(p.coupures).to_string().hash(&mut h);
+    }
     format!("{:016x}", h.finish())
 }
 
@@ -1636,6 +1640,10 @@ pub fn empreinte(p: &Projet) -> String {
                    p.medias.iter().map(|m| [&m.id, &m.fichier]).collect::<Vec<_>>(), p.rushs.iter().map(|r| &r.id).collect::<Vec<_>>()]);
     let mut h = std::collections::hash_map::DefaultHasher::new();
     v.to_string().hash(&mut h);
+    // Les coupures à la main ne comptent que s'il y en a : l'empreinte des projets sans coupure ne change pas.
+    if !p.coupures.is_empty() {
+        json!(p.coupures).to_string().hash(&mut h);
+    }
     format!("{:016x}", h.finish())
 }
 

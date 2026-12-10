@@ -53,6 +53,9 @@ pub struct Projet {
     /// Phrases soudées à la suivante (clé de la première) : la transcription coupait une phrase en deux.
     #[serde(default)]
     pub fusions: Vec<String>,
+    /// Phrases coupées à la main, par clé de phrase d'origine : débuts (temps du rush) des mots où elle se coupe.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub coupures: std::collections::BTreeMap<String, Vec<f64>>,
     /// Versions exportées du rendu final.
     #[serde(default)]
     pub exports: Vec<Export>,

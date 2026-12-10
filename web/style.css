@@ -703,12 +703,8 @@ a.btn { text-decoration: none; }
 .texte .mot.affiche { font-weight: 700; }
 .texte .mot.masque { color: var(--texte-3); text-decoration: line-through; text-decoration-color: var(--texte-3); }
 .texte .mot.hors { color: var(--texte-3); }
-.texte .mot.emphase, .editeur-st .emphase { background: color-mix(in srgb, #ffe500 55%, transparent); color: var(--texte); border-radius: 3px; padding: 0 1px; }
+.texte .mot.emphase, .barre-texte .emphase, .menu-contexte .emphase { background: color-mix(in srgb, #ffe500 55%, transparent); color: var(--texte); border-radius: 3px; padding: 0 1px; }
 .texte .mot.choisi { outline: 2px solid var(--accent); outline-offset: 1px; background: var(--accent-doux); }
-.phrase.edition-st { background: var(--surface-2); outline: 1px dashed var(--accent); outline-offset: -1px; }
-.phrase.edition-st .texte { user-select: none; line-height: 1.9; }
-.editeur-st { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
-.editeur-st .btn b, .editeur-st .btn .emphase { font-size: 13px; min-width: 14px; text-align: center; }
 .partie { display: flex; align-items: center; gap: 8px; padding: 10px 8px 4px; border-top: 1px solid var(--bord); margin-top: 6px; }
 .partie .etiquette-accroche { margin: 0; color: var(--accent); white-space: nowrap; }
 .partie .titre-partie { margin: 0; padding: 5px 9px; font-weight: 700; font-size: 13.5px; flex: 1; min-width: 0; }
@@ -719,8 +715,8 @@ button.temps { border: 0; background: transparent; padding: 2px 0 0; cursor: poi
 button.temps svg { width: 14px; height: 14px; }
 button.temps .ic-lecture, button.temps .ic-pause { display: none; color: var(--accent); }
 .phrase:hover button.temps .ic-lecture, .phrase.joue button.temps .ic-lecture { display: inline-flex; }
-.phrases.en-lecture .phrase.joue button.temps .ic-lecture { display: none; }
-.phrases.en-lecture .phrase.joue button.temps .ic-pause { display: inline-flex; }
+.en-lecture .phrase.joue button.temps .ic-lecture { display: none; }
+.en-lecture .phrase.joue button.temps .ic-pause { display: inline-flex; }
 button.temps:hover { color: var(--accent); }
 
 /* ---------- ambiances sonores ---------- */
@@ -795,3 +791,56 @@ button.temps .horloge.rush { font-style: italic; opacity: .75; }
 .lecteur:fullscreen.vertical { height: 100vh; }
 .reglage.desactive { opacity: .6; }
 .segments button:disabled { opacity: .4; cursor: not-allowed; }
+
+/* ---------- panneau 3 : barre d'outils du texte, choix, menu, plein écran ---------- */
+.barre-texte { display: flex; flex-direction: column; gap: 5px; padding: 6px 8px; margin: 0 0 6px; border: 1px solid var(--bord);
+  border-radius: 10px; background: var(--surface-2); }
+.barre-texte .rangee { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
+.barre-texte .sep { width: 1px; align-self: stretch; background: var(--bord); margin: 2px 5px; }
+.barre-texte .groupe-titre { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--texte-3); margin-right: 2px; }
+.barre-texte .btn.petit { min-height: 28px; padding: 3px 7px; }
+.barre-texte .btn.petit.icone { width: 30px; padding: 0; justify-content: center; }
+.barre-texte .btn b, .barre-texte .btn s, .barre-texte .btn .emphase { font-size: 14px; min-width: 12px; text-align: center; }
+.barre-texte .btn.actif { color: var(--accent); background: var(--accent-doux); }
+.barre-texte .btn:disabled { opacity: .38; }
+.barre-texte .temps-barre { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--texte-2); min-width: 38px; }
+.barre-texte .reglage-barre { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--texte-3); margin-right: 4px; }
+.barre-texte .reglage-barre select { max-width: 150px; }
+.carte.maximise .barre-texte .reglage-barre select { max-width: 240px; }
+.barre-texte .info { font-size: 12px; color: var(--texte-2); gap: 8px; }
+.barre-texte .cible.choisie { color: var(--accent); font-weight: 650; }
+.barre-texte .legende { display: inline-flex; gap: 8px; font-size: 11.5px; color: var(--texte-2); }
+.barre-texte .legende .hors { color: var(--texte-3); }
+.barre-texte .legende s { color: var(--texte-3); }
+.bt-lecture .ic-pause, .bt-lecture .ic-lecture { display: inline-flex; }
+.bt-lecture .ic-pause { display: none; }
+.en-lecture .bt-lecture .ic-lecture { display: none; }
+.en-lecture .bt-lecture .ic-pause { display: inline-flex; }
+.phrase .texte { cursor: pointer; }
+.phrase.choisie { background: var(--accent-doux); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.phrase.choisie .boutons { opacity: 1; }
+.puce.fixe { cursor: default; }
+.puce.fixe:hover { border-color: var(--bord); color: var(--texte-2); }
+.puce.fixe.auto { color: var(--texte-3); border-style: dashed; }
+.puce.fixe.respiration:hover { color: var(--respiration); } .puce.fixe.rafale:hover { color: var(--alerte); } .puce.fixe.impact:hover { color: var(--impact); }
+.menu-contexte { position: fixed; z-index: 70; background: var(--surface); border: 1px solid var(--bord); border-radius: 11px; box-shadow: var(--ombre-forte);
+  padding: 5px; width: 300px; max-height: calc(100vh - 16px); overflow-y: auto; display: flex; flex-direction: column; }
+.menu-contexte .titre { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--texte-3); padding: 7px 9px 3px; }
+.menu-contexte .options { display: flex; flex-wrap: wrap; gap: 4px; padding: 2px 8px 5px; }
+.menu-contexte .options button { border: 1px solid var(--bord); background: var(--surface); border-radius: 999px; padding: 2px 9px; font: inherit; font-size: 12.5px;
+  cursor: pointer; color: var(--texte-2); }
+.menu-contexte .options button:hover { border-color: var(--accent); color: var(--accent); }
+.menu-contexte .options button.actif { background: var(--accent); border-color: var(--accent); color: var(--accent-texte); }
+.menu-contexte .item { display: flex; align-items: center; gap: 9px; border: 0; background: transparent; padding: 7px 9px; border-radius: 7px; cursor: pointer;
+  font: inherit; font-size: 13.5px; text-align: left; color: var(--texte); }
+.menu-contexte .item:hover:not(:disabled) { background: var(--surface-2); }
+.menu-contexte .item:disabled { opacity: .4; cursor: default; }
+.menu-contexte .item svg { width: 15px; height: 15px; color: var(--texte-2); flex: none; }
+.menu-contexte .item .signe { width: 15px; text-align: center; flex: none; }
+.menu-contexte hr { border: 0; border-top: 1px solid var(--bord); margin: 4px 0; }
+/* Plein écran du texte : la carte couvre la page, la vidéo continue de jouer derrière (barre : lecture, cut). */
+.carte.maximise { position: fixed !important; inset: 10px; z-index: 45; contain: none !important; min-height: 0 !important; max-height: none;
+  display: flex; flex-direction: column; box-shadow: 0 0 0 100vmax rgba(10, 10, 20, .45), var(--ombre-forte); }
+.carte.maximise > .carte-corps { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.carte.maximise .phrases { max-height: none !important; flex: 1; min-height: 0; }
+.carte.maximise .phrase .texte { font-size: 16px; line-height: 1.55; }
