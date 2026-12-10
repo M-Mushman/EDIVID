@@ -414,7 +414,7 @@ async function afficherAccueil() {
   const etapes = [
     ['Déposez vos rushs', "Une vidéo entière ou plusieurs prises, directement depuis l'iPhone (HEVC, HDR acceptés)."],
     ['EDIVID les analyse', 'Transcription mot à mot, repérage du visage et des silences.'],
-    ['Le LLM monte', "Il coupe, choisit les zooms et le rythme, puis relit son propre montage."],
+    ['Le LLM monte', "Il coupe, choisit les zooms et le style de coupe, puis relit son propre montage."],
     ['Vous ajustez', 'En discutant avec lui ou d’un clic, puis vous exportez la vidéo finale.'],
   ];
   remplir($app, h('div', { class: 'accueil' },
@@ -1769,10 +1769,10 @@ function dessinerCommentaire(etape = 'saisie') {
 
 const NOMS_REGIME = { rafale: 'Rafale', impact: 'Impact', respiration: 'Respiration' };
 const NOMS_CADRE = { large: 'Plan large', moyen: 'Plan moyen', visage: 'Gros plan', yeux: 'Yeux' };
-const AIDE_REGIME = 'Rythme de la phrase, sans toucher au cadre — Rafale : coupes serrées, un plan sur deux resserré d’un cran. '
+const AIDE_REGIME = 'Style de coupe de la phrase, sans toucher au cadre — Rafale : coupes serrées, un plan sur deux resserré d’un cran. '
   + 'Impact : coupe sèche, l’image pousse vers le visage pendant le plan. Respiration : les silences sont gardés, le plan est tenu.';
-const NOMS_MOUVEMENT = { auto: 'Mouvement selon le rythme', fixe: 'Fixe', pousse: 'Zoom avant continu', punch: 'Punch à chaque coupe' };
-const AIDE_MOUVEMENT = 'Mouvement de l’image pendant la phrase — Selon le rythme : zoom avant continu pour un Impact, punch pour une Rafale (si les réglages Zoom qui avance et Recadrer à chaque coupe sont allumés). '
+const NOMS_MOUVEMENT = { auto: 'Mouvement selon le style de coupe', fixe: 'Fixe', pousse: 'Zoom avant continu', punch: 'Punch à chaque coupe' };
+const AIDE_MOUVEMENT = 'Mouvement de l’image pendant la phrase — Selon le style de coupe : zoom avant continu pour un Impact, punch pour une Rafale (si les réglages Zoom qui avance et Recadrer à chaque coupe sont allumés). '
   + 'Fixe : aucun zoom. Zoom avant continu : un seul mouvement vers le visage sur toute la phrase. Punch : un plan sur deux resserré d’un cran.';
 const NOMS_TRANSITION = { auto: 'Auto', coupe: 'Aucune (coupe franche)', flash: 'Flash blanc', fondu: 'Fondu au noir', zoom: 'Zoom', glisse: 'Glissé flou', glitch: 'Glitch' };
 const AIDE_TRANSITION = 'Transition au début de la phrase. Auto : celle du LLM ou du réglage général, au début de chaque partie. Aucune : coupe franche, sans effet.';
@@ -1897,7 +1897,7 @@ function texte_style_sous_titres() {
 // met à l'écran, S les barre, E les surligne, et on voit le résultat tout de suite.
 
 const REGLAGES_PHRASES = [
-  { champ: 'regime', libelle: 'Rythme', noms: NOMS_REGIME, aide: AIDE_REGIME, lire: (d) => d.regime },
+  { champ: 'regime', libelle: 'Style de coupe', noms: NOMS_REGIME, aide: AIDE_REGIME, lire: (d) => d.regime },
   { champ: 'cadre', libelle: 'Cadre', noms: NOMS_CADRE, aide: AIDE_CADRE, lire: (d) => d.cadre },
   { champ: 'mouvement', libelle: 'Mouvement', noms: NOMS_MOUVEMENT, aide: AIDE_MOUVEMENT, lire: (d) => d.mouvement || 'auto' },
   { champ: 'transition', libelle: 'Transition', noms: NOMS_TRANSITION, aide: AIDE_TRANSITION, lire: (d) => d.transition_choisie || 'auto' },
@@ -2582,7 +2582,7 @@ function dessinerPhrases() {
         'aria-pressed': E.maximise ? 'true' : 'false', onclick: (e) => { e.stopPropagation(); basculerMaximise(); } }, icone(E.maximise ? 'reduire' : 'agrandir'))),
     h('div', { class: 'carte-corps' },
       phrases.length === 0 ? h('p', { class: 'muet petit', style: { margin: 0 } }, 'La transcription apparaîtra ici après l’analyse.')
-        : !monte ? h('div', { class: 'aide', style: { marginBottom: '10px' } }, icone('info'), h('span', {}, 'Voici ce qui est dit dans vos rushs. Proposez un montage : le LLM décidera, phrase par phrase, ce qu’il garde, le rythme et le cadre.'))
+        : !monte ? h('div', { class: 'aide', style: { marginBottom: '10px' } }, icone('info'), h('span', {}, 'Voici ce qui est dit dans vos rushs. Proposez un montage : le LLM décidera, phrase par phrase, ce qu’il garde, le style de coupe et le cadre.'))
           : null,
       E.noeuds.barreTexte,
       phrases.length ? zoneRemplacer() : null,
