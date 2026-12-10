@@ -175,16 +175,22 @@ function logo() {
   return h('span', { class: 'logo' }, h('span', { class: 'logo-marque' }, icone('lecture')), 'EDIVID');
 }
 
-function fenetre(titre, contenu, { large = false, largeur = null } = {}) {
-  const fermer = () => voile.remove();
+function fenetre(titre, contenu, { large = false, largeur = null, quandFerme = null } = {}) {
+  let ferme = false;
+  const fermer = () => {
+    if (ferme) return;
+    ferme = true;
+    voile.remove();
+    document.removeEventListener('keydown', echap);
+    quandFerme?.();
+  };
+  const echap = (e) => { if (e.key === 'Escape') fermer(); };
   const voile = h('div', { class: 'voile', onclick: (e) => { if (e.target === voile) fermer(); } },
     h('div', { class: 'carte fenetre', role: 'dialog', 'aria-modal': 'true', style: largeur ? { width: `min(${largeur}, 100%)` } : large ? { width: 'min(760px, 100%)' } : null },
       h('div', { class: 'fenetre-tete' }, h('h2', {}, titre),
         h('button', { class: 'btn icone fantome', title: 'Fermer', onclick: fermer }, icone('fermer'))),
       typeof contenu === 'function' ? contenu(fermer) : contenu));
-  document.addEventListener('keydown', function echap(e) {
-    if (e.key === 'Escape') { fermer(); document.removeEventListener('keydown', echap); }
-  });
+  document.addEventListener('keydown', echap);
   document.body.append(voile);
   return fermer;
 }
@@ -298,7 +304,6 @@ const E = {
   // Panneau 3 : phrases choisies, mots choisis (par phrase), texte en plein écran, texte qui suit la lecture.
   selPhrases: new Set(),
   ancrePh: null,
-  selMots: new Map(),
   maximise: lire('edivid_texte_max') === '1',
   suiviAuto: lire('edivid_suivi') !== '0',
   progression: null,
@@ -1597,6 +1602,7 @@ function suivreLecture() {
   E.instantSrc = srcT;
   if (E.noeuds.tempsBarre) E.noeuds.tempsBarre.textContent = minutes(t);
   if (cle && srcT !== null) marquerMot(cle, srcT);
+  if (E.editeur && srcT !== null && (cle === E.editeur.cle || E.lecteur === 'origine')) E.editeur.marquer(srcT);
 }
 
 /**
@@ -1813,10 +1819,10 @@ function ligneAccroche() {
       h('div', { class: 'puces-accroche' }, cles.map((c) => {
         const ph = E.vue.phrases.find((x) => x.cle === c);
         return h('span', { class: 'puce-accroche' },
-          h('span', { class: 'texte', title: 'Clic : écouter l’accroche — double-clic : corriger le texte de cette phrase',
+          h('span', { class: 'texte', title: 'Clic : écouter l’accroche — double-clic : éditer le texte et les sous-titres de cette phrase',
             onclick: () => { if (!affiches.length) { toast('Mettez l’aperçu à jour pour écouter cette accroche.'); return; }
               if (E.lecteur === 'origine') changerLecteur('apercu'); setTimeout(() => { E.noeuds.video.currentTime = debut + 0.01; E.noeuds.video.play(); }, 50); },
-            ondblclick: () => { E.edition = c; dessinerPhrases(); E.noeuds.listePhrases.querySelector(`[data-cle="${CSS.escape(c)}"]`)?.scrollIntoView({ block: 'center' }); } },
+            ondblclick: () => ouvrirEditeur(ph) },
           `« ${ph?.texte || '…'} »`),
           h('button', { class: 'puce-retirer', title: 'Retirer cette phrase de l’accroche', 'aria-label': 'Retirer de l’accroche',
             onclick: () => changerAccroche(cles.filter((x) => x !== c)) }, icone('fermer')));
@@ -1845,19 +1851,33 @@ function tempsPhrase(ph) {
  *  surligné = en emphase, barré = retiré à la main, grisé = coupé au montage (hésitation, silence). Le programme,
  *  recalculé par le serveur à chaque changement, fait foi : une phrase dont aucun mot ne passe à l'écran n'y figure
  *  pas, ses mots sont donc tous barrés ou grisés (et non affichés comme du texte ordinaire). */
+function reglesMots(ph) {
+  const d = ph.decision || {};
+  const base = new Map(E.programme?.sous_titres?.[ph.cle] || []);
+  return {
+    base,
+    masques: new Set(d.masques || []),
+    forces: new Set(d.forces || []),
+    emphase: new Set(d.emphase || [...base].filter(([, fort]) => fort).map(([i]) => i)),
+  };
+}
+
+/** État d'un mot : barré s'il est retiré à la main, gras s'il passe à l'écran (sous-titre du programme, ou affiché à
+ *  la main), grisé si le montage le coupe. La même règle sert à la liste et à l'éditeur. */
+function etatMotSt(r, i) {
+  return r.masques.has(i) ? 'masque' : r.base.has(i) || r.forces.has(i) ? 'affiche' : 'hors';
+}
+
 function motsPhrase(ph, zone) {
-  const st = new Map(E.programme?.sous_titres?.[ph.cle] || []);
-  const masques = new Set(ph.decision?.masques || []);
-  const choisis = E.selMots.get(ph.cle);
+  const r = reglesMots(ph);
   const morceaux = [];
   ph.mots.forEach(([, , m], i) => {
     if (i && !/^['’-]/.test(m)) morceaux.push(' ');
-    const etat = st.has(i) ? 'affiche' : masques.has(i) ? 'masque' : 'hors';
+    const etat = etatMotSt(r, i);
     const classes = ['mot', etat];
-    if (st.get(i)) classes.push('emphase');
-    if (choisis?.has(i)) classes.push('choisi');
+    if (r.emphase.has(i)) classes.push('emphase');
     morceaux.push(h('span', { class: classes.join(' '), 'data-i': i,
-      title: etat === 'masque' ? 'Retiré des sous-titres' : etat === 'hors' ? 'Coupé au montage (hésitation, silence) : « G » le force à l’écran' : '' }, m));
+      title: etat === 'masque' ? 'Retiré des sous-titres' : etat === 'hors' ? 'Coupé au montage (hésitation, silence)' : '' }, m));
   });
   zone.dataset.mots = '1';
   return morceaux;
@@ -1871,10 +1891,10 @@ function texte_style_sous_titres() {
 
 // ------------------------------------------------------------------ outils du texte (panneau 3)
 //
-// Une seule barre d'outils, comme celle d'un traitement de texte, et un seul menu (clic droit, ou ⋯) : tous deux
-// lisent la même liste d'actions et agissent sur la même cible. Cible : les phrases choisies (clic dans la marge,
-// Ctrl+clic, Maj+clic), sinon la phrase en cours de lecture. Les outils de sous-titres agissent sur les mots choisis
-// à la souris (on glisse sur le texte, comme dans un traitement de texte).
+// La liste : un clic choisit une phrase (Ctrl+clic, Maj+clic : plusieurs), un double-clic ouvre l'éditeur de la
+// phrase, le clic droit ouvre un menu court. La barre d'outils du panneau règle les phrases choisies (ou celle qui
+// joue). Les sous-titres se règlent dans l'éditeur, comme dans un traitement de texte : on choisit des mots, G les
+// met à l'écran, S les barre, E les surligne, et on voit le résultat tout de suite.
 
 const REGLAGES_PHRASES = [
   { champ: 'regime', libelle: 'Rythme', noms: NOMS_REGIME, aide: AIDE_REGIME, lire: (d) => d.regime },
@@ -1893,7 +1913,6 @@ function phrasesVisibles() {
 function phrasesCibles() {
   const ps = E.vue.phrases;
   if (E.selPhrases.size) return ps.filter((ph) => E.selPhrases.has(ph.cle));
-  if (E.selMots.size) return ps.filter((ph) => E.selMots.has(ph.cle));
   const ph = E.phraseJouee && ps.find((x) => x.cle === E.phraseJouee);
   return ph ? [ph] : [];
 }
@@ -1903,9 +1922,7 @@ function valeurCommune(gardees, r) {
   return v.size === 1 ? [...v][0] : null;
 }
 
-function nbMotsChoisis() { return [...E.selMots.values()].reduce((s, x) => s + x.size, 0); }
-
-/** Clic dans la marge : cette phrase seule. Ctrl+clic : l'ajouter ou la retirer. Maj+clic : toutes jusqu'à elle. */
+/** Clic : cette phrase seule. Ctrl+clic : l'ajouter ou la retirer. Maj+clic : toutes jusqu'à elle. */
 function choisirPhrase(cle, { ajouter = false, plage = false } = {}) {
   const ordre = phrasesVisibles().map((ph) => ph.cle);
   if (plage && E.ancrePh && ordre.includes(E.ancrePh) && ordre.includes(cle)) {
@@ -1924,45 +1941,12 @@ function choisirPhrase(cle, { ajouter = false, plage = false } = {}) {
 function viderSelection() {
   E.selPhrases = new Set();
   E.ancrePh = null;
-  E.selMots = new Map();
-  const s = getSelection();
-  if (s && !s.isCollapsed && E.noeuds.listePhrases?.contains(s.anchorNode)) s.removeAllRanges();
   montrerSelection();
 }
 
 function montrerSelection() {
   E.noeuds.listePhrases?.querySelectorAll('.phrase[data-cle]').forEach((el) => el.classList.toggle('choisie', E.selPhrases.has(el.dataset.cle)));
-  montrerMots();
   majBarreTexte();
-}
-
-function montrerMots() {
-  E.noeuds.listePhrases?.querySelectorAll('.texte .mot').forEach((el) => {
-    const cle = el.closest('.phrase')?.dataset.cle;
-    el.classList.toggle('choisi', !!E.selMots.get(cle)?.has(Number(el.dataset.i)));
-  });
-}
-
-/** Mots couverts par la sélection de la souris dans le texte, par phrase. */
-function lireSelectionMots() {
-  const liste = E.noeuds.listePhrases;
-  const s = getSelection();
-  if (!liste || !s || s.isCollapsed || !s.rangeCount) return null;
-  const res = new Map();
-  for (let r = 0; r < s.rangeCount; r++) {
-    const rg = s.getRangeAt(r);
-    if (!liste.contains(rg.commonAncestorContainer)) continue;
-    liste.querySelectorAll('.phrase[data-cle] .texte .mot').forEach((el) => {
-      if (!rg.intersectsNode(el)) return;
-      // Un mot effleuré au bord de la sélection n'en fait pas partie.
-      if (el.contains(rg.startContainer) && rg.startOffset >= (rg.startContainer.length || 0)) return;
-      if (el.contains(rg.endContainer) && rg.endOffset === 0) return;
-      const cle = el.closest('.phrase').dataset.cle;
-      if (!res.has(cle)) res.set(cle, new Set());
-      res.get(cle).add(Number(el.dataset.i));
-    });
-  }
-  return res.size ? res : null;
 }
 
 /** Une action à la fois : elle attend le serveur puis recharge le texte, la suivante part de l'état à jour. */
@@ -1985,68 +1969,23 @@ function appliquerAuxPhrases(phrases, changement) {
   });
 }
 
-/** Sous-titres des mots choisis : afficher (gras), retirer (barré), emphase (surligné), tout remettre. */
-function reglerMots(action) {
-  // Les mots choisis ; sans mot choisi, tous les mots des phrases visées.
-  const entiere = !E.selMots.size;
-  const cibles = (entiere ? phrasesCibles().map((ph) => [ph, new Set(ph.mots.map((_, i) => i))])
-    : [...E.selMots].map(([cle, rangs]) => [E.vue.phrases.find((x) => x.cle === cle), rangs])).filter(([ph]) => ph?.decision?.garder);
-  if (!cibles.length) { toast('Choisissez une phrase gardée, ou des mots (glissez la souris sur le texte).'); return; }
-  return enChaine(async () => {
-    for (const [ph, rangs] of cibles) {
-      const d = ph.decision;
-      const st = new Map(E.programme?.sous_titres?.[ph.cle] || []);
-      const masques = new Set(d.masques || []);
-      const forces = new Set(d.forces || []);
-      const c = [...rangs];
-      let changement;
-      if (action === 'afficher' && entiere) {
-        // Toute la phrase : on remet les mots retirés, sans forcer ceux que le montage coupe (hésitations, silences).
-        c.forEach((i) => masques.delete(i));
-        changement = { masques: [...masques] };
-      } else if (action === 'afficher') {
-        c.forEach((i) => { masques.delete(i); if (!st.has(i)) forces.add(i); });
-        changement = { masques: [...masques], forces: [...forces] };
-      } else if (action === 'retirer') {
-        c.forEach((i) => { masques.add(i); forces.delete(i); });
-        changement = { masques: [...masques], forces: [...forces] };
-      } else {
-        const emphase = new Set(d.emphase || [...st].filter(([, fort]) => fort).map(([i]) => i));
-        const tous = c.every((i) => emphase.has(i));
-        c.forEach((i) => (tous ? emphase.delete(i) : emphase.add(i)));
-        changement = { emphase: [...emphase] };
-      }
-      await api('POST', `/api/projets/${E.projetId}/phrase`, { cle: ph.cle, ...changement });
-    }
-  });
-}
-
-/** Où couper : avant le premier mot choisi (une seule phrase), sinon à la tête de lecture, entre deux mots. */
-function pointDeCoupe() {
-  if (E.selMots.size === 1) {
-    const [cle, rangs] = [...E.selMots][0];
-    const ph = E.vue.phrases.find((x) => x.cle === cle);
-    const k = Math.min(...rangs);
-    if (ph?.mots?.length && k > 0) return { ph, k };
-  }
+/** Cut à la tête de lecture : entre deux mots de la phrase qui joue. */
+function scinder() {
   const ph = E.vue.phrases.find((x) => x.cle === E.phraseJouee);
   const t = E.instantSrc;
-  if (!ph?.mots?.length || t == null) return null;
-  const k = ph.mots.findIndex(([a, b]) => (a + b) / 2 >= t);
-  return k > 0 ? { ph, k } : null;
-}
-
-function scinder() {
-  const c = pointDeCoupe();
-  if (!c) {
-    toast('Arrêtez la lecture au milieu d’une phrase (entre deux mots), ou choisissez le mot qui ouvrira la seconde moitié.');
+  const k = ph?.mots?.length && t != null ? ph.mots.findIndex(([a, b]) => (a + b) / 2 >= t) : -1;
+  if (k <= 0) {
+    toast('Arrêtez la lecture au milieu d’une phrase, entre deux mots. Dans l’éditeur d’une phrase (double-clic), on peut aussi couper avant un mot choisi.');
     return;
   }
+  return couperAvant(ph, k);
+}
+
+function couperAvant(ph, k) {
   E.noeuds.video?.pause();
   return enChaine(async () => {
-    await api('POST', `/api/projets/${E.projetId}/coupure`, { cle: c.ph.cle, t: c.ph.mots[c.k][0] });
-    E.selMots = new Map();
-    toast(`Phrase coupée en deux avant « ${c.ph.mots[c.k][2]} ».`, 'ok');
+    await api('POST', `/api/projets/${E.projetId}/coupure`, { cle: ph.cle, t: ph.mots[k][0] });
+    toast(`Phrase coupée en deux avant « ${ph.mots[k][2]} ».`, 'ok');
   });
 }
 
@@ -2072,17 +2011,13 @@ function soudurePossible(cibles) {
   return { libelle: 'Souder des phrases', raison: 'Choisissez les phrases à souder.' };
 }
 
-/** Toutes les actions du texte, avec leur état : la barre et le menu les dessinent chacun à leur façon. */
+/** Actions sur les phrases, avec leur état : la barre et le menu les dessinent chacun à leur façon. */
 function actionsTexte() {
   const p = E.vue.projet;
   const monte = !!p.montage;
   const cibles = phrasesCibles();
   const gardees = cibles.filter((ph) => ph.decision?.garder);
   const un = cibles.length === 1 ? cibles[0] : null;
-  const mots = nbMotsChoisis();
-  const surQuoi = mots ? 'les mots choisis' : gardees.length > 1 ? 'tous les mots des phrases choisies' : 'tous les mots de la phrase';
-  const sansCible = 'Choisissez une phrase (clic) ou des mots (glisser sur le texte).';
-  const peutMots = monte && (mots > 0 || gardees.length > 0);
   const accroche = clesAccroche();
   const toutesAccroche = gardees.length > 0 && gardees.every((ph) => accroche.includes(ph.cle));
   const toutesCoupees = cibles.length > 0 && cibles.every((ph) => ph.decision && !ph.decision.garder);
@@ -2091,44 +2026,32 @@ function actionsTexte() {
   const ps = E.vue.phrases;
   const prec = un && ps[ps.indexOf(un) - 1];
   const partie = un && (p.montage?.chapitres || []).some((c) => c.cle === un.cle);
-  // « Tout remettre » vise les phrases des mots choisis, sinon la cible.
-  const pourMots = E.selMots.size ? [...E.selMots.keys()].map((c) => ps.find((x) => x.cle === c)).filter(Boolean) : gardees;
-  const avecRetires = pourMots.filter((ph) => ph.decision?.masques?.length);
-  const avecEmphase = pourMots.filter((ph) => ph.decision?.emphase);
-  const aucune = 'Choisissez une phrase : clic dans sa marge, ou lancez la lecture.';
+  const aucune = 'Choisissez une phrase : clic sur son texte.';
+  const une = 'Choisissez une seule phrase.';
   return [
-    { cle: 'scinder', groupe: 'lecture', icone: 'trancher', court: 'Cut ici', libelle: 'Couper la phrase en deux ici',
-      titre: 'Faire un cut : la phrase est coupée en deux à la tête de lecture (ou avant le premier mot choisi). Chaque moitié se règle ensuite à part.',
-      actif: monte && (!!E.phraseJouee || E.selMots.size === 1), faire: scinder },
-    { cle: 'afficher', groupe: 'mots', court: h('b', {}, 'G'), libelle: 'Afficher en sous-titre', titre: peutMots ? `Mettre à l’écran ${surQuoi} (gras)` : sansCible,
-      actif: peutMots, faire: () => reglerMots('afficher') },
-    { cle: 'retirer', groupe: 'mots', court: h('s', {}, 'S'), libelle: 'Retirer des sous-titres', titre: peutMots ? `Retirer des sous-titres ${surQuoi} (barré) : ils restent dits dans la vidéo` : sansCible,
-      actif: peutMots, faire: () => reglerMots('retirer') },
-    { cle: 'emphase', groupe: 'mots', court: h('span', { class: 'emphase' }, 'E'), libelle: 'Emphase', titre: peutMots ? `Donner ou retirer l’emphase à ${surQuoi} (surligné)` : sansCible,
-      actif: peutMots, faire: () => reglerMots('emphase') },
-    { cle: 'tout', groupe: 'mots', icone: 'relancer', libelle: 'Remettre les mots retirés', titre: avecRetires.length ? 'Remettre dans les sous-titres les mots retirés à la main' : 'Aucun mot retiré à la main dans cette phrase',
-      actif: monte && avecRetires.length > 0, faire: () => appliquerAuxPhrases(avecRetires, { masques: [] }) },
-    { cle: 'emphaseLlm', groupe: 'mots', icone: 'etincelles', libelle: 'Revenir à l’emphase du LLM', barre: false,
-      actif: monte && avecEmphase.length > 0, faire: () => appliquerAuxPhrases(avecEmphase, { emphase_auto: true }) },
-    { cle: 'souder', groupe: 'phrases', icone: 'lien', libelle: soudure.libelle, titre: soudure.raison || soudure.libelle, actif: monte && !!soudure.faire, faire: soudure.faire },
-    { cle: 'souderPrec', groupe: 'phrases', icone: 'haut', libelle: 'Souder à la phrase précédente', barre: false,
+    { cle: 'editer', icone: 'crayon', libelle: 'Éditer le texte et les sous-titres…', titre: un ? 'Ouvrir l’éditeur de la phrase (ou double-clic sur son texte)' : une,
+      actif: !!un, faire: () => ouvrirEditeur(un) },
+    { cle: 'ecouter', icone: 'lecture', libelle: 'Écouter', titre: un ? 'Écouter cette phrase' : une, barre: false, actif: !!un, faire: () => allerALaPhrase(un.cle) },
+    { cle: 'scinder', icone: 'trancher', court: 'Cut ici', libelle: 'Couper la phrase à la tête de lecture',
+      titre: 'Faire un cut : la phrase qui joue est coupée en deux à la tête de lecture. Chaque moitié se règle ensuite à part.',
+      menu: false, actif: monte && !!E.phraseJouee, faire: scinder },
+    { cle: 'souder', icone: 'lien', libelle: soudure.libelle, titre: soudure.raison || soudure.libelle, actif: monte && !!soudure.faire, faire: soudure.faire },
+    { cle: 'souderPrec', icone: 'haut', libelle: 'Souder à la phrase précédente', barre: false,
       actif: monte && !!prec && prec.rush === un?.rush, faire: () => enChaine(() => api('POST', `/api/projets/${E.projetId}/fusion`, { cle: un.cle, sens: 'precedente' })) },
-    { cle: 'separer', groupe: 'phrases', icone: 'separer', libelle: 'Séparer la phrase soudée', titre: soudees.length ? 'Défaire la soudure' : 'Aucune phrase soudée dans la cible',
+    { cle: 'separer', icone: 'separer', libelle: 'Séparer la phrase soudée', titre: soudees.length ? 'Défaire la soudure' : 'Aucune phrase soudée dans la cible',
       actif: monte && soudees.length > 0, faire: () => enChaine(async () => { for (const ph of soudees) await api('POST', `/api/projets/${E.projetId}/fusion`, { cle: ph.cle, sens: 'separer' }); }) },
-    { cle: 'garder', groupe: 'phrases', icone: toutesCoupees ? 'plus' : 'ciseaux', libelle: toutesCoupees ? 'Rétablir dans le montage' : 'Retirer du montage',
+    { cle: 'garder', icone: toutesCoupees ? 'plus' : 'ciseaux', libelle: toutesCoupees ? 'Rétablir dans le montage' : 'Retirer du montage',
       titre: cibles.length ? (toutesCoupees ? 'Remettre ces phrases dans le montage' : 'Retirer ces phrases du montage (elles restent dans la liste, barrées)') : aucune,
-      actif: cibles.length > 0, faire: () => appliquerAuxPhrases(cibles, { garder: toutesCoupees }) },
-    { cle: 'accroche', groupe: 'phrases', icone: 'etoile', libelle: toutesAccroche ? 'Retirer de l’accroche' : 'Ajouter à l’accroche',
+      actif: monte && cibles.length > 0, faire: () => appliquerAuxPhrases(cibles, { garder: toutesCoupees }) },
+    { cle: 'accroche', icone: 'etoile', libelle: toutesAccroche ? 'Retirer de l’accroche' : 'Ajouter à l’accroche',
       titre: gardees.length ? 'L’accroche reprend ces phrases en ouverture de la vidéo' : aucune, actif: monte && gardees.length > 0,
       faire: () => enChaine(() => api('POST', `/api/projets/${E.projetId}/accroche`, { cles: toutesAccroche
         ? accroche.filter((c) => !gardees.some((ph) => ph.cle === c))
         : [...accroche, ...gardees.map((ph) => ph.cle).filter((c) => !accroche.includes(c))] })) },
-    { cle: 'partie', groupe: 'phrases', icone: 'signet', libelle: 'Commencer une partie ici', titre: un ? (partie ? 'Une partie commence déjà à cette phrase' : 'Une partie titrée commence à cette phrase') : 'Choisissez une seule phrase',
+    { cle: 'partie', icone: 'signet', libelle: 'Commencer une partie ici', titre: un ? (partie ? 'Une partie commence déjà à cette phrase' : 'Une partie titrée commence à cette phrase') : une,
       actif: monte && !!un && !partie, faire: () => enChaine(() => api('POST', `/api/projets/${E.projetId}/chapitre`, { cle: un.cle, titre: 'Nouvelle partie' })) },
-    { cle: 'incrustation', groupe: 'phrases', icone: 'baguette', libelle: 'Ajouter une incrustation…', titre: un ? 'Image, GIF, vidéo ou effet posé sur cette phrase' : 'Choisissez une seule phrase',
+    { cle: 'incrustation', icone: 'baguette', libelle: 'Ajouter une incrustation…', titre: un ? 'Image, GIF, vidéo ou effet posé sur cette phrase' : une,
       actif: monte && !!un, faire: () => dialogueIncrustation(un) },
-    { cle: 'corriger', groupe: 'phrases', icone: 'crayon', libelle: 'Corriger le texte…', titre: un ? 'Orthographe, mot mal transcrit' : 'Choisissez une seule phrase',
-      actif: !!un, faire: () => { E.edition = un.cle; E.selMots = new Map(); dessinerPhrases(); } },
   ];
 }
 
@@ -2139,16 +2062,30 @@ function boutonAction(a, { texte = false } = {}) {
   a.icone ? icone(a.icone) : null, avecTexte ? (a.court || a.libelle) : null);
 }
 
-const AIDE_BARRE = 'Clic sur une phrase : la choisir ; Ctrl+clic ou Maj+clic : plusieurs. Glisser sur le texte : choisir des mots. '
-  + '▶ : écouter. Double-clic : corriger le texte. Clic droit : tous les outils. Échap : tout désélectionner.';
+/** Menus déroulants des réglages d'une phrase (rythme, cadre, mouvement, transition) pour des phrases gardées. */
+function selectsReglages(gardees, changer) {
+  return REGLAGES_PHRASES.map((r) => {
+    const val = valeurCommune(gardees, r);
+    const jouee = r.champ === 'transition' && gardees.length === 1 ? transitionJouee(gardees[0].cle) : null;
+    const noms = r.champ === 'transition' && gardees.length === 1
+      ? { ...r.noms, auto: `Entrée auto : ${jouee ? NOMS_TRANSITION[jouee] || jouee : 'coupe franche'}` } : r.noms;
+    return h('label', { class: 'reglage-barre', title: `${r.libelle} — ${r.aide}` },
+      h('span', {}, r.libelle),
+      h('select', { class: `puce ${r.champ === 'regime' && val ? val : ''}`, disabled: !gardees.length || E.occupeTexte,
+        onchange: (e) => changer({ [r.champ]: e.target.value }) },
+      val === null ? h('option', { value: '', selected: true, disabled: true }, gardees.length ? 'mixte' : '—') : null,
+      Object.entries(noms).map(([k, l]) => h('option', { value: k, selected: k === val }, l))));
+  });
+}
+
+const AIDE_BARRE = 'Clic sur une phrase : la choisir ; Ctrl+clic ou Maj+clic : plusieurs. Double-clic : éditer son texte et ses sous-titres. '
+  + '▶ : écouter. Clic droit : menu. Échap : tout désélectionner.';
 
 /** Barre d'outils permanente du panneau 3. */
 function barreTexte() {
-  const p = E.vue.projet;
-  const monte = !!p.montage;
+  const monte = !!E.vue.projet.montage;
   const v = E.noeuds.video;
-  const actions = actionsTexte();
-  const a = Object.fromEntries(actions.map((x) => [x.cle, x]));
+  const a = Object.fromEntries(actionsTexte().map((x) => [x.cle, x]));
   const cibles = phrasesCibles();
   const gardees = cibles.filter((ph) => ph.decision?.garder);
   const sep = () => h('span', { class: 'sep', 'aria-hidden': 'true' });
@@ -2160,38 +2097,26 @@ function barreTexte() {
     title: E.suiviAuto ? 'Le texte suit la lecture. Il s’arrête quelques secondes quand vous le faites défiler, et tant que des phrases sont choisies. Cliquer : texte immobile.'
       : 'Le texte reste immobile pendant la lecture. Cliquer : il suit la lecture.',
     onclick: () => { E.suiviAuto = !E.suiviAuto; stocker('edivid_suivi', E.suiviAuto ? '1' : '0'); E.defileManuel = 0; majBarreTexte(); } }, icone('cible'));
-  const selects = monte ? REGLAGES_PHRASES.map((r) => {
-    const val = valeurCommune(gardees, r);
-    const jouee = r.champ === 'transition' && gardees.length === 1 ? transitionJouee(gardees[0].cle) : null;
-    const noms = r.champ === 'transition' && gardees.length === 1
-      ? { ...r.noms, auto: `Entrée auto : ${jouee ? NOMS_TRANSITION[jouee] || jouee : 'coupe franche'}` } : r.noms;
-    return h('label', { class: 'reglage-barre', title: `${r.libelle} — ${r.aide}` },
-      h('span', {}, r.libelle),
-      h('select', { class: `puce ${r.champ === 'regime' && val ? val : ''}`, disabled: !gardees.length || E.occupeTexte,
-        onchange: (e) => appliquerAuxPhrases(gardees, { [r.champ]: e.target.value }) },
-      val === null ? h('option', { value: '', selected: true, disabled: true }, gardees.length ? 'mixte' : '—') : null,
-      Object.entries(noms).map(([k, l]) => h('option', { value: k, selected: k === val }, l))));
-  }) : [];
   const nb = E.selPhrases.size;
-  const mots = nbMotsChoisis();
   const jouee = E.vue.phrases.find((x) => x.cle === E.phraseJouee);
-  const nm = E.selMots.size;
   const cible = nb ? `${nb} phrase${nb > 1 ? 's' : ''} choisie${nb > 1 ? 's' : ''}`
-    : nm ? `Phrase${nm > 1 ? 's' : ''} des mots choisis`
-      : jouee ? `Phrase en cours (${minutes(jouee.t0)}) · clic droit : tous les outils` : 'Cliquez une phrase pour la choisir, Maj+clic pour plusieurs, clic droit pour les outils';
-  return h('div', { class: 'barre-texte', role: 'toolbar', 'aria-label': 'Outils du texte' },
+    : jouee ? `Phrase en cours (${minutes(jouee.t0)})` : 'Cliquez une phrase pour la choisir, double-cliquez pour l’éditer';
+  return h('div', { class: 'barre-texte', role: 'toolbar', 'aria-label': 'Outils des phrases' },
     h('div', { class: 'rangee' },
-      lecture, E.noeuds.tempsBarre, monte ? boutonAction(a.scinder, { texte: true }) : null, suivi,
-      monte ? [sep(), h('span', { class: 'groupe-titre' }, 'Sous-titres'), ['afficher', 'retirer', 'emphase', 'tout'].map((k) => boutonAction(a[k]))] : null,
-      sep(), (monte ? ['souder', 'separer', 'garder', 'accroche', 'partie', 'incrustation', 'corriger'] : ['corriger']).map((k) => boutonAction(a[k]))),
-    monte ? h('div', { class: 'rangee' }, selects) : null,
+      lecture, E.noeuds.tempsBarre, monte ? boutonAction(a.scinder, { texte: true }) : null, suivi, sep(),
+      boutonAction(a.editer, { texte: true }),
+      monte ? [sep(), ['souder', 'separer', 'garder', 'accroche', 'partie', 'incrustation'].map((k) => boutonAction(a[k]))] : null),
+    monte ? h('div', { class: 'rangee' }, selectsReglages(gardees, (c) => appliquerAuxPhrases(gardees, c))) : null,
     h('div', { class: 'rangee info' },
-      h('span', { class: `cible${nb || nm ? ' choisie' : ''}`, title: AIDE_BARRE }, cible),
-      mots ? h('span', { class: 'cible choisie' }, `· ${mots} mot${mots > 1 ? 's' : ''} choisi${mots > 1 ? 's' : ''}`) : null,
-      nb || mots ? h('button', { class: 'btn petit fantome', type: 'button', title: 'Tout désélectionner (Échap)', onclick: viderSelection }, 'Désélectionner') : null,
+      h('span', { class: `cible${nb ? ' choisie' : ''}`, title: AIDE_BARRE }, cible),
+      nb ? h('button', { class: 'btn petit fantome', type: 'button', title: 'Tout désélectionner (Échap)', onclick: viderSelection }, 'Désélectionner') : null,
       h('span', { class: 'espace' }),
-      monte ? h('span', { class: 'legende', title: `Les mots s’affichent partout de la même façon.${texte_style_sous_titres()}` },
-        h('b', {}, 'à l’écran'), h('span', { class: 'emphase' }, 'emphase'), h('s', {}, 'retiré'), h('span', { class: 'hors' }, 'coupé au montage')) : null));
+      monte ? legendeMots() : null));
+}
+
+function legendeMots() {
+  return h('span', { class: 'legende', title: `Les mots s’affichent partout de la même façon.${texte_style_sous_titres()}` },
+    h('b', {}, 'à l’écran'), h('span', { class: 'emphase' }, 'emphase'), h('s', {}, 'retiré'), h('span', { class: 'hors' }, 'coupé au montage'));
 }
 
 function majBarreTexte() {
@@ -2204,37 +2129,61 @@ function majBarreTexte() {
   E.noeuds.barreTexte = nouvelle;
 }
 
-/** Menu du clic droit (ou ⋯) : les mêmes actions que la barre, plus les réglages en pastilles. */
-function ouvrirMenuPhrases(x, y) {
+// ------------------------------------------------------------------ menus contextuels
+
+/** Menu flottant : entrées simples, et entrées à sous-menu (réglages) qui s'ouvrent au survol. */
+function ouvrirMenu(x, y, titre, entrees) {
   fermerMenuPhrases();
+  const item = (e) => {
+    if (e.sous) {
+      return h('div', { class: 'item sous', role: 'menuitem', tabindex: '0', 'aria-haspopup': 'menu' },
+        e.icone ? icone(e.icone) : h('span', { class: 'signe' }), h('span', { class: 'libelle' }, e.libelle),
+        e.valeur ? h('span', { class: 'valeur' }, e.valeur) : null, h('span', { class: 'fleche' }, '›'),
+        h('div', { class: 'sous-menu', role: 'menu' }, e.sous.map((o) => h('button', { type: 'button', class: `item${o.actif ? ' coche' : ''}`,
+          role: o.icone ? 'menuitem' : 'menuitemradio', 'aria-checked': o.icone ? null : (o.actif ? 'true' : 'false'),
+          onclick: () => { fermerMenuPhrases(); o.faire(); } }, o.icone ? icone(o.icone) : h('span', { class: 'signe' }, o.actif ? '✓' : ''), o.libelle))));
+    }
+    return h('button', { class: 'item', role: 'menuitem', type: 'button', disabled: e.desactive, title: e.titre || '',
+      onclick: () => { fermerMenuPhrases(); e.faire(); } }, e.icone ? icone(e.icone) : h('span', { class: 'signe' }, e.signe || ''), h('span', { class: 'libelle' }, e.libelle));
+  };
+  const menu = h('div', { class: 'menu-contexte', role: 'menu' },
+    titre ? h('div', { class: 'titre' }, titre) : null,
+    entrees.map((e) => (e === '-' ? h('hr') : item(e))));
+  document.body.append(menu);
+  const r = menu.getBoundingClientRect();
+  const gauche = Math.max(8, Math.min(x, innerWidth - r.width - 8));
+  menu.style.left = `${gauche}px`;
+  menu.style.top = `${Math.max(8, Math.min(y, innerHeight - r.height - 8))}px`;
+  // Les sous-menus s'ouvrent du côté où il reste de la place.
+  if (gauche + r.width + 230 > innerWidth) menu.classList.add('vers-gauche');
+  E.menuPhrases = menu;
+  menu.dehors = (ev) => { if (!menu.contains(ev.target)) fermerMenuPhrases(); };
+  setTimeout(() => document.addEventListener('mousedown', menu.dehors, true));
+}
+
+/** Clic droit sur des phrases : les actions utiles seulement, les réglages en sous-menus. */
+function ouvrirMenuPhrases(x, y) {
   const cibles = phrasesCibles();
   if (!cibles.length) return;
   const gardees = cibles.filter((ph) => ph.decision?.garder);
-  const actions = actionsTexte();
-  const item = (a) => h('button', { class: 'item', role: 'menuitem', type: 'button', disabled: !a.actif || E.occupeTexte, title: a.actif ? '' : (a.titre || ''),
-    onclick: () => { fermerMenuPhrases(); a.faire(); } },
-  a.icone ? icone(a.icone) : h('span', { class: 'signe' }, a.court), a.libelle);
-  const mots = nbMotsChoisis();
-  const extrait = (t) => (t.length > 46 ? `${t.slice(0, 44)}…` : t);
-  const menu = h('div', { class: 'menu-contexte', role: 'menu', 'aria-label': 'Outils des phrases choisies' },
-    h('div', { class: 'titre' }, cibles.length > 1 ? `${cibles.length} phrases choisies` : `« ${extrait(cibles[0].texte)} »`),
-    E.vue.projet.montage && gardees.length ? [h('div', { class: 'titre' }, mots ? `Sous-titres — ${mots} mot${mots > 1 ? 's' : ''} choisi${mots > 1 ? 's' : ''}` : 'Sous-titres — toute la phrase'),
-      actions.filter((a) => a.groupe === 'mots').map(item), h('hr')] : null,
-    E.vue.projet.montage && gardees.length ? REGLAGES_PHRASES.map((r) => {
-      const val = valeurCommune(gardees, r);
-      return [h('div', { class: 'titre', title: r.aide }, r.libelle),
-        h('div', { class: 'options' }, Object.entries(r.noms).map(([k, l]) => h('button', { type: 'button', class: k === val ? 'actif' : '', disabled: E.occupeTexte,
-          onclick: () => { fermerMenuPhrases(); appliquerAuxPhrases(gardees, { [r.champ]: k }); } }, l)))];
-    }) : null,
-    h('hr'),
-    actions.filter((a) => a.groupe !== 'mots' && (a.actif || a.cle !== 'souderPrec')).map(item));
-  document.body.append(menu);
-  const r = menu.getBoundingClientRect();
-  menu.style.left = `${Math.max(8, Math.min(x, innerWidth - r.width - 8))}px`;
-  menu.style.top = `${Math.max(8, Math.min(y, innerHeight - r.height - 8))}px`;
-  E.menuPhrases = menu;
-  menu.dehors = (e) => { if (!menu.contains(e.target)) fermerMenuPhrases(); };
-  setTimeout(() => document.addEventListener('mousedown', menu.dehors, true));
+  const a = Object.fromEntries(actionsTexte().map((v) => [v.cle, v]));
+  const extrait = (t) => (t.length > 40 ? `${t.slice(0, 38)}…` : t);
+  const action = (k) => (a[k].actif ? { icone: a[k].icone, libelle: a[k].libelle, faire: a[k].faire } : null);
+  const monte = !!E.vue.projet.montage;
+  const reglages = monte && gardees.length ? REGLAGES_PHRASES.map((r) => {
+    const val = valeurCommune(gardees, r);
+    return { libelle: r.libelle, valeur: val ? r.noms[val] : 'mixte',
+      sous: Object.entries(r.noms).map(([k, l]) => ({ libelle: l, actif: k === val, faire: () => appliquerAuxPhrases(gardees, { [r.champ]: k }) })) };
+  }) : [];
+  const groupe = (libelle, ic, cles) => {
+    const sous = cles.map(action).filter(Boolean);
+    return sous.length ? { libelle, icone: ic, sous } : null;
+  };
+  const entrees = [action('editer'), action('ecouter'), reglages.length ? '-' : null, ...reglages, '-',
+    action('garder'), groupe('Souder ou séparer', 'lien', ['souder', 'souderPrec', 'separer']),
+    groupe('Accroche, partie, incrustation', 'etoile', ['accroche', 'partie', 'incrustation'])]
+    .filter(Boolean).filter((e, i, t) => !(e === '-' && (i === t.length - 1 || t[i + 1] === '-')));
+  ouvrirMenu(x, y, cibles.length > 1 ? `${cibles.length} phrases choisies` : `« ${extrait(cibles[0].texte)} »`, entrees);
 }
 
 function fermerMenuPhrases() {
@@ -2243,6 +2192,223 @@ function fermerMenuPhrases() {
   document.removeEventListener('mousedown', m.dehors, true);
   m.remove();
   E.menuPhrases = null;
+}
+
+// ------------------------------------------------------------------ éditeur d'une phrase
+
+/**
+ * Éditeur d'une phrase, dans une fenêtre à sa mesure : barre d'outils fixe en haut, mots en grand.
+ * Choisir des mots : clic, glisser, Maj+clic (jusqu'à ce mot), Ctrl+clic (ajouter ou retirer).
+ * G : à l'écran. S : barré (retiré des sous-titres) ; S sur des mots tous barrés les remet. E : emphase.
+ * Chaque geste se voit tout de suite ; l'enregistrement suit en arrière-plan, dans l'ordre des gestes.
+ * Règle d'affichage (la même que la liste) : barré si retiré à la main ; gras s'il passe à l'écran (sous-titre
+ * du programme, ou affiché à la main) ; grisé si le montage le coupe (hésitation, silence).
+ */
+function ouvrirEditeur(ph) {
+  if (!ph) return;
+  fermerMenuPhrases();
+  E.noeuds.video?.pause();
+  const cle = ph.cle;
+  const monte = !!E.vue.projet.montage;
+  const etat = { choisis: new Set(), ancre: null, correction: false, enregistrement: Promise.resolve(), attente: 0 };
+  // État des mots, repris de la phrase et du programme au moment de l'ouverture (et après chaque correction).
+  const charger = () => {
+    const p = E.vue.phrases.find((x) => x.cle === cle);
+    if (!p) return false;
+    etat.ph = p;
+    const d = p.decision || {};
+    etat.gardee = !!d.garder;
+    Object.assign(etat, reglesMots(p));
+    etat.emphaseMain = !!d.emphase;
+    return true;
+  };
+  charger();
+  const etatMot = (i) => etatMotSt(etat, i);
+
+  const zone = h('div', { class: 'editeur-mots', 'aria-label': 'Mots de la phrase' });
+  const statut = h('span', { class: 'statut-enregistrement' });
+  const infoChoix = h('span', { class: 'cible' });
+  const barre = h('div', { class: 'barre-texte barre-editeur', role: 'toolbar', 'aria-label': 'Outils de la phrase' });
+  const corps = h('div', { class: 'editeur-phrase' }, barre, zone);
+
+  const enregistrer = (changement) => {
+    etat.attente++;
+    statut.textContent = 'Enregistrement…';
+    etat.enregistrement = etat.enregistrement.then(() => api('POST', `/api/projets/${E.projetId}/phrase`, { cle, ...changement }))
+      .then(() => { E.aMettreAJour = true; })
+      .catch((e) => toast(e.message, 'erreur'))
+      .finally(() => { if (--etat.attente === 0) statut.textContent = 'Enregistré'; });
+  };
+  const choix = () => [...etat.choisis].sort((x, y) => x - y);
+  const tous = (test) => choix().length > 0 && choix().every(test);
+
+  const appliquer = (action) => {
+    const c = choix();
+    if (!c.length) { toast('Choisissez d’abord des mots : clic sur un mot, ou glisser sur plusieurs.'); return; }
+    if (!etat.gardee) { toast('Cette phrase est retirée du montage : rétablissez-la pour régler ses sous-titres.'); return; }
+    if (action === 'afficher' || (action === 'retirer' && tous((i) => etat.masques.has(i)))) {
+      c.forEach((i) => { etat.masques.delete(i); if (!etat.base.has(i)) etat.forces.add(i); });
+      enregistrer({ masques: [...etat.masques], forces: [...etat.forces] });
+    } else if (action === 'retirer') {
+      c.forEach((i) => { etat.masques.add(i); etat.forces.delete(i); });
+      enregistrer({ masques: [...etat.masques], forces: [...etat.forces] });
+    } else if (action === 'emphase') {
+      const enlever = tous((i) => etat.emphase.has(i));
+      c.forEach((i) => (enlever ? etat.emphase.delete(i) : etat.emphase.add(i)));
+      etat.emphaseMain = true;
+      enregistrer({ emphase: [...etat.emphase] });
+    } else if (action === 'tout') {
+      etat.masques.clear();
+      enregistrer({ masques: [] });
+    }
+    dessiner();
+  };
+
+  const dessinerMots = () => {
+    remplir(zone, etat.ph.mots.map(([, , m], i) => [
+      i && !/^['’-]/.test(m) ? ' ' : null,
+      h('span', { class: ['mot', etatMot(i), etat.emphase.has(i) ? 'emphase' : '', etat.choisis.has(i) ? 'choisi' : ''].join(' '), 'data-i': i,
+        title: { masque: 'Retiré des sous-titres', hors: 'Coupé au montage (hésitation, silence) : G le met quand même à l’écran', affiche: 'À l’écran' }[etatMot(i)] }, m)]));
+  };
+
+  const dessinerBarre = () => {
+    const c = choix();
+    const n = c.length;
+    const g = monte && etat.gardee;
+    const presse = (test) => (n && c.every(test) ? 'true' : 'false');
+    const bouton = (contenu, libelle, titre, faire, actif, pressed) => h('button', { class: `btn petit${typeof contenu === 'string' ? '' : ' icone'} fantome`, type: 'button',
+      disabled: !actif, title: titre, 'aria-label': libelle, 'aria-pressed': pressed, onclick: faire }, contenu);
+    remplir(infoChoix, n ? `${n} mot${n > 1 ? 's' : ''} choisi${n > 1 ? 's' : ''}` : 'Clic sur un mot pour le choisir — glisser, ou Maj+clic, pour plusieurs');
+    remplir(barre,
+      h('div', { class: 'rangee' },
+        bouton(icone('lecture'), 'Écouter la phrase', 'Écouter la phrase (le mot prononcé se surligne)', () => allerALaPhrase(cle), true),
+        h('span', { class: 'sep' }),
+        h('span', { class: 'groupe-titre' }, 'Sous-titres'),
+        bouton(h('b', {}, 'G'), 'Afficher', 'G : mettre les mots choisis à l’écran (gras)', () => appliquer('afficher'), g && n > 0, presse((i) => etatMot(i) === 'affiche')),
+        bouton(h('s', {}, 'S'), 'Barrer', 'S : retirer les mots choisis des sous-titres (barré) ; s’ils sont déjà tous barrés, les remettre', () => appliquer('retirer'), g && n > 0, presse((i) => etat.masques.has(i))),
+        bouton(h('span', { class: 'emphase' }, 'E'), 'Emphase', 'E : donner ou retirer l’emphase (surligné)', () => appliquer('emphase'), g && n > 0, presse((i) => etat.emphase.has(i))),
+        bouton(icone('relancer'), 'Tout remettre', 'Remettre à l’écran tous les mots barrés de la phrase', () => appliquer('tout'), g && etat.masques.size > 0),
+        etat.emphaseMain ? bouton('Emphase du LLM', 'Emphase du LLM', 'Revenir aux mots forts choisis par le LLM', async () => {
+          enregistrer({ emphase_auto: true });
+          await etat.enregistrement; await rafraichir(); charger(); dessiner();
+        }, g) : null,
+        h('span', { class: 'sep' }),
+        bouton(icone('trancher'), 'Couper avant ce mot', 'Couper la phrase en deux avant le premier mot choisi', async () => {
+          const k = c[0];
+          await etat.enregistrement;
+          fermer();
+          couperAvant(etat.ph, k);
+        }, monte && n > 0 && c[0] > 0),
+        bouton(icone('crayon'), 'Corriger le texte', 'Corriger le texte (orthographe, mot mal transcrit)', () => { etat.correction = true; dessiner(); }, !etat.correction)),
+      monte && etat.gardee ? h('div', { class: 'rangee' }, selectsReglages([etat.ph], async (ch) => {
+        enregistrer(ch);
+        await etat.enregistrement; await rafraichir(); charger(); dessiner();
+      })) : null,
+      h('div', { class: 'rangee info' }, infoChoix, h('span', { class: 'espace' }), statut, legendeMots()));
+  };
+
+  const dessinerCorrection = () => {
+    const champ = h('textarea', { class: 'champ', rows: String(Math.min(8, Math.max(3, Math.ceil(etat.ph.texte.length / 70)))), 'aria-label': 'Texte de la phrase' });
+    champ.value = etat.ph.texte;
+    const corrigee = !!E.vue.projet.corrections?.[cle];
+    const valider = async (texte) => {
+      await etat.enregistrement;
+      try {
+        await api('POST', `/api/projets/${E.projetId}/correction`, { cle, texte });
+        E.aMettreAJour = true;
+        await rafraichir();
+        etat.correction = false;
+        etat.choisis.clear();
+        if (!charger()) { fermer(); return; }
+        toast('Texte corrigé.', 'ok');
+        dessiner();
+      } catch (e) { toast(e.message, 'erreur'); }
+    };
+    champ.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); valider(champ.value); }
+      if (e.key === 'Escape') { e.stopPropagation(); etat.correction = false; dessiner(); }
+    });
+    remplir(zone, champ,
+      h('div', { class: 'boutons-correction' },
+        h('button', { class: 'btn petit primaire', type: 'button', onclick: () => valider(champ.value) }, icone('ok'), 'Enregistrer le texte'),
+        h('button', { class: 'btn petit', type: 'button', onclick: () => { etat.correction = false; dessiner(); } }, 'Annuler'),
+        corrigee ? h('button', { class: 'btn petit fantome', type: 'button', title: 'Revenir au texte transcrit', onclick: () => valider('') }, 'Texte d’origine') : null,
+        h('span', { class: 'tres-petit muet' }, 'Entrée : enregistrer. Si le nombre de mots change, les réglages de sous-titres de la phrase repartent de zéro.')));
+    setTimeout(() => { champ.focus(); champ.setSelectionRange(champ.value.length, champ.value.length); }, 20);
+  };
+
+  const dessiner = () => {
+    dessinerBarre();
+    if (etat.correction) dessinerCorrection(); else dessinerMots();
+  };
+  // Changement du choix seul : les mots restent en place (les recréer sous la souris relancerait le glisser).
+  const montrerChoix = () => {
+    zone.querySelectorAll('.mot').forEach((el) => el.classList.toggle('choisi', etat.choisis.has(Number(el.dataset.i))));
+    dessinerBarre();
+  };
+
+  // Choix des mots à la souris, sans la sélection du navigateur (elle n'a aucun sens pour les sous-titres).
+  const plage = (a, b) => { etat.choisis = new Set(); for (let k = Math.min(a, b); k <= Math.max(a, b); k++) etat.choisis.add(k); };
+  zone.addEventListener('mousedown', (e) => {
+    if (etat.correction || e.button !== 0) return;
+    const el = e.target.closest('.mot');
+    e.preventDefault();
+    if (!el) { etat.choisis.clear(); etat.ancre = null; montrerChoix(); return; }
+    const i = Number(el.dataset.i);
+    if (e.shiftKey && etat.ancre != null) plage(etat.ancre, i);
+    else if (e.ctrlKey || e.metaKey) { if (etat.choisis.has(i)) etat.choisis.delete(i); else etat.choisis.add(i); etat.ancre = i; }
+    else { etat.choisis = new Set([i]); etat.ancre = i; }
+    montrerChoix();
+    const suivre = (ev) => { const m = ev.target.closest?.('.mot'); if (m && zone.contains(m) && ev.buttons) { plage(etat.ancre, Number(m.dataset.i)); montrerChoix(); } };
+    zone.addEventListener('mouseover', suivre);
+    document.addEventListener('mouseup', () => zone.removeEventListener('mouseover', suivre), { once: true });
+  });
+  zone.addEventListener('contextmenu', (e) => {
+    if (etat.correction) return;
+    e.preventDefault();
+    const el = e.target.closest('.mot');
+    if (el && !etat.choisis.has(Number(el.dataset.i))) { etat.choisis = new Set([Number(el.dataset.i)]); etat.ancre = Number(el.dataset.i); montrerChoix(); }
+    const c = choix();
+    const g = monte && etat.gardee && c.length > 0;
+    ouvrirMenu(e.clientX, e.clientY, c.length ? `${c.length} mot${c.length > 1 ? 's' : ''} choisi${c.length > 1 ? 's' : ''}` : null, [
+      { signe: 'G', libelle: 'Afficher à l’écran', desactive: !g, faire: () => appliquer('afficher') },
+      { signe: 'S', libelle: tous((i) => etat.masques.has(i)) ? 'Remettre (enlever le barré)' : 'Retirer des sous-titres (barré)', desactive: !g, faire: () => appliquer('retirer') },
+      { signe: 'E', libelle: tous((i) => etat.emphase.has(i)) ? 'Enlever l’emphase' : 'Emphase', desactive: !g, faire: () => appliquer('emphase') },
+      '-',
+      { icone: 'trancher', libelle: 'Couper la phrase avant ce mot', desactive: !(monte && c.length && c[0] > 0),
+        faire: async () => { await etat.enregistrement; fermer(); couperAvant(etat.ph, c[0]); } },
+      { icone: 'crayon', libelle: 'Corriger le texte', faire: () => { etat.correction = true; dessiner(); } },
+    ]);
+  });
+  // Raccourcis de traitement de texte : Ctrl+B (gras), Ctrl+E (emphase), Suppr (barrer), Ctrl+A (tout choisir).
+  const touches = (e) => {
+    if (etat.correction || E.menuPhrases) return;
+    const k = e.key.toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && k === 'b') { e.preventDefault(); appliquer('afficher'); }
+    else if ((e.ctrlKey || e.metaKey) && k === 'e') { e.preventDefault(); appliquer('emphase'); }
+    else if ((e.ctrlKey || e.metaKey) && k === 'a') { e.preventDefault(); plage(0, etat.ph.mots.length - 1); montrerChoix(); }
+    else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); appliquer('retirer'); }
+  };
+  document.addEventListener('keydown', touches);
+
+  // Le mot prononcé se surligne pendant l'écoute.
+  E.editeur = { cle, marquer: (srcT) => {
+    const i = etat.ph.mots.findIndex(([a, b]) => srcT >= a - 0.05 && srcT <= b + 0.12);
+    zone.querySelectorAll('.mot.joue').forEach((x) => x.classList.remove('joue'));
+    if (i >= 0) zone.querySelector(`[data-i="${i}"]`)?.classList.add('joue');
+  } };
+
+  dessiner();
+  const largeur = `${Math.round(Math.min(980, Math.max(560, 380 + etat.ph.texte.length * 2.2)))}px`;
+  const titre = `Phrase à ${minutes(plansAffiches().find((x) => x.phrase === cle && !x.accroche)?.t ?? ph.t0)}`;
+  const fermerFenetre = fenetre(titre, corps, { largeur, quandFerme: async () => {
+    document.removeEventListener('keydown', touches);
+    E.editeur = null;
+    fermerMenuPhrases();
+    await etat.enregistrement;
+    await rafraichir();
+  } });
+  function fermer() { fermerFenetre(); }
 }
 
 /** Le texte en plein écran, pour travailler à l'aise ; Échap le ramène dans la page. */
@@ -2257,17 +2423,14 @@ function basculerMaximise(forcer) {
 /** Le texte ne défile tout seul que pendant la lecture, et jamais pendant qu'on y travaille. */
 function peutDefiler() {
   const v = E.noeuds.video;
-  if (!E.suiviAuto || !v || v.paused || E.edition || E.menuPhrases || E.selPhrases.size) return false;
+  if (!E.suiviAuto || !v || v.paused || E.editeur || E.menuPhrases || E.selPhrases.size) return false;
   if (Date.now() - (E.defileManuel || 0) < 5000) return false;
-  const liste = E.noeuds.listePhrases;
   const actif = document.activeElement;
-  if (actif && liste?.contains(actif) && /^(INPUT|TEXTAREA|SELECT)$/.test(actif.tagName)) return false;
-  const s = getSelection();
-  if (s && !s.isCollapsed && liste?.contains(s.anchorNode)) return false;
+  if (actif && E.noeuds.listePhrases?.contains(actif) && /^(INPUT|TEXTAREA|SELECT)$/.test(actif.tagName)) return false;
   return true;
 }
 
-/** Gestes de la liste, posés une fois par liste : sélection, menu, défilement à la main. */
+/** Gestes de la liste, posés une fois par liste : choix, éditeur, menu, défilement à la main. */
 function brancherListe(liste) {
   const manuel = () => { E.defileManuel = Date.now(); };
   liste.addEventListener('wheel', manuel, { passive: true });
@@ -2275,46 +2438,32 @@ function brancherListe(liste) {
   liste.addEventListener('keydown', (e) => { if (['PageUp', 'PageDown', 'ArrowUp', 'ArrowDown', 'Home', 'End', ' '].includes(e.key)) manuel(); });
   // ▶ ne suspend pas le suivi ; un clic ailleurs (texte, marge, outils, ascenseur), si.
   liste.addEventListener('pointerdown', (e) => { if (!e.target.closest('button.temps')) manuel(); });
+  const bloc = (e) => {
+    const b = e.target.closest('.phrase[data-cle]');
+    return b && b.dataset.cle !== CLE_ACCROCHE && !e.target.closest('button, select, input, textarea, a, .puce-retirer, .vignettes-incrustations') ? b : null;
+  };
   liste.addEventListener('mousedown', (e) => {
-    // Maj et Ctrl choisissent des phrases : pas de sélection de texte du navigateur.
-    if ((e.shiftKey || e.ctrlKey || e.metaKey) && e.target.closest('.phrase[data-cle]') && !e.target.closest('input, textarea, select')) e.preventDefault();
-  });
-  liste.addEventListener('mouseup', (e) => {
-    if (e.button !== 0 || e.target.closest('input, textarea, select, button')) return;
-    setTimeout(() => {
-      const m = lireSelectionMots();
-      if (m) E.selMots = m;
-      else if (e.target.closest('.texte') && !e.ctrlKey && !e.metaKey && !e.shiftKey && E.selMots.size) E.selMots = new Map();
-      else return;
-      montrerMots();
-      majBarreTexte();
-    });
+    // Pas de sélection de texte du navigateur dans la liste : un clic choisit, un double-clic ouvre l'éditeur.
+    if (bloc(e)) e.preventDefault();
   });
   liste.addEventListener('click', (e) => {
-    const bloc = e.target.closest('.phrase[data-cle]');
-    if (!bloc || bloc.classList.contains('edition') || bloc.dataset.cle === CLE_ACCROCHE) return;
-    if (e.target.closest('button, select, input, textarea, a, .puce-retirer')) return;
-    const cle = bloc.dataset.cle;
-    if (e.ctrlKey || e.metaKey) { choisirPhrase(cle, { ajouter: true }); return; }
-    if (e.shiftKey) { choisirPhrase(cle, { plage: true }); return; }
-    if (!getSelection().isCollapsed) return;
-    // Un clic choisit la phrase (comme on place le curseur dans un traitement de texte) ; ▶ la fait écouter.
-    if (E.selMots.size && e.target.closest('.texte')) { E.selMots = new Map(); montrerMots(); }
-    choisirPhrase(cle);
+    const b = bloc(e);
+    if (!b) return;
+    const cle = b.dataset.cle;
+    if (e.ctrlKey || e.metaKey) choisirPhrase(cle, { ajouter: true });
+    else if (e.shiftKey) choisirPhrase(cle, { plage: true });
+    else choisirPhrase(cle);
   });
   liste.addEventListener('dblclick', (e) => {
-    const bloc = e.target.closest('.phrase[data-cle]');
-    if (!bloc || !e.target.closest('.texte') || bloc.dataset.cle === CLE_ACCROCHE || bloc.classList.contains('edition')) return;
-    E.edition = bloc.dataset.cle;
-    E.selMots = new Map();
-    getSelection()?.removeAllRanges();
-    dessinerPhrases();
+    const b = bloc(e);
+    if (!b) return;
+    ouvrirEditeur(E.vue.phrases.find((x) => x.cle === b.dataset.cle));
   });
   liste.addEventListener('contextmenu', (e) => {
-    const bloc = e.target.closest('.phrase[data-cle]');
-    if (!bloc || bloc.classList.contains('edition') || bloc.dataset.cle === CLE_ACCROCHE || e.target.closest('input, textarea')) return;
+    const b = bloc(e);
+    if (!b) return;
     e.preventDefault();
-    if (!E.selPhrases.has(bloc.dataset.cle)) { E.selPhrases = new Set([bloc.dataset.cle]); E.ancrePh = bloc.dataset.cle; montrerSelection(); }
+    if (!E.selPhrases.has(b.dataset.cle)) { E.selPhrases = new Set([b.dataset.cle]); E.ancrePh = b.dataset.cle; montrerSelection(); }
     ouvrirMenuPhrases(e.clientX, e.clientY);
   });
   liste.addEventListener('scroll', fermerMenuPhrases, { passive: true });
@@ -2323,11 +2472,11 @@ function brancherListe(liste) {
 // Échap : ferme le menu, puis vide la sélection, puis sort du plein écran. Posé une seule fois.
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape' || !E.noeuds.listePhrases?.isConnected) return;
-  if (E.menuPhrases) { fermerMenuPhrases(); return; }
+  if (E.menuPhrases) { fermerMenuPhrases(); e.stopImmediatePropagation(); return; }
   const actif = document.activeElement;
   if (actif && /^(INPUT|TEXTAREA|SELECT)$/.test(actif.tagName)) return;
   if (document.querySelector('.voile')) return;
-  if (E.selPhrases.size || E.selMots.size) { viderSelection(); return; }
+  if (E.selPhrases.size) { viderSelection(); return; }
   if (E.maximise) basculerMaximise(false);
 });
 
@@ -2389,8 +2538,7 @@ function dessinerPhrases() {
   // Les choix qui ne désignent plus rien (phrase soudée, coupée en deux, filtrée) tombent.
   const cles = new Set(visibles.map((ph) => ph.cle));
   E.selPhrases = new Set([...E.selPhrases].filter((c) => cles.has(c)));
-  E.selMots = new Map([...E.selMots].filter(([c]) => cles.has(c)));
-  fermerMenuPhrases();
+  // Un menu ouvert reste ouvert : un rafraîchissement venu du serveur ne doit pas le fermer sous la souris.
   const accroche = monte && E.filtre !== 'coupees' ? ligneAccroche() : null;
   const chapitres = new Map((p.montage?.chapitres || []).map((c) => [c.cle, c]));
   E.noeuds.listePhrases = h('div', { class: 'phrases', tabindex: '-1' }, accroche, visibles.map((ph) => {
@@ -2401,9 +2549,7 @@ function dessinerPhrases() {
   function lignePhrase(ph) {
     const d = ph.decision;
     const classe = d ? (d.garder ? d.regime : 'coupee') : '';
-    const corrigee = !!p.corrections?.[ph.cle];
-    if (E.edition === ph.cle) return ligneEdition(ph, corrigee);
-    const zoneTexte = h('div', { class: 'texte', title: 'Clic : choisir la phrase — glisser : choisir des mots — double-clic : corriger le texte — ▶ : écouter' });
+    const zoneTexte = h('div', { class: 'texte', title: 'Clic : choisir la phrase — double-clic : éditer le texte et les sous-titres — ▶ : écouter' });
     remplir(zoneTexte, monte && d?.garder && E.programme ? motsPhrase(ph, zoneTexte) : ph.texte);
     return h('div', { class: `phrase ${classe}${E.selPhrases.has(ph.cle) ? ' choisie' : ''}`, 'data-cle': ph.cle },
       // Lecture et pause : l'icône suit la vidéo (classe « en-lecture » de la carte, posée par le lecteur).
@@ -2419,7 +2565,7 @@ function dessinerPhrases() {
             ouvrirMenuPhrases(r.left, r.bottom + 4);
           } }, '⋯'),
         vignettesIncrustations(ph)) : h('div', { class: 'boutons' },
-        h('button', { class: 'btn icone fantome', title: 'Corriger le texte', onclick: () => { E.edition = ph.cle; dessinerPhrases(); } }, icone('crayon'))));
+        h('button', { class: 'btn icone fantome', title: 'Corriger le texte', onclick: () => ouvrirEditeur(ph) }, icone('crayon'))));
   }
   const carte = E.noeuds.phrases;
   appliquerReplie(carte, 'phrases');
@@ -4131,33 +4277,6 @@ function carteActivationGoogle(P) {
 }
 
 // ------------------------------------------------------------------ transcription modifiable
-
-function ligneEdition(ph, corrigee) {
-  const zone = h('textarea', { class: 'champ', rows: '2', 'aria-label': 'Texte de la phrase' });
-  zone.value = ph.texte;
-  const enregistrer = async (texte) => {
-    try {
-      await api('POST', `/api/projets/${E.projetId}/correction`, { cle: ph.cle, texte });
-      E.edition = null;
-      E.aMettreAJour = true;
-      toast('Texte corrigé : les sous-titres en tiendront compte au prochain aperçu.', 'ok');
-    } catch (e) { toast(e.message, 'erreur'); }
-  };
-  zone.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); enregistrer(zone.value); }
-    if (e.key === 'Escape') { E.edition = null; dessinerPhrases(); }
-  });
-  setTimeout(() => { zone.focus({ preventScroll: true }); zone.setSelectionRange(zone.value.length, zone.value.length); zone.scrollIntoView({ block: 'nearest' }); }, 20);
-  return h('div', { class: 'phrase edition', 'data-cle': ph.cle },
-    h('div', { class: 'temps' }, minutes(ph.t0)),
-    h('div', { style: { minWidth: 0 } }, zone,
-      h('div', { style: { display: 'flex', gap: '6px', marginTop: '6px', flexWrap: 'wrap' } },
-        h('button', { class: 'btn petit primaire', onclick: () => enregistrer(zone.value) }, icone('ok'), 'Enregistrer'),
-        h('button', { class: 'btn petit', onclick: () => { E.edition = null; dessinerPhrases(); } }, 'Annuler'),
-        corrigee ? h('button', { class: 'btn petit fantome', title: 'Revenir au texte transcrit', onclick: () => enregistrer('') }, 'Texte d’origine') : null,
-        h('span', { class: 'tres-petit muet', style: { alignSelf: 'center' } }, 'Entrée pour enregistrer, Échap pour annuler'))),
-    h('span'));
-}
 
 function zoneRemplacer() {
   if (!E.voirRemplacer) {
