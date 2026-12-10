@@ -6,9 +6,12 @@ Usage :
       Empreinte ArcFace (buffalo_l) de chaque photo (le visage le plus sûr), moyenne normalisée ; affiche l'accord
       de chaque photo avec la moyenne (une photo d'une autre personne ou un visage mal détecté ressort en dessous de 0,3
       et est écarté).
-  python identite.py appliquer <anim.mp4> <empreinte.npz> <sortie.mp4>
+  python identite.py appliquer <anim.mp4> <empreinte.npz> <sortie.mp4> [texture=0.8]
       Sur chaque image : visages détectés, celui qui suit le visage de l'image précédente (le plus grand au départ),
-      remplacé par l'empreinte ; l'image est écrite telle quelle quand aucun visage n'est trouvé.
+      remplacé par l'empreinte ; l'image est écrite telle quelle quand aucun visage n'est trouvé. inswapper rend un
+      visage doux (il travaille en 128 px) : les détails fins de l'image de Wan (grain, cils, mèches ; écart à un flou
+      de 1,3 px) sont rendus à la zone remplacée, au coefficient `texture` (0 pour l'écarter). Essai du 2026-12-10 :
+      nettement plus net, visage inchangé.
 
 Environnement : .venv-identite (insightface 0.7.3, onnxruntime processeur) ; modèles dans modeles/insightface/
 (buffalo_l et inswapper_128.onnx). Licence d'inswapper_128 : recherche non commerciale (InsightFace) ; l'usage dans une
@@ -60,7 +63,17 @@ def empreinte(sortie: Path, photos: list[Path]) -> None:
                       "accord_moyen": round(float((E[garde] @ moy).mean()), 3)}), flush=True)
 
 
-def appliquer(anim: Path, empreinte_f: Path, sortie: Path) -> None:
+def texturer(brut: np.ndarray, remplace: np.ndarray, coef: float) -> np.ndarray:
+    """Rend à la zone remplacée (là où les deux images diffèrent, élargie et fondue) les détails fins de l'image brute."""
+    b, r = brut.astype(np.float32), remplace.astype(np.float32)
+    diff = np.abs(b - r).max(axis=2)
+    m = (cv2.GaussianBlur((diff > 6).astype(np.float32), (0, 0), 3) > 0.2).astype(np.float32)
+    m = cv2.GaussianBlur(m, (0, 0), 4)[..., None]
+    fin = b - cv2.GaussianBlur(b, (0, 0), 1.3)
+    return np.clip(r + coef * fin * m, 0, 255).astype(np.uint8)
+
+
+def appliquer(anim: Path, empreinte_f: Path, sortie: Path, texture: float = 0.8) -> None:
     from insightface.app.common import Face
     from insightface.model_zoo import get_model
     info = json.loads(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
@@ -100,11 +113,13 @@ def appliquer(anim: Path, empreinte_f: Path, sortie: Path) -> None:
             taille = float(f.bbox[3] - f.bbox[1])
             scores.append(float(f.det_score))
             out = swapper.get(im, f, source, paste_back=True)
+            if texture > 0:
+                out = texturer(im, out, texture)
         enc.stdin.write(np.ascontiguousarray(out).tobytes())
     enc.stdin.close()
     if enc.wait():
         raise SystemExit("encodage en échec")
-    print(json.dumps({"sortie": str(sortie), "images": len(images), "sans_visage": manques,
+    print(json.dumps({"sortie": str(sortie), "images": len(images), "sans_visage": manques, "texture": texture,
                       "detection_min": round(min(scores), 2) if scores else None}), flush=True)
 
 
@@ -112,7 +127,7 @@ def main() -> None:
     if sys.argv[1] == "empreinte":
         empreinte(Path(sys.argv[2]), [Path(p) for p in sys.argv[3:]])
     elif sys.argv[1] == "appliquer":
-        appliquer(Path(sys.argv[2]), Path(sys.argv[3]), Path(sys.argv[4]))
+        appliquer(Path(sys.argv[2]), Path(sys.argv[3]), Path(sys.argv[4]), float(sys.argv[5]) if len(sys.argv) > 5 else 0.8)
     else:
         raise SystemExit(__doc__)
 
