@@ -1099,6 +1099,15 @@ pub fn programme(p: &Projet, analyses: &[(String, Arc<Analyse>)], ps: &[Phrase],
                 for seg in segments.iter_mut() {
                     seg.0 = seg.0.max(fin_prec);
                 }
+                // Silences gardés : si rien n'a été retiré entre les deux phrases (le plan précédent finit dans le blanc
+                // qui précède celle-ci), le plan reprend là où le précédent s'arrête, sans saut dans le geste.
+                if !vrai(r, "coupe_silences") && !seance && fin_prec >= ph.t0 - ph.silence_avant - 0.3 {
+                    if let Some(premier) = segments.first_mut() {
+                        if premier.0 > fin_prec {
+                            premier.0 = fin_prec;
+                        }
+                    }
+                }
             }
         }
         // En séance, les bornes se suivent à l'image près : seul un morceau nul une fois arrondi est retiré (le filtre
