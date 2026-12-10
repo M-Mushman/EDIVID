@@ -4,6 +4,13 @@ Cinq écrans — connexion, accueil, projet, éditeur de phrase, paramètres —
 system de SCRIBB 0.1.37 (contrat KARAYAN 1.4.0, `karayan-design.lock`). Ce sont des maquettes
 statiques : rien n'est branché sur le logiciel, les textes et les chiffres sont des exemples.
 
+## Décisions (2026-12-10)
+
+- Toute l'interface d'EDIVID reprend le design system de SCRIBB.
+- Thème par défaut : Nuit, le thème de base de SCRIBB (aucun `data-theme-id`), en sombre.
+- Les recettes de SCRIBB pour les champs, cartes, fenêtres et messages sont demandées ; elles
+  remplaceront les classes `ev-` correspondantes.
+
 ## Voir
 
 - Sur le serveur EDIVID : `/maquettes/index.html`.
