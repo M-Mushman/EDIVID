@@ -1,0 +1,557 @@
+/* ═══ Ambiances des thèmes (2026-10-31 ; un seul éclairage depuis ST-147, 2026-11-04) ══════════════
+   Le porteur du projet, devant les thèmes de la veille : « vraiment, les thèmes sont catastrophiques »
+   — Néon « violet presque partout », Bonbon « tout rose ». La cause, vue sur la vraie fenêtre :
+   l'écran est fait à 90 % du fond, des panneaux et de la fenêtre de conversation, et les cinq couleurs
+   d'une palette n'y tenaient que des points et des filets. Ce fichier leur a donné de la surface (scène
+   de l'accueil, lumière du fil, du bandeau et du fond liquide, boutons aux couleurs du thème).
+
+   ST-147 (recette du paquet d'essai, 2026-11-04), le porteur du projet : « On est passé de thèmes
+   ternes à des thèmes tous très bonbon, à cause des fonds des panneaux principaux. […] retire tous les
+   effets de points lumineux denses dans les thèmes mer, forêt et automne. C'est trop. Tes halos de
+   lumière sont trop grossiers, trop nombreux et trop multicolores : il faut que ces éclairages soient
+   doux et élégants comme des éclairages sur un rideau de théâtre. Le fond est déjà de couleur,
+   l'éclairage n'a pas besoin d'être de trois couleurs différentes. Une suffit. Tu peux en revanche
+   laisser le thème bonbon comme ça : on assume. » D'où la règle de ce fichier :
+   - **Un seul éclairage, d'une seule couleur**, dans tous les thèmes sauf Bonbon (gardé tel quel) et
+     Computer (1-bit, aucune lumière) : la peinture 2 du thème (`--spot`, la couleur de son bandeau),
+     posée en un seul faisceau ample et dégradé par surface — un projecteur qui tombe du haut sur le
+     fil de la conversation (`--ambient`), un liseré de lumière au haut du bandeau (`--band-ambient`),
+     un projecteur sur la scène de l'accueil (`--stage-ambient`), et le fond liquide
+     d'une seule teinte (`--liquid-*`). Aucun point, aucune bulle, aucune étincelle ; aucune lumière
+     sur la fenêtre (`--shell-ambient`). La force de chaque thème est un nombre, `--wash-spot`
+     (`global.css`) : la part de la peinture dans la lampe, mélangée au fond qu'elle éclaire.
+   - **Bonbon** garde ses bonbons, ses bulles et ses lumières de plusieurs couleurs.
+   Les mesures : `contrast.test.ts` (lecture en chaque point, une seule teinte, douce et ample) et
+   `designSystemTokens.test.ts` (règle des lumières décoratives).
+
+   Restent, hors éclairage, les boutons et les rubriques aux couleurs du thème (section 2), par les
+   variables des recettes (`--v-*`, `buttons.css`) — jamais leurs états, qui restent ceux de la recette :
+   - Bonbon : des bonbons laqués de six couleurs, tour à tour (Candy Crush) ;
+   - Néon : des tubes, un contour lumineux cyan (boutons) ou rose (rubriques) ;
+   - Ocre, Cendre et Velour : des contours qui luisent doucement de la lueur du thème (`--glow`) —
+     ocre jaune, bleu clair la nuit et bleu pétrole le jour, rose orangé (ST-147, troisième série) ;
+   - le jour (ST-292), tous les thèmes sauf Bonbon et Computer : un contour fin teinté de la lueur
+     du thème, sans aplat — le rose d'action est la seule couleur vive ;
+   - Mer sombre : un contour bioluminescent cyan.
+   Le tour des bonbons suit la place d'un bouton parmi ses voisins (ou celle de son enveloppe, quand
+   il y est seul) : deux boutons voisins n'ont jamais la même couleur ; une rubrique a la sienne, tirée
+   de son identifiant (`data-tint`, `lib/tint.ts`).
+   Couleurs : la palette et les peintures du thème (`global.css`), les bonbons ci-dessous ; aucune
+   autre teinte — seuls le blanc et le noir s'y mêlent (bulles de Bonbon, survols
+   et bords des boutons). */
+
+/* ── 0. L'éclairage du thème et la scène de l'accueil ─────────────────────────────────────────────
+   `--spot` : la seule couleur des lumières, la peinture 2 du thème, celle du bandeau. Le fond est déjà
+   de couleur ; la lumière l'éclaire comme un projecteur éclaire un rideau, sans y ajouter de teintes.
+
+   La scène (ST-146, T1) : sous l'écran de démarrage aussi depuis la vérification sur écran virtuel du
+   2026-11-04 ; seul un cadre désigné comme sol du fond liquide (`[data-liquid-ground]`, une fenêtre
+   flottante) en est exclu. Les lumières de la scène sont un décor : aucun texte ni aucune commande ne
+   s'y pose (seul le logo), elles ne sont donc pas soumises aux seuils de lecture — le fond de la scène
+   (`--stage`), la bande et les grands boutons, eux, le sont (`contrast.test.ts`). Un seul faisceau,
+   qui part d'un bord (le haut, ou le bas pour Velours), ample, et s'éteint en courbe, à la force du
+   thème (`--wash-light`, plus faible que celle de Bonbon). Plus aucune lumière centrale derrière le
+   logo (recette du 2026-11-10 : « la lumière centrale sous le logo scribb est de trop »). */
+:root {
+  --spot: var(--paint-2);
+  --stage-light-1: color-mix(in oklab, var(--spot) var(--wash-light), transparent);
+  /* La seconde lumière de la scène : Bonbon seulement. */
+  --stage-light-2: color-mix(in oklab, var(--paint-4) var(--wash-light), transparent);
+  /* La lumière part du bord et s'éteint au-delà de la surface : aucune limite visible (recette du
+     2026-11-10). */
+  --stage-ambient: radial-gradient(140% 110% at 50% 0%, var(--stage-light-1), transparent 96%);
+}
+/* Forêt, sombre : la lumière de la scène est une mousse qui luit, pas le clair de lune bleu de la
+   peinture 2 (parcours réels du 2026-11-05 : la scène se confondait avec celle de Mer). */
+:root[data-theme-id="foret"]:not([data-theme="light"]) {
+  --spot: #5fbf72;
+}
+/* Hors couche : l'emporte sur l'utilitaire de fond du cadre (`bg-elevated`). Le filet du cadre est
+   celui de la fenêtre de conversation (`.vivid-edge`, `global.css`). */
+.home-area:not([data-liquid-ground]) {
+  background-color: var(--stage);
+  background-image: var(--stage-ambient);
+  border-color: color-mix(in srgb, var(--glow-bright) calc(var(--m-seam) * 100%), var(--border-light));
+}
+
+/* Velours (recette du 2026-11-10) : la lumière monte du bas, comme une rampe de théâtre sur un rideau.
+   Une seule nappe, très longue, sans ellipse : la limite en arc de cercle de la version d'avant se
+   voyait. Elle s'éteint sur toute la hauteur, en courbe douce. */
+:root[data-theme-id="velour"] {
+  --spot: var(--paint-3);
+  --stage-ambient: linear-gradient(to top, color-mix(in oklab, var(--spot) 58%, transparent) 0, color-mix(in oklab, var(--spot) 44%, transparent) 14%, color-mix(in oklab, var(--spot) 30%, transparent) 30%, color-mix(in oklab, var(--spot) 18%, transparent) 48%, color-mix(in oklab, var(--spot) 8%, transparent) 68%, color-mix(in oklab, var(--spot) 2%, transparent) 88%, transparent 100%);
+  --ambient: linear-gradient(to top, color-mix(in oklab, var(--spot) 24%, transparent) 0, color-mix(in oklab, var(--spot) 15%, transparent) 22%, color-mix(in oklab, var(--spot) 7%, transparent) 48%, color-mix(in oklab, var(--spot) 2%, transparent) 76%, transparent 100%);
+}
+
+/* Bonbon : une confiserie — dragées de couleur, bulles de soda, une lueur framboise et une lueur raisin
+   (clair) ou menthe (sombre). Gardé tel quel (ST-147 : « on assume ») : ses lumières, son halo de la
+   peinture 1. */
+:root[data-theme-id="bonbon"] {
+  --stage-light-1: color-mix(in oklab, var(--paint-3) var(--wash-light), transparent);
+  --stage-ambient:
+    radial-gradient(circle at 17% 30%, color-mix(in oklab, var(--paint-2) 90%, transparent) 0 6px, transparent 7px),
+    radial-gradient(circle at 84% 54%, color-mix(in oklab, var(--paint-4) 90%, transparent) 0 7px, transparent 8px),
+    radial-gradient(circle at 74% 20%, color-mix(in oklab, var(--paint-2) 90%, transparent) 0 5px, transparent 6px),
+    radial-gradient(circle at 6% 56%, color-mix(in oklab, var(--paint-3) 90%, transparent) 0 5px, transparent 6px),
+    radial-gradient(circle at 30% 58%, color-mix(in oklab, var(--paint-1) 90%, transparent) 0 5px, transparent 6px),
+    radial-gradient(circle at 58% 12%, color-mix(in oklab, var(--paint-3) 90%, transparent) 0 4px, transparent 5px),
+    radial-gradient(circle at 12% 70%, var(--candy-bubble-rim) 0 2px, var(--candy-bubble) 3px 26px, var(--candy-bubble-rim) 27px 28px, transparent 29px),
+    radial-gradient(circle at 88% 30%, var(--candy-bubble-rim) 0 2px, var(--candy-bubble) 3px 18px, var(--candy-bubble-rim) 19px 20px, transparent 21px),
+    radial-gradient(circle at 94% 60%, var(--candy-bubble) 0 10px, var(--candy-bubble-rim) 11px 12px, transparent 13px),
+    radial-gradient(circle at 24% 46%, var(--candy-bubble) 0 7px, transparent 8px),
+    radial-gradient(55% 60% at 0% 0%, var(--stage-light-1), transparent 75%),
+    radial-gradient(50% 55% at 100% 0%, var(--stage-light-2), transparent 75%),
+    radial-gradient(100% 40% at 50% 64%, color-mix(in oklab, var(--paint-4) 30%, transparent), transparent 72%);
+}
+
+/* Computer : aucune lumière (1-bit) ; une trame de balayage au bas de la scène, des traits pleins de
+   2 px tous les 6 px, à l'encre de la bande (le blanc en sombre, le noir en clair). */
+:root[data-theme-id="computer"] {
+  --stage-ambient: repeating-linear-gradient(to top, var(--paint-5) 0 2px, transparent 2px 6px);
+}
+:root[data-theme-id="computer"] .home-area:not([data-liquid-ground]) {
+  background-size: 100% 30%;
+  background-position: bottom;
+  background-repeat: no-repeat;
+}
+
+/* ── 1. La lumière du fil de la conversation ────────────────────────────────────────────────────
+   Depuis l'écran unique (ST-143, A1), la fenêtre de conversation est le volet du chat, à droite de la
+   page (et la demande au modèle de la Rédaction, dans ce même volet) : l'éclairage y reste. La page,
+   elle, est une page — sources, document, image — et garde un fond calme ; à l'accueil, c'est elle
+   qui reçoit le fond liquide. Le chat n'est donc plus jamais transparent : seule la fenêtre flottante
+   (`[data-liquid-ground]`) est exclue.
+   Un projecteur (ST-147) : un seul faisceau, centré en haut du fil, ample (130 % de la largeur, les
+   trois quarts de la hauteur), qui s'éteint en courbe douce — plein au centre, 60 % de sa force à 30 %
+   du rayon, 22 % à 58 %, éteint à 85 % : une rampe droite qui s'arrête net laisserait un trait au bord
+   de l'ellipse. Sa lampe (`--spot-lamp`) est la peinture 2 mêlée au fond du fil (`--elevated`), dans
+   la part que règle le thème (`--wash-spot`) : la nuit elle l'éclaircit et le teinte, le jour elle le
+   teinte comme un pigment ; posée à 85 % au plus, elle laisse le texte à 7:1 et le texte en retrait
+   à 4,5:1 en chaque point (`contrast.test.ts`). */
+:root {
+  --spot-lamp: color-mix(in oklab, var(--spot) var(--wash-spot), var(--elevated));
+  --ambient: radial-gradient(130% 75% at 50% 0%, color-mix(in srgb, var(--spot-lamp) 85%, transparent), color-mix(in srgb, var(--spot-lamp) 51%, transparent) 30%, color-mix(in srgb, var(--spot-lamp) 19%, transparent) 58%, transparent 85%);
+}
+.vivid-edge:not([data-liquid-ground]) {
+  background-image: var(--ambient);
+}
+:root[data-theme-id="computer"] {
+  --ambient: none;
+}
+
+/* ── 1 bis. La fenêtre (vérification sur écran virtuel, tour 2, 2026-11-04 ; éteinte par ST-147) ──
+   L'en-tête et le pied de page n'ont pas de fond propre : ils laissent voir celui de la fenêtre
+   (`app-shell`, `App.tsx`). Le tour 2 y avait peint des lumières (un ciel, des lucioles, des braises) ;
+   ST-147 les retire : le fond du thème suffit, un seul éclairage par surface éclairée. Le jeton reste,
+   à `none`, et sa mesure aussi (`contrast.test.ts`) : une lumière qui reviendrait y serait lue. */
+:root {
+  --shell-ambient: none;
+}
+.app-shell {
+  background-color: var(--bg);
+  background-image: var(--shell-ambient);
+  color: var(--text);
+}
+
+/* ── 1 ter. La lumière du bandeau de NABU (vérification sur écran virtuel, tour 3, 2026-11-04) ─────
+   Le fond du bandeau est déjà au plus fort que le graphe d'activité permette (chaque couche à 3:1,
+   `contrast.test.ts`), et une lumière derrière le graphe l'éteindrait. Ses lumières (`--band-ambient`,
+   sur `.top-band`, `TOP_BAND`) se posent donc aux bords. Depuis le 2026-11-19 (décision du porteur
+   du projet), la rosace mesure 72 px et commence à 8 px du bord haut (bandeau de 92 px, marges de
+   8 px, posée à 4 px du bas, `meter.css`, `LlmDashboard`) : ses arcs extérieurs traversent le liseré
+   du haut, qui garde donc chaque couche du graphe à 3:1 (`contrast.test.ts`). ST-147 : un seul liseré de lumière, sur ses 20 premiers pixels, comme
+   la lumière qui tombe des cintres sur le haut d'un rideau — la lampe est la peinture 2, dans la part
+   du thème, mêlée au bandeau lui-même la nuit (elle l'éclaircit), au blanc le jour (un pastel plus
+   clair que le bandeau : une lampe plus foncée y éteindrait la coque de NABU, d'un ton moyen),
+   `--spot-band`, posée à 80 % et éteinte à 20 px. C'est un
+   décor : aucun texte ne s'y pose (les gestes et la bulle ont leur plaque), mais le texte, par
+   prudence, y tient les seuils du bandeau (4,5:1 la nuit, 7:1 le jour) et la coque de NABU, qui passe
+   dessous, 3:1 (`contrast.test.ts`, qui vérifie aussi ces bornes). Bonbon garde ses quatre lumières ;
+   Computer n'en a aucune (1-bit). */
+:root {
+  --spot-band: color-mix(in oklab, var(--spot) var(--wash-spot), var(--band));
+  --band-ambient: linear-gradient(to bottom, color-mix(in srgb, var(--spot-band) 80%, transparent), transparent 20px);
+}
+:root[data-theme="light"] {
+  --spot-band: color-mix(in oklab, var(--spot) var(--wash-spot), white);
+}
+.top-band {
+  background-image: var(--band-ambient);
+}
+:root[data-theme-id="computer"] {
+  --band-ambient: none;
+}
+/* Bonbon, sombre : le citron au liseré du haut, la menthe au liseré du bas, la myrtille derrière NABU,
+   l'orange derrière les gestes (un raisin uni jusqu'au tour R1). */
+:root[data-theme-id="bonbon"]:not([data-theme="light"]) {
+  --band-ambient:
+    linear-gradient(to bottom, color-mix(in srgb, var(--pal-4) 30%, transparent), transparent 20px),
+    linear-gradient(to top, color-mix(in srgb, var(--paint-4) 40%, transparent), transparent 10px),
+    radial-gradient(130px 80% at 56px 56%, color-mix(in srgb, var(--paint-1) 90%, transparent), transparent 100%),
+    radial-gradient(190px 90% at 100% 56%, color-mix(in srgb, var(--pal-3) 55%, transparent), transparent 75%);
+}
+/* Bonbon, clair : le citron au liseré du haut, le raisin au liseré du bas, la menthe derrière NABU (sa
+   coque est rose), la myrtille derrière les gestes. La coque de NABU y est d'un ton moyen : une lumière
+   plus foncée que le bandeau l'éteindrait sous 3:1 ; les lampes y sont des peintures éclaircies de
+   blanc, posées presque pleines. */
+:root[data-theme-id="bonbon"][data-theme="light"] {
+  --lamp-mint: color-mix(in oklab, var(--paint-5) 75%, white);
+  --lamp-blueberry: color-mix(in oklab, var(--paint-1) 30%, white);
+  --lamp-grape: color-mix(in oklab, var(--paint-4) 30%, white);
+  --band-ambient:
+    linear-gradient(to bottom, color-mix(in srgb, var(--paint-2) 85%, transparent), transparent 20px),
+    linear-gradient(to top, color-mix(in srgb, var(--lamp-grape) 90%, transparent), transparent 10px),
+    radial-gradient(130px 80% at 56px 56%, color-mix(in srgb, var(--lamp-mint) 90%, transparent), transparent 100%),
+    radial-gradient(190px 90% at 100% 56%, color-mix(in srgb, var(--lamp-blueberry) 90%, transparent), transparent 75%);
+}
+
+/* Bonbon : des bulles qui remontent dans la soda. La nuit, le cerne des bulles s'arrête à 18 % de
+   blanc : à 30 %, une ligne du fil qui le croisait tombait à 3,44:1 en texte en retrait (règle des
+   lumières décoratives, G-271 ; `contrast.test.ts`). */
+:root[data-theme-id="bonbon"] {
+  --candy-bubble: color-mix(in srgb, white 13%, transparent);
+  --candy-bubble-rim: color-mix(in srgb, white 18%, transparent);
+}
+/* Bonbon, sombre : les bulles, et sous elles une vitrine de confiserie — myrtille au coin gauche,
+   orange au coin droit, menthe au bord gauche, framboise au bord droit, pomme verte au-dessus de la
+   zone de saisie. Le rose d'action rendait la fenêtre « intégralement rose » (ST-146, T1) ; la
+   myrtille seule, posée sous la zone de saisie, la laissait « violet intégral » (tour R1). Les lampes
+   sont des peintures assombries de noir, presque pleines : chacune tient les seuils de lecture du fil,
+   leurs mélanges aussi. Une bulle qui passe sur une lampe l'éclaircit : à 18 % de blanc, son cerne
+   était déjà au plafond de lecture sur le fond seul, et toute lampe dessous l'aurait dépassé. Les
+   bulles du fil (`--candy-fizz*`) cernent donc à 12 % de blanc ; celles de la scène, où rien ne
+   s'écrit, gardent leurs 18 %. */
+:root[data-theme-id="bonbon"]:not([data-theme="light"]) {
+  --candy-fizz: color-mix(in srgb, white 9%, transparent);
+  --candy-fizz-rim: color-mix(in srgb, white 12%, transparent);
+  --lamp-blueberry: color-mix(in oklab, var(--paint-1) 75%, black);
+  --lamp-orange: color-mix(in oklab, var(--pal-3) 50%, black);
+  --lamp-mint: color-mix(in oklab, var(--paint-4) 40%, black);
+  --lamp-raspberry: color-mix(in oklab, var(--paint-3) 50%, black);
+  --lamp-apple: color-mix(in oklab, var(--pal-2) 40%, black);
+  --ambient:
+    radial-gradient(circle at 12% 78%, var(--candy-fizz-rim) 0 2px, var(--candy-fizz) 3px 26px, var(--candy-fizz-rim) 27px 28px, transparent 29px),
+    radial-gradient(circle at 22% 62%, var(--candy-fizz) 0 7px, var(--candy-fizz-rim) 8px 9px, transparent 10px),
+    radial-gradient(circle at 8% 40%, var(--candy-fizz) 0 4px, transparent 5px),
+    radial-gradient(circle at 88% 30%, var(--candy-fizz-rim) 0 2px, var(--candy-fizz) 3px 18px, var(--candy-fizz-rim) 19px 20px, transparent 21px),
+    radial-gradient(circle at 80% 52%, var(--candy-fizz) 0 6px, transparent 7px),
+    radial-gradient(circle at 93% 70%, var(--candy-fizz) 0 10px, var(--candy-fizz-rim) 11px 12px, transparent 13px),
+    radial-gradient(circle at 70% 88%, var(--candy-fizz) 0 4px, transparent 5px),
+    radial-gradient(circle at 35% 92%, var(--candy-fizz) 0 5px, transparent 6px),
+    radial-gradient(80% 44% at 0% 0%, color-mix(in srgb, var(--lamp-blueberry) 90%, transparent), color-mix(in srgb, var(--lamp-blueberry) 54%, transparent) 30%, color-mix(in srgb, var(--lamp-blueberry) 20%, transparent) 58%, transparent 85%),
+    radial-gradient(72% 40% at 100% 4%, color-mix(in srgb, var(--lamp-orange) 85%, transparent), color-mix(in srgb, var(--lamp-orange) 51%, transparent) 30%, color-mix(in srgb, var(--lamp-orange) 19%, transparent) 58%, transparent 85%),
+    radial-gradient(75% 36% at 0% 52%, color-mix(in srgb, var(--lamp-mint) 85%, transparent), color-mix(in srgb, var(--lamp-mint) 51%, transparent) 30%, color-mix(in srgb, var(--lamp-mint) 19%, transparent) 58%, transparent 85%),
+    radial-gradient(72% 38% at 100% 54%, color-mix(in srgb, var(--lamp-raspberry) 80%, transparent), color-mix(in srgb, var(--lamp-raspberry) 48%, transparent) 30%, color-mix(in srgb, var(--lamp-raspberry) 18%, transparent) 58%, transparent 85%),
+    radial-gradient(120% 40% at 50% 100%, color-mix(in srgb, var(--lamp-apple) 80%, transparent), color-mix(in srgb, var(--lamp-apple) 48%, transparent) 30%, color-mix(in srgb, var(--lamp-apple) 18%, transparent) 58%, transparent 85%);
+}
+
+/* ── Le fond liquide des vues flottantes (`LiquidLayer`) ─────────────────────────────────────────
+   Le motif NeonSilk lit six jetons : son fond (`--liquid-bg`, à défaut `--bg`), sa lumière dominante
+   (`--liquid-light`, à défaut `--glow`), qui monte du bas et tient deux spots, son accent
+   (`--liquid-accent`, à défaut `--accent`), un spot, sa seconde lumière (`--liquid-accent-2`, à défaut
+   `--glow-2`), le spot le plus faible, la force de toutes ses lumières (`--liquid-intensity`) et celle
+   de ses seuls spots (`--liquid-spots`), deux nombres posés à 1 sur `:root` pour qu'un thème qui les
+   relève ne les laisse pas au suivant. La nuit, la lumière s'ajoute au fond ; le jour, elle le teint
+   comme un pigment.
+   Un drapé de soie éclairé par le bas : c'est le rideau de théâtre lui-même. ST-147 : ses trois
+   lumières sont la seule couleur de l'éclairage (`--spot`) dans tous les thèmes sauf Bonbon, qui
+   garde ses trois peintures, et Computer, dont la matière éteint le motif (`--m-halo` à 0). Un thème
+   ne règle plus que son fond (le relief clair le jour, quand le fond est déjà teinté) et sa force.
+   `contrast.test.ts` rejoue le motif et son dégradé de repli (seul visible en « mouvement réduit ») :
+   une seule teinte, qui teint son fond sans y faire un gris (Bonbon : trois teintes écartées de 45°). */
+:root {
+  --liquid-intensity: 1;
+  --liquid-spots: 1;
+  --liquid-light: var(--spot);
+  --liquid-accent: var(--spot);
+  --liquid-accent-2: var(--spot);
+}
+/* De jour, sur le relief clair : le pigment de jour ne fait que teinter le fond, et sur un fond déjà
+   teinté (le mur lilas de Néon, la mousse de Forêt, le blé d'Automne) il ne laissait qu'une brume
+   (vérification sur écran virtuel, tour 3). Une force double, des spots d'une demi-force en plus. */
+:root[data-theme="light"] {
+  --liquid-bg: var(--elevated);
+  --liquid-intensity: 2;
+  --liquid-spots: 1.5;
+}
+/* Automne, sombre : sur le brun le plus profond, la peinture de la bande. */
+:root[data-theme-id="automne"]:not([data-theme="light"]) {
+  --liquid-bg: var(--paint-5);
+}
+/* Bonbon, sombre : sur la nuit la plus profonde du thème, le raisin qui monte du bas, la mandarine, la
+   pomme verte. Le rose, le lilas et le rose pâle du drapé d'avant faisaient un violet uni. */
+:root[data-theme-id="bonbon"]:not([data-theme="light"]) {
+  --liquid-bg: var(--paint-5);
+  --liquid-light: var(--paint-2);
+  --liquid-accent: var(--pal-3);
+  --liquid-accent-2: var(--pal-2);
+  --liquid-intensity: 1.5;
+  --liquid-spots: 5;
+}
+/* Bonbon, clair : sur le rose pâle du relief et non plus le rose vif du fond, la menthe qui monte du
+   bas, le raisin, le citron. Le blanc, le lilas et le rose d'avant, sur le rose vif, faisaient un rose
+   sur rose. */
+:root[data-theme-id="bonbon"][data-theme="light"] {
+  --liquid-bg: var(--elevated);
+  --liquid-light: var(--paint-5);
+  --liquid-accent: var(--paint-4);
+  --liquid-accent-2: var(--paint-2);
+  --liquid-intensity: 2.5;
+  --liquid-spots: 3;
+  --candy-bubble: color-mix(in srgb, white 30%, transparent);
+  --candy-bubble-rim: color-mix(in srgb, white 70%, transparent);
+}
+/* Bonbon, clair : les mêmes bulles, et cinq sucres — citron au coin gauche, menthe au coin droit,
+   framboise au bord gauche, raisin au bord droit, myrtille au fond (un rose très pâle et uniforme
+   jusqu'au tour 2 ; tour R1 : les sucres ne tenaient que les deux coins du haut). */
+:root[data-theme-id="bonbon"][data-theme="light"] {
+  --ambient:
+    radial-gradient(circle at 12% 78%, var(--candy-bubble-rim) 0 2px, var(--candy-bubble) 3px 26px, var(--candy-bubble-rim) 27px 28px, transparent 29px),
+    radial-gradient(circle at 22% 62%, var(--candy-bubble) 0 7px, var(--candy-bubble-rim) 8px 9px, transparent 10px),
+    radial-gradient(circle at 8% 40%, var(--candy-bubble) 0 4px, transparent 5px),
+    radial-gradient(circle at 88% 30%, var(--candy-bubble-rim) 0 2px, var(--candy-bubble) 3px 18px, var(--candy-bubble-rim) 19px 20px, transparent 21px),
+    radial-gradient(circle at 80% 52%, var(--candy-bubble) 0 6px, transparent 7px),
+    radial-gradient(circle at 93% 70%, var(--candy-bubble) 0 10px, var(--candy-bubble-rim) 11px 12px, transparent 13px),
+    radial-gradient(circle at 70% 88%, var(--candy-bubble) 0 4px, transparent 5px),
+    radial-gradient(circle at 35% 92%, var(--candy-bubble) 0 5px, transparent 6px),
+    radial-gradient(80% 44% at 0% 0%, color-mix(in srgb, var(--paint-2) 70%, transparent), color-mix(in srgb, var(--paint-2) 42%, transparent) 30%, color-mix(in srgb, var(--paint-2) 15%, transparent) 58%, transparent 85%),
+    radial-gradient(72% 40% at 100% 4%, color-mix(in srgb, var(--paint-5) 60%, transparent), color-mix(in srgb, var(--paint-5) 36%, transparent) 30%, color-mix(in srgb, var(--paint-5) 13%, transparent) 58%, transparent 85%),
+    radial-gradient(75% 36% at 0% 52%, color-mix(in srgb, var(--paint-3) 40%, transparent), color-mix(in srgb, var(--paint-3) 24%, transparent) 30%, color-mix(in srgb, var(--paint-3) 9%, transparent) 58%, transparent 85%),
+    radial-gradient(72% 38% at 100% 54%, color-mix(in srgb, var(--paint-4) 26%, transparent), color-mix(in srgb, var(--paint-4) 16%, transparent) 30%, color-mix(in srgb, var(--paint-4) 6%, transparent) 58%, transparent 85%),
+    radial-gradient(120% 40% at 50% 100%, color-mix(in srgb, var(--paint-1) 28%, transparent), color-mix(in srgb, var(--paint-1) 17%, transparent) 30%, color-mix(in srgb, var(--paint-1) 6%, transparent) 58%, transparent 85%);
+}
+
+/* ── 2. Les boutons et les rubriques du thème ─────────────────────────────────────────────────── */
+
+/* Les bonbons (Bonbon) : six sucres laqués et l'encre qui se lit dessus (4,5:1 au moins,
+   `contrast.test.ts`). La laque est celle de la matière. */
+:root[data-theme-id="bonbon"] {
+  --candy-1: #1f6fe5;
+  --candy-1-fg: #ffffff;
+  --candy-2: #ff8a1a;
+  --candy-2-fg: #2b0e00;
+  --candy-3: #2dc24d;
+  --candy-3-fg: #032610;
+  --candy-4: #8f3ce6;
+  --candy-4-fg: #ffffff;
+  --candy-5: #ffd21f;
+  --candy-5-fg: #2b1d00;
+  --candy-6: #d81e3c;
+  --candy-6-fg: #ffffff;
+}
+:root[data-theme-id="bonbon"][data-theme="light"] {
+  /* Le jour (ST-292) : les mêmes six sucres, en dragées pastel sur le papier rosé, à l'encre bleu nuit. */
+  --candy-1: #a9b9e6;
+  --candy-1-fg: #1d2433;
+  --candy-2: #f0c49c;
+  --candy-2-fg: #1d2433;
+  --candy-3: #b5d6a2;
+  --candy-3-fg: #1d2433;
+  --candy-4: #cbb6e6;
+  --candy-4-fg: #1d2433;
+  --candy-5: #ebdc9c;
+  --candy-5-fg: #1d2433;
+  --candy-6: #ebabbd;
+  --candy-6-fg: #1d2433;
+}
+
+@layer components {
+  /* Le tour : pour un bouton, sa place parmi ses voisins, ou celle de son enveloppe quand il y est
+     seul ; pour une rubrique, son rang (`data-tint`, `lib/tint.ts`), hérité par son en-tête. */
+  :is(.btn:nth-child(6n + 1), :nth-child(6n + 1) > .btn:only-child, [data-tint="1"]) { --tint: var(--candy-1); --tint-fg: var(--candy-1-fg); }
+  :is(.btn:nth-child(6n + 2), :nth-child(6n + 2) > .btn:only-child, [data-tint="2"]) { --tint: var(--candy-2); --tint-fg: var(--candy-2-fg); }
+  :is(.btn:nth-child(6n + 3), :nth-child(6n + 3) > .btn:only-child, [data-tint="3"]) { --tint: var(--candy-3); --tint-fg: var(--candy-3-fg); }
+  :is(.btn:nth-child(6n + 4), :nth-child(6n + 4) > .btn:only-child, [data-tint="4"]) { --tint: var(--candy-4); --tint-fg: var(--candy-4-fg); }
+  :is(.btn:nth-child(6n + 5), :nth-child(6n + 5) > .btn:only-child, [data-tint="5"]) { --tint: var(--candy-5); --tint-fg: var(--candy-5-fg); }
+  :is(.btn:nth-child(6n + 6), :nth-child(6n + 6) > .btn:only-child, [data-tint="6"]) { --tint: var(--candy-6); --tint-fg: var(--candy-6-fg); }
+
+  /* Bonbon : la plaque devient le bonbon, son bord un ton plus sombre ; au survol, un ton plus clair. */
+  :root[data-theme-id="bonbon"] :is(.btn--secondary, .btn--outline, .acc-head):not([aria-pressed="true"], [aria-checked="true"], [aria-current="step"]) {
+    --v-bg: var(--tint);
+    --v-bg-h: color-mix(in srgb, var(--tint) 82%, white);
+    --v-fg: var(--tint-fg);
+    --v-fg-h: var(--tint-fg);
+    --v-bd: color-mix(in srgb, var(--tint) 70%, black);
+    --v-bd-h: color-mix(in srgb, var(--tint) 85%, black);
+  }
+
+  /* Néon : des tubes — la plaque reste dans la nuit, le contour s'allume et rayonne (cyan pour les
+     boutons, rose pour les rubriques). */
+  :root[data-theme-id="neon"] :is(.btn--secondary, .btn--outline):not([aria-pressed="true"], [aria-checked="true"], [aria-current="step"]) {
+    --v-bd: var(--glow);
+    --v-bd-h: var(--accent-hover);
+    --v-drop: 0 0 10px -2px color-mix(in srgb, var(--glow) 70%, transparent), 0 0 1px 0 var(--glow);
+    --v-drop-h: 0 0 16px 0 color-mix(in srgb, var(--glow) 80%, transparent), 0 0 2px 0 var(--glow);
+  }
+  :root[data-theme-id="neon"] .acc-head:not([aria-pressed="true"], [aria-checked="true"]) {
+    --v-bd: var(--accent-3);
+    --v-bd-h: color-mix(in srgb, var(--accent-3) 70%, white);
+    --v-drop: 0 0 10px -2px color-mix(in srgb, var(--accent-3) 65%, transparent), 0 0 1px 0 var(--accent-3);
+    --v-drop-h: 0 0 16px 0 color-mix(in srgb, var(--accent-3) 80%, transparent), 0 0 2px 0 var(--accent-3);
+  }
+  :root[data-theme-id="neon"] .vivid-edge {
+    box-shadow: 0 0 22px -6px var(--glow), inset 0 0 22px -12px var(--glow);
+  }
+  :root[data-theme-id="neon"][data-theme="light"] .vivid-edge {
+    box-shadow: 0 0 16px -6px var(--glow), 0 0 0 1px color-mix(in srgb, var(--glow) 60%, transparent);
+  }
+
+  /* Ocre, Cendre et Velour (ST-147, troisième série, 2026-11-05 ; le porteur du projet : « Les
+     contours avec glow sont ocre jaune », « bleus clairs en mode sombre et bleus pétrole en mode
+     clair » ; Velour, ex-Pop, garde ses bordures, devenues rose orangé) : le contour des boutons et
+     des rubriques prend la lueur du thème (`--glow`, sa troisième couleur, celle du filet de la
+     fenêtre) et rayonne doucement — un halo court et léger, jamais le tube de Néon : ce sont des
+     thèmes Soft. Le jour, le halo s'efface presque, le contour porte la couleur. */
+  :root:is([data-theme-id="ocre"], [data-theme-id="cendre"], [data-theme-id="velour"]) :is(.btn--secondary, .btn--outline, .acc-head):not([aria-pressed="true"], [aria-checked="true"], [aria-current="step"]) {
+    --v-bd: color-mix(in srgb, var(--glow) 75%, var(--border-light));
+    --v-bd-h: var(--glow);
+    --v-drop: 0 0 10px -4px color-mix(in srgb, var(--glow) 50%, transparent), 0 0 0 transparent;
+    --v-drop-h: 0 0 14px -3px color-mix(in srgb, var(--glow) 65%, transparent), 0 0 0 transparent;
+  }
+  :root:is([data-theme-id="ocre"], [data-theme-id="cendre"], [data-theme-id="velour"])[data-theme="light"] :is(.btn--secondary, .btn--outline, .acc-head):not([aria-pressed="true"], [aria-checked="true"], [aria-current="step"]) {
+    --v-drop: 0 0 8px -4px color-mix(in srgb, var(--glow) 40%, transparent), 0 0 0 transparent;
+    --v-drop-h: 0 0 12px -3px color-mix(in srgb, var(--glow) 55%, transparent), 0 0 0 transparent;
+  }
+  /* Le filet de la fenêtre de conversation luit de la même lueur. */
+  :root:is([data-theme-id="ocre"], [data-theme-id="cendre"], [data-theme-id="velour"]) .vivid-edge {
+    box-shadow: 0 0 18px -8px var(--glow);
+  }
+
+  /* Automne (ST-148, 2026-11-05, le porteur du projet : des bordures franchement orange, avec leur
+     lueur) : le contour des boutons et des rubriques prend l'orange du filet de la fenêtre (`--glow`)
+     et rayonne doucement, la nuit sur le brun (le jour, le contour commun des modes clairs, plus
+     bas, ST-292). */
+  :root[data-theme-id="automne"]:not([data-theme="light"]) :is(.btn--secondary, .btn--outline, .acc-head):not([aria-pressed="true"], [aria-checked="true"], [aria-current="step"]) {
+    --v-bd: var(--glow);
+    --v-bd-h: color-mix(in srgb, var(--glow) 70%, white);
+    --v-drop: 0 0 10px -2px color-mix(in srgb, var(--glow) 60%, transparent), 0 0 1px 0 var(--glow);
+    --v-drop-h: 0 0 16px 0 color-mix(in srgb, var(--glow) 75%, transparent), 0 0 2px 0 var(--glow);
+  }
+  :root[data-theme-id="automne"] .vivid-edge {
+    box-shadow: 0 0 22px -8px var(--glow), inset 0 0 22px -14px var(--glow);
+  }
+
+  /* Les grands boutons de l'accueil (ST-146, T1) : une peinture chacun, dans l'ordre (Discuter,
+     Chercher, Créer un document, Créer une image) — un aplat plein en clair et dans Bonbon, un verre
+     de la peinture assombrie ailleurs la nuit (`--wash-tile`) ; l'encre propre à chaque peinture,
+     4,5:1 au repos et au survol, le bord à 3:1 sur la bande (`contrast.test.ts`). Le survol mêle
+     l'encre au bouton et garde le bord. Seulement les variantes secondaires (un choix recommandé
+     garde son rose d'action), jamais leurs états : enfoncé, coché ou en cours, la recette. `:root`
+     en tête : passe devant les tubes, les bonbons et les contours du jour. */
+  :root .home-area:not([data-liquid-ground]) .choice-panel > .btn--secondary:nth-child(4n + 1) { --tile: var(--paint-1); --tile-ink: var(--paint-1-ink); }
+  :root .home-area:not([data-liquid-ground]) .choice-panel > .btn--secondary:nth-child(4n + 2) { --tile: var(--paint-2); --tile-ink: var(--paint-2-ink); }
+  :root .home-area:not([data-liquid-ground]) .choice-panel > .btn--secondary:nth-child(4n + 3) { --tile: var(--paint-3); --tile-ink: var(--paint-3-ink); }
+  :root .home-area:not([data-liquid-ground]) .choice-panel > .btn--secondary:nth-child(4n + 4) { --tile: var(--paint-4); --tile-ink: var(--paint-4-ink); }
+  :root .home-area:not([data-liquid-ground]) .choice-panel > .btn--secondary.btn--tile:not([aria-pressed="true"], [aria-checked="true"], [aria-current="step"]) {
+    --v-bg: color-mix(in oklab, var(--tile) var(--wash-tile), black);
+    --v-bg-h: color-mix(in oklab, var(--v-bg) 85%, var(--tile-ink));
+    --v-fg: var(--tile-ink);
+    --v-fg-h: var(--tile-ink);
+    --v-bd: color-mix(in srgb, var(--tile) var(--wash-tile-edge), var(--tile-edge-to));
+    --v-bd-h: var(--v-bd);
+    --v-edge: 100%;
+  }
+  /* La nuit, le verre rayonne de sa propre couleur : un tube par bouton (Bonbon garde ses bonbons). */
+  :root:is([data-theme-id="neon"], [data-theme-id="mer"], [data-theme-id="foret"], [data-theme-id="automne"], :not([data-theme-id])):not([data-theme="light"]) .home-area:not([data-liquid-ground]) .choice-panel > .btn--secondary.btn--tile {
+    --v-drop: 0 0 12px -2px color-mix(in srgb, var(--tile) 70%, transparent), 0 0 1px 0 var(--tile);
+    --v-drop-h: 0 0 18px 0 color-mix(in srgb, var(--tile) 80%, transparent), 0 0 2px 0 var(--tile);
+  }
+  /* Computer : des aplats purs ; le survol ne mêle rien (l'ombre pleine grandit, la recette le fait). */
+  :root[data-theme-id="computer"] .home-area:not([data-liquid-ground]) .choice-panel > .btn--secondary.btn--tile:not([aria-pressed="true"], [aria-checked="true"], [aria-current="step"]) {
+    --v-bg-h: var(--v-bg);
+  }
+  /* Computer, sur la bande d'encre (vérification sur écran virtuel, tour 2, 2026-11-04) : ce qui
+     prenait la couleur de la bande s'y perdait — RÉGLER, le choix recommandé du premier lancement (le
+     primaire : noir sur la bande noire de jour, blanc sur la blanche la nuit), et le cadre de la coche
+     « Afficher au démarrage ». Le choix recommandé devient l'inverse de la bande, plein, cerné de son
+     encre puis d'un filet de l'encre inverse (le halo de l'action attendue, ou l'ombre pleine) : un
+     double filet ; les autres grands boutons de la rangée, des cadres de la couleur de la bande cernés
+     de l'encre inverse. En 1-bit, la forme distingue (plein, cadre), jamais un gris. La coche garde
+     son creux, cerné de l'encre inverse. Sans choix recommandé (les quatre grands boutons de
+     l'accueil), l'alternance de G-271 reste. */
+  :root[data-theme-id="computer"] .home-area:not([data-liquid-ground]) .choice-panel > .btn--primary.btn--tile {
+    --v-bg: var(--on-primary);
+    --v-bg-h: var(--on-primary);
+    --v-fg: var(--primary);
+    --v-fg-h: var(--primary);
+    --v-bd: var(--primary);
+    --v-bd-h: var(--primary);
+    --v-halo: var(--on-primary);
+  }
+  :root[data-theme-id="computer"] .home-area:not([data-liquid-ground]) .choice-panel:has(> .btn--primary) > .btn--secondary.btn--tile:not([aria-pressed="true"], [aria-checked="true"], [aria-current="step"]) {
+    --tile: var(--paint-5);
+    --tile-ink: var(--tile-edge-to);
+  }
+  :root[data-theme-id="computer"] .home-area:not([data-liquid-ground]) .choice-panel-band .btn[role="checkbox"] {
+    --v-bd: var(--tile-edge-to);
+    --v-bd-h: var(--tile-edge-to);
+  }
+  /* Bonbon, la nuit : la 3e peinture (la framboise) est le rose même du choix recommandé. Derrière un
+     choix recommandé, le grand bouton qui tombait sur elle prend la 4e (la menthe) : RÉGLER,
+     recommandé au premier lancement, et ENTRER se confondaient (vérification sur écran virtuel,
+     tour 2, 2026-11-04). */
+  :root[data-theme-id="bonbon"]:not([data-theme="light"]) .home-area:not([data-liquid-ground]) .choice-panel > .btn--primary ~ .btn--secondary:nth-child(4n + 3) {
+    --tile: var(--paint-4);
+    --tile-ink: var(--paint-4-ink);
+  }
+  /* Bonbon, le jour : même cause, en moins fort — la framboise (#ff5aa0) et le rose d'action du jour
+     (#bd0069) ne différaient presque que par la clarté. ENTRER prend la 4e peinture, le raisin : trois
+     teintes nettes, le rose d'action, le citron et le raisin (vérification sur écran virtuel, tour 3). */
+  :root[data-theme-id="bonbon"][data-theme="light"] .home-area:not([data-liquid-ground]) .choice-panel > .btn--primary ~ .btn--secondary:nth-child(4n + 3) {
+    --tile: var(--paint-4);
+    --tile-ink: var(--paint-4-ink);
+  }
+  /* Néon, le jour, après le premier lancement (ENTRER recommandé) : RÉGLER tombait sur la 1re peinture,
+     le rose fluo (#ff4fcb), voisin du rose d'action (#bd0069) comme en Bonbon clair. Devant un choix
+     recommandé, il prend la 4e, le violet. Même mesure (`contrast.test.ts`). */
+  :root[data-theme-id="neon"][data-theme="light"] .home-area:not([data-liquid-ground]) .choice-panel > .btn--secondary:nth-child(4n + 1):has(~ .btn--primary) {
+    --tile: var(--paint-4);
+    --tile-ink: var(--paint-4-ink);
+  }
+  /* Velours, le jour : l'orchidée et le rose voisinaient avec le rose d'action. À côté d'un choix
+     recommandé, le bleu et l'améthyste. */
+  :root[data-theme-id="velour"][data-theme="light"] .home-area:not([data-liquid-ground]) .choice-panel > .btn--primary ~ .btn--secondary:nth-child(4n + 2) {
+    --tile: var(--paint-4);
+    --tile-ink: var(--paint-4-ink);
+  }
+  :root[data-theme-id="velour"][data-theme="light"] .home-area:not([data-liquid-ground]) .choice-panel > .btn--primary ~ .btn--secondary:nth-child(4n + 3) {
+    --tile: var(--paint-1);
+    --tile-ink: var(--paint-1-ink);
+  }
+  :root[data-theme-id="velour"][data-theme="light"] .home-area:not([data-liquid-ground]) .choice-panel > .btn--secondary:nth-child(4n + 2):has(~ .btn--primary) {
+    --tile: var(--paint-4);
+    --tile-ink: var(--paint-4-ink);
+  }
+  /* Néon : le tube du cadre de la conversation, sur la scène de l'accueil aussi (perdu avec A1). */
+  :root:is([data-theme-id="neon"], :not([data-theme-id])) .home-area:not([data-liquid-ground]) {
+    box-shadow: 0 0 22px -6px var(--glow), inset 0 0 22px -12px var(--glow);
+  }
+  :root:is([data-theme-id="neon"], :not([data-theme-id]))[data-theme="light"] .home-area:not([data-liquid-ground]) {
+    box-shadow: 0 0 16px -6px var(--glow), 0 0 0 1px color-mix(in srgb, var(--glow) 60%, transparent);
+  }
+
+  /* Les modes clairs (ST-292) : sur le papier, plus de portes pleines (Mer, Forêt, Automne), plus de
+     tube de 2 px (Néon, Automne) — un contour fin, teinté de la lueur du thème, et un halo à peine
+     visible. Le bouton principal garde seul son aplat vif, le rose d'action. Bonbon garde ses bonbons,
+     pastel le jour ; Computer, son 1-bit. */
+  :root:not([data-theme-id="bonbon"], [data-theme-id="computer"])[data-theme="light"] :is(.btn--secondary, .btn--outline, .acc-head):not([aria-pressed="true"], [aria-checked="true"], [aria-current="step"]) {
+    --v-bd: color-mix(in srgb, var(--glow) 50%, var(--border-light));
+    --v-bd-h: var(--glow);
+    --v-drop: 0 0 8px -4px color-mix(in srgb, var(--glow) 30%, transparent), 0 0 0 transparent;
+    --v-drop-h: 0 0 12px -3px color-mix(in srgb, var(--glow) 45%, transparent), 0 0 0 transparent;
+  }
+
+  /* Mer, sombre : sous l'eau, un contour bioluminescent. */
+  :root[data-theme-id="mer"]:not([data-theme="light"]) :is(.btn--secondary, .btn--outline):not([aria-pressed="true"], [aria-checked="true"], [aria-current="step"]) {
+    --v-bd: color-mix(in srgb, var(--pal-1) 70%, var(--border-light));
+    --v-drop: 0 0 12px -4px color-mix(in srgb, var(--pal-1) 55%, transparent), 0 0 0 transparent;
+    --v-drop-h: 0 0 16px -2px color-mix(in srgb, var(--pal-1) 70%, transparent), 0 0 0 transparent;
+  }
+}
+
+/* Sur un bonbon, tout le texte du bouton prend son encre : un intitulé en retrait
+   ou un état en couleur d'accent (`text-muted`, `.acc-status`) s'y perdrait. Hors couche : les
+   utilitaires de couleur posés dans le bouton passent après les recettes. */
+:root[data-theme-id="bonbon"] :is(.btn--secondary, .btn--outline, .acc-head):not([aria-pressed="true"], [aria-checked="true"], [aria-current="step"]) * {
+  color: inherit;
+}

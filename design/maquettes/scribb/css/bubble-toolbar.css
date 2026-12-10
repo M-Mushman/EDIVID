@@ -1,0 +1,123 @@
+/* ═══ Recette — la bulle de mise en forme (ST-143, A3 ; Blueprint assistant §3.4) ════════════════
+   À la sélection d'un passage, une bulle semi-transparente aux bords arrondis flotte au-dessus du
+   texte, comme dans Notes sur iPhone (`DocumentEditor/bubble/BubbleToolbar.tsx`). Ses boutons sont
+   ceux de la barre (`.btn--icon`) ; elle ne pose que sa plaque, sa rangée et ses filets.
+
+   - `.bubble-toolbar` : la plaque, en position fixe (le composant écrit `top` et `left`) ; le fond
+     des panneaux élevés vu à travers un voile (`--m-bubble-alpha`), flouté comme le voile d'une
+     fenêtre (`--m-veil-blur`) ; le rayon, le filet et l'ombre flottante des menus. Entrée en fondu,
+     une fois ; immobile en mouvement réduit. Cachée, sans se fermer, quand la sélection a quitté le
+     volet (`data-offscreen`).
+   - `.bubble-toolbar-row` : une seule ligne, jamais repliée par le navigateur — c'est le composant
+     qui replie les derniers groupes en volets quand la place manque.
+   - `.bubble-toolbar-group` : un groupe de commandes ; un filet vertical le sépare du précédent.
+
+   - `.editor-toolbar` (recette 20) : la barre fixe de la feuille d'Écrire (`FixedToolbar.tsx`), la
+     même plaque posée en haut de la zone d'édition et collante au défilement (`position: sticky`) ;
+     ses groupes passent à la ligne quand la place manque, rien ne s'y replie.
+
+   Noir et blanc (Computer) : la matière y met le voile à 100 % et le flou à 0 ; l'ombre flottante
+   y est déjà un aplat décalé. Aucune couleur, durée, courbe ni rayon littéral. */
+
+@layer components {
+  .bubble-toolbar {
+    position: fixed;
+    z-index: 50;
+    top: 0;
+    left: 0;
+    display: flex;
+    max-width: calc(100vw - 1rem);
+    padding: 0.25rem;
+    border: var(--m-border-w) solid var(--border-light);
+    border-radius: var(--m-radius-menu);
+    background-color: color-mix(in srgb, var(--elevated) var(--m-bubble-alpha), transparent);
+    -webkit-backdrop-filter: blur(var(--m-veil-blur));
+    backdrop-filter: blur(var(--m-veil-blur));
+    box-shadow: var(--m-float);
+    color: var(--text);
+    animation: bubble-toolbar-in var(--m-dur-menu-fade) var(--m-ease) both;
+  }
+  /* Les gestes d'une figure (vue Pages, éditeur) : la même plaque que la bulle, posée par le
+     composant, ses boutons transparents dessus (recette 19 : « les boutons sont noirs avec un
+     rollover actif »). */
+  .figure-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.125rem;
+    padding: 0.125rem;
+    border: var(--m-border-w) solid var(--border-light);
+    border-radius: var(--m-radius-menu);
+    background-color: color-mix(in srgb, var(--elevated) var(--m-bubble-alpha), transparent);
+    -webkit-backdrop-filter: blur(var(--m-veil-blur));
+    backdrop-filter: blur(var(--m-veil-blur));
+    box-shadow: var(--m-float);
+    color: var(--text);
+  }
+  .editor-toolbar {
+    position: sticky;
+    z-index: 20;
+    top: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    margin-bottom: 0.75rem;
+    padding: 0.25rem;
+    border: var(--m-border-w) solid var(--border-light);
+    border-radius: var(--m-radius-menu);
+    background-color: color-mix(in srgb, var(--elevated) var(--m-bubble-alpha), transparent);
+    -webkit-backdrop-filter: blur(var(--m-veil-blur));
+    backdrop-filter: blur(var(--m-veil-blur));
+    box-shadow: var(--m-float);
+    color: var(--text);
+  }
+  .editor-toolbar-group {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.125rem;
+  }
+  .editor-toolbar > * + * {
+    padding-left: 0.25rem;
+    border-left: var(--m-border-w) solid var(--border);
+  }
+  .bubble-toolbar[data-offscreen] {
+    visibility: hidden;
+  }
+  .bubble-toolbar-row {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  .bubble-toolbar-row > * {
+    flex-shrink: 0;
+  }
+  .bubble-toolbar-group {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.125rem;
+  }
+  .bubble-toolbar-row > * + * {
+    padding-left: 0.25rem;
+    border-left: var(--m-border-w) solid var(--border);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bubble-toolbar {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
+
+@keyframes bubble-toolbar-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

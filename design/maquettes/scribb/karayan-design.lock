@@ -1,0 +1,31 @@
+{
+  "contract": "karayan-design",
+  "version": "1.4.0",
+  "brand": "karayan",
+  "stack": "tauri",
+  "surface": "produit",
+  "source": "https://mcp.mcp-zone.net/design/1.4.0/",
+  "base": "https://mcp.mcp-zone.net/design",
+  "vendor_dir": "design/vendor",
+  "files": {
+    "CONTRAT.md": "429a10d97ab4b37548306d4bbb11e126d157a6cad01aa398b083e06c3f5c1cd1",
+    "brands/karayan.css": "c8bcbd9f50201eca1461d459bf6a1b913bb1a5ac4de6c04541108887c5d49f14",
+    "brands/karayan.json": "ebe73f9f58cbcd3774b264eca2701c677a2517decca00ed6239c53bcef399c5a",
+    "brands/karayan.scoped.css": "efea5d56ff8d27c906bcff24cf8d5ee0983b7c9f70ca37c539c56f460da8da19",
+    "brands/karayan.ts": "3b57c314edae8ddb1032915f51a0856cfee1a6b8037bcec395429c222de23b8a",
+    "design-check.py": "99a5ca43f979724487bc3b6d86a1e89b84d25bb4484a58be7ab6a1016a28e055",
+    "design-sync.py": "02ef2e8db8dd5af037ba1fe014a478bdf1d484ac044b588d6655f85677eae452",
+    "patterns/dialog.html": "7948ee575e15c1be8fb095ea1fd1ea6ad780a10dce19948aa8304b5297224dd7",
+    "patterns/form.html": "1129e3d8a392bd57a7d0644d5a77d1bb6ad336889b6e28bb95dc0c600ed812df",
+    "patterns/header.html": "189aa71629bcb55afe7990760faf50ab018b96da7640d02f271bfc4f786e8caa",
+    "patterns/page.html": "55b9102ca9dee7999205966f8aa097d6ab557f14ae91d5d118d7499a90fbfe64",
+    "patterns/patterns.css": "9ea021556373740953fc19dd542b7d9a5b2d3d958971c7f4ee00c1d5f672b8e7",
+    "patterns/splash.html": "16f0c02b88c02653c9c41c5fc4150cad1672bd760bd41bdbda4785c09ec393d4",
+    "patterns/splash.js": "05ba15214af4df223d9269a3cfe2627338af7e8760ce1f17e39a9e1929795a49",
+    "patterns/states.html": "3e60c62efe288112b7aefc081169173d0fb2acb3ba931aab7c609582b6b4b0e1",
+    "patterns/theme.js": "8db921f42b6590ee0b90777f21b80e9e3bba061f301e909c63604b806bc637c6",
+    "manifest.json": "ac9a4de557496032ef706721952e39fe3a260f29fb14eaa88c3afe3c62442d91"
+  },
+  "mirrors": {},
+  "scan": {}
+}

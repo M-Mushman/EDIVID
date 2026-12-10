@@ -1,0 +1,261 @@
+/* Maquettes d'EDIVID aux feuilles de SCRIBB.
+   Tout ce qui suit est propre à EDIVID (préfixe ev-) et ne lit que la palette et la matière de SCRIBB :
+   aucune couleur, aucun rayon, aucune ombre en dur. Les boutons, menus, accordéons, interrupteurs, choix et
+   barres d'outils viennent tels quels des recettes de SCRIBB (dossier css/). */
+
+@font-face { font-family: "Nunito"; font-weight: 200 1000; font-display: swap; src: url(police/Nunito-Variable.woff2) format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 100 900; font-display: swap; src: url(police/Inter-Variable.woff2) format("woff2"); }
+:root { --font-round: "Nunito", system-ui, sans-serif; }
+:root[data-theme="light"] { color-scheme: light; }
+html { scroll-behavior: smooth; }
+body { font-family: "Inter", system-ui, sans-serif; font-size: 14px; line-height: 1.45; }
+h1, h2, h3, h4, p { margin: 0; }
+.ic { width: var(--v-icon, 1rem); height: var(--v-icon, 1rem); flex: none; }
+.caps { font-family: var(--font-round); font-size: 0.6875rem; font-weight: var(--m-caps-weight, 700); letter-spacing: var(--m-caps-tracking, .06em); text-transform: var(--m-caps-case, uppercase); color: var(--text-muted); }
+.muet { color: var(--text-muted); }
+.espace { flex: 1; }
+[hidden] { display: none !important; }
+
+/* ── Bandeau de la maquette (hors logiciel) ─────────────────────────────────────────────── */
+.mq-bandeau { position: sticky; top: 0; z-index: 90; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding: 0.5rem 1rem;
+  background: var(--well-floor); color: var(--well-ink); border-bottom: var(--m-border-w) solid var(--border-light); }
+.mq-bandeau b { font-family: var(--font-round); font-weight: 800; letter-spacing: .02em; }
+.mq-bandeau .mq-groupe { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; }
+.mq-bandeau .mq-titre { font-size: 0.6875rem; opacity: .65; margin-right: 0.25rem; }
+.mq-ecran { display: none; }
+body[data-ecran="connexion"] .mq-ecran[data-vue="connexion"],
+body[data-ecran="accueil"] .mq-ecran[data-vue="accueil"],
+body[data-ecran="projet"] .mq-ecran[data-vue="projet"],
+body[data-ecran="editeur"] .mq-ecran[data-vue="projet"],
+body[data-ecran="parametres"] .mq-ecran[data-vue="parametres"] { display: block; }
+
+/* ── Logo ─────────────────────────────────────────────────────────────────────────────────── */
+.ev-logo { display: inline-flex; align-items: center; gap: 0.625rem; font-family: var(--font-round); font-weight: 900; font-size: 1.125rem; letter-spacing: .01em; color: var(--text); }
+.ev-logo-marque { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: var(--m-radius-md); background: var(--primary); color: var(--on-primary); box-shadow: var(--m-drop); }
+.ev-logo-marque .ic { width: 0.875rem; height: 0.875rem; fill: currentColor; }
+
+/* ── Plaque : la surface qui porte un panneau ou une carte ───────────────────────────────── */
+.ev-plaque { background-color: var(--surface); background-image: linear-gradient(to bottom, var(--m-varnish), transparent var(--m-varnish-depth));
+  border: var(--m-border-w) solid var(--border); border-radius: var(--m-radius-window); box-shadow: var(--m-drop); min-width: 0; }
+.ev-plaque-tete { display: flex; align-items: center; gap: 0.625rem; padding: 0.75rem 0.875rem 0.75rem 1.125rem; }
+.ev-plaque-tete h2 { font-size: 0.9375rem; font-weight: 800; }
+.ev-plaque-tete .ev-num { display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: var(--m-radius-round); background: var(--pressed-bg); color: var(--pressed-fg); font-family: var(--font-round); font-weight: 800; font-size: 0.75rem; box-shadow: inset 0 0 0 var(--m-border-w) var(--pressed-border); }
+.ev-plaque-corps { padding: 0 1.125rem 1.125rem; }
+.ev-carte { border-radius: var(--m-radius-card); padding: var(--m-pad-card); }
+
+/* ── Champ de saisie ─────────────────────────────────────────────────────────────────────── */
+.ev-champ { display: flex; align-items: center; gap: 0.5rem; min-height: var(--m-btn-h-md); padding: 0 0.75rem; border: var(--m-border-w) solid var(--border-light);
+  border-radius: var(--m-radius-row); background: var(--m-well); box-shadow: inset 0 1px 2px var(--m-well); color: var(--text); transition: border-color var(--m-dur-hover) var(--m-ease), box-shadow var(--m-dur-hover) var(--m-ease); }
+.ev-champ:focus-within { border-color: var(--ring); box-shadow: inset 0 1px 2px var(--m-well), 0 0 0 1px var(--ring); }
+.ev-champ input, .ev-champ textarea { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; padding: 0.375rem 0; }
+.ev-champ input::placeholder { color: var(--text-muted); font-style: var(--m-placeholder-style, normal); }
+.ev-champ .ic { color: var(--text-muted); }
+.ev-champ--lg { min-height: var(--m-btn-h-lg); }
+.ev-champ--nu { border-color: transparent; background: transparent; box-shadow: none; }
+.ev-champ--nu:hover { border-color: var(--border-light); }
+.ev-etiquette { display: block; margin: 0 0 0.375rem; font-family: var(--font-round); font-weight: 700; font-size: 0.8125rem; }
+.ev-aide { margin-top: 0.375rem; font-size: 0.75rem; color: var(--text-muted); }
+.ev-rang { display: grid; gap: 0.375rem; }
+.ev-rang + .ev-rang { margin-top: 0.875rem; }
+.ev-ligne { display: flex; align-items: center; gap: 0.75rem; }
+.ev-ligne > div:first-child { flex: 1; min-width: 0; }
+
+/* ── Onglets : une gorge creusée, des rangées de menu en barre (galet indigo sur l'onglet ouvert) ── */
+.ev-onglets { display: inline-flex; gap: 0.125rem; padding: 0.1875rem; border-radius: var(--m-radius-btn); background: var(--m-well); box-shadow: var(--m-track-shadow, inset 0 1px 2px var(--m-well)); }
+.ev-onglets .menu-item { --v-min-h: 1.625rem; --v-pad: 0.125rem 0.75rem; border-radius: var(--m-radius-btn); white-space: nowrap; }
+.ev-onglets--plein { display: flex; }
+.ev-onglets--plein .menu-item { flex: 1; justify-content: center; }
+.ev-onglets--haut .menu-item { --v-min-h: 2.75rem; flex-direction: column; --v-gap: 0.125rem; font-size: 0.6875rem; border-radius: var(--m-radius-row); }
+.ev-onglets--haut { border-radius: calc(var(--m-radius-row) + 0.1875rem); }
+
+/* ── Pastilles d'état ─────────────────────────────────────────────────────────────────────── */
+.ev-pastille { --c: var(--text-muted); display: inline-flex; align-items: center; gap: 0.3125rem; padding: 0.0625rem 0.5rem; border-radius: var(--m-radius-round); font-family: var(--font-round); font-size: 0.6875rem; font-weight: 700;
+  color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); box-shadow: inset 0 0 0 var(--m-border-w) color-mix(in srgb, var(--c) 35%, transparent); white-space: nowrap; }
+.ev-pastille--ok { --c: var(--success); } .ev-pastille--rose { --c: var(--primary); } .ev-pastille--etat { --c: var(--accent); } .ev-pastille--alerte { --c: var(--warning); }
+.ev-compte { display: inline-grid; place-items: center; min-width: 1.125rem; height: 1.125rem; padding: 0 0.25rem; border-radius: var(--m-radius-round); background: var(--pressed-bg); color: var(--pressed-fg); font-size: 0.625rem; font-weight: 800; }
+
+/* ── Note d'information ───────────────────────────────────────────────────────────────────── */
+.ev-note { display: flex; gap: 0.625rem; padding: 0.625rem 0.75rem; border-radius: var(--m-radius-row); border: var(--m-border-w) solid var(--block-soft-border); background: var(--block-soft-bg); font-size: 0.8125rem; }
+.ev-note .ic { margin-top: 0.125rem; color: var(--accent); }
+
+/* ── Bandeau haut du logiciel, parcours ───────────────────────────────────────────────────── */
+.ev-haut { display: flex; align-items: center; gap: 0.75rem; padding: 0.625rem 1.25rem; border-bottom: var(--m-border-w) solid var(--border); background: var(--band); }
+.ev-haut .ev-nom { flex: 0 1 30rem; font-family: var(--font-round); font-weight: 800; font-size: 1rem; }
+.ev-parcours { display: flex; align-items: center; gap: 0.375rem; padding: 0.75rem 1.25rem 0; }
+.ev-parcours .ev-trait { width: 1.25rem; height: var(--m-border-w); background: var(--border-light); }
+.ev-parcours .btn { --v-min-h: var(--m-btn-h-md); --v-pad-x: 0.75rem; --v-gap: 0.5rem; }
+.ev-parcours .ev-rond { display: grid; place-items: center; width: 1.125rem; height: 1.125rem; border-radius: var(--m-radius-round); font-size: 0.625rem; font-weight: 800; background: color-mix(in srgb, var(--success) 22%, transparent); color: var(--success); }
+.ev-parcours [aria-current="step"] .ev-rond { background: var(--step-current-fg, var(--text)); color: var(--surface); }
+
+/* ── Atelier ──────────────────────────────────────────────────────────────────────────────── */
+.ev-grille { display: grid; grid-template-columns: minmax(0, 1fr) 23.5rem; gap: 0.875rem; padding: 0.875rem 1.25rem 1.25rem; align-items: start; }
+.ev-colonne { display: grid; gap: 0.875rem; min-width: 0; }
+.ev-atelier { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 0.875rem; align-items: start; }
+
+/* Rushs */
+.ev-depot { --v-width: 100%; --v-min-h: 5.5rem; --v-direction: column; --v-gap: 0.25rem; --v-radius: var(--m-radius-row); }
+.ev-depot strong { font-size: 0.875rem; color: var(--text); }
+.ev-depot small { font-size: 0.75rem; font-weight: 400; }
+.ev-depot .ic { --v-icon: 1.25rem; color: var(--primary); }
+.ev-rushs { display: grid; gap: 0.375rem; margin-top: 0.75rem; }
+.ev-rush { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0.5rem 0.5rem 0.625rem; border-radius: var(--m-radius-row); background: var(--surface-raised); border: var(--m-border-w) solid var(--border); }
+.ev-rush .ev-vignette { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: var(--m-radius-md); background: var(--m-well); color: var(--text-muted); }
+.ev-rush .ev-rush-nom { font-family: var(--font-round); font-weight: 700; font-size: 0.875rem; }
+.ev-rush .ev-rush-meta { display: flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; color: var(--text-muted); }
+.ev-gestes { display: flex; gap: 0.125rem; }
+
+/* Lecteur */
+.ev-lecteur { position: relative; aspect-ratio: 16 / 9; border-radius: var(--m-radius-row); overflow: hidden; background: linear-gradient(to bottom, var(--well-top), var(--well-floor)); color: var(--well-ink); border: var(--m-border-w) solid var(--border); }
+.ev-lecteur .ev-plein { position: absolute; top: 0.5rem; right: 0.5rem; }
+.ev-lecteur .ev-mire { position: absolute; inset: 0; display: grid; place-items: center; opacity: .35; font-size: 0.75rem; }
+.ev-lecteur .ev-soustitre { position: absolute; left: 50%; bottom: 17%; translate: -50% 0; padding: 0.25rem 0.75rem; border-radius: var(--m-radius-sm); background: color-mix(in srgb, var(--well-floor) 70%, transparent); font-family: var(--font-round); font-weight: 800; font-size: 1.125rem; white-space: nowrap; }
+.ev-lecteur .ev-soustitre mark { background: none; color: var(--warning); }
+.ev-lecteur .ev-transport { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 0.625rem; padding: 0.5rem 0.75rem; background: linear-gradient(to top, color-mix(in srgb, var(--well-floor) 85%, transparent), transparent); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+.ev-lecteur .ev-piste { flex: 1; height: 0.25rem; border-radius: var(--m-radius-round); background: color-mix(in srgb, var(--well-ink) 25%, transparent); }
+.ev-lecteur .ev-piste i { display: block; width: 34%; height: 100%; border-radius: inherit; background: var(--primary); }
+.ev-outils { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; margin-top: 0.625rem; }
+.ev-bascules { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin-top: 0.5rem; }
+.ev-bascules .choice { padding: 0.25rem 0.25rem; gap: 0.5rem; font-size: 0.8125rem; }
+
+/* Timelines */
+.ev-tl { margin-top: 0.75rem; }
+.ev-tl-titre { display: flex; gap: 0.5rem; align-items: baseline; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.25rem; }
+.ev-tl-titre b { font-family: var(--font-round); color: var(--text); }
+.ev-tl-barre { display: flex; height: 1.375rem; padding: 0.125rem; gap: 1px; border-radius: var(--m-radius-sm); background: var(--m-well); box-shadow: inset 0 1px 2px var(--m-well); overflow: hidden; }
+.ev-tl-barre i { display: block; height: 100%; border-radius: 2px; background: var(--c, var(--accent)); min-width: 1px; }
+.ev-tl-barre .ev-tete { flex: none; width: 2px; background: var(--text); border-radius: 1px; box-shadow: 0 0 0 1px var(--surface); }
+.s-impact { --c: var(--primary); } .s-rafale { --c: var(--glow-2); } .s-respiration { --c: var(--accent); } .s-coupe { --c: var(--border-strong); } .s-incrust { --c: var(--accent-2); }
+.ev-legende { display: flex; flex-wrap: wrap; gap: 0.25rem 0.875rem; margin-top: 0.625rem; font-size: 0.6875rem; color: var(--text-muted); }
+.ev-legende span { display: inline-flex; align-items: center; gap: 0.375rem; }
+.ev-legende i { width: 0.5rem; height: 0.5rem; border-radius: var(--m-radius-round); background: var(--c); }
+.ev-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; margin-top: 0.75rem; }
+.ev-stat { padding: 0.625rem 0.75rem; border-radius: var(--m-radius-row); background: var(--surface-raised); border: var(--m-border-w) solid var(--border); }
+.ev-stat b { display: block; font-family: var(--font-round); font-weight: 800; font-size: 1.125rem; font-variant-numeric: tabular-nums; }
+.ev-stat span { font-size: 0.6875rem; color: var(--text-muted); }
+
+/* Texte de la vidéo */
+.ev-barre { position: static; flex-direction: column; align-items: stretch; gap: 0.375rem; }
+.ev-barre-rang { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; }
+.ev-barre-rang > * + * { }
+.ev-barre .editor-toolbar-group + .editor-toolbar-group { padding-left: 0.5rem; border-left: var(--m-border-w) solid var(--border-light); }
+.ev-temps { font-variant-numeric: tabular-nums; font-size: 0.75rem; padding: 0 0.375rem; color: var(--text-muted); }
+.ev-reglage { display: inline-flex; align-items: center; gap: 0.375rem; font-size: 0.75rem; color: var(--text-muted); }
+.ev-recherche { display: flex; gap: 0.5rem; align-items: center; margin: 0.75rem 0 0.5rem; }
+.ev-recherche .ev-champ { flex: 1; }
+.ev-recherche .ev-champ small { font-size: 0.6875rem; color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ev-phrases { display: grid; gap: 0.25rem; }
+.ev-partie { display: flex; align-items: center; gap: 0.625rem; margin: 0.625rem 0 0.125rem; padding-top: 0.625rem; border-top: var(--m-border-w) solid var(--border); }
+.ev-partie .caps { color: var(--primary); }
+.ev-partie .ev-champ { flex: 1; font-family: var(--font-round); font-weight: 800; }
+.ev-phrase { display: grid; grid-template-columns: auto 2.5rem minmax(0, 1fr) auto; gap: 0 0.625rem; align-items: start; padding: 0.5rem 0.375rem 0.5rem 0.5rem; border-radius: var(--m-radius-row); border: var(--m-border-w) solid transparent; transition: background-color var(--m-dur-row) var(--m-ease-soft); cursor: pointer; }
+.ev-phrase:hover { background: var(--surface-raised); }
+.ev-phrase[aria-selected="true"] { background: var(--pressed-bg); border-color: var(--pressed-border); }
+.ev-phrase .led { height: auto; align-self: stretch; margin: 0.125rem 0; --led: var(--c); }
+.ev-phrase time { font-size: 0.6875rem; color: var(--text-muted); font-variant-numeric: tabular-nums; padding-top: 0.1875rem; }
+.ev-phrase p { font-weight: 600; line-height: 1.5; }
+.ev-phrase .ev-meta { grid-column: 3; display: flex; flex-wrap: wrap; gap: 0.25rem 0.375rem; margin-top: 0.25rem; font-size: 0.6875rem; color: var(--text-muted); }
+.ev-phrase .ev-meta b { font-family: var(--font-round); color: var(--c); }
+.ev-phrase--coupee p { color: var(--text-muted); text-decoration: line-through; font-weight: 400; }
+.m-fort { padding: 0 0.1875rem; border-radius: var(--m-radius-sm); background: color-mix(in srgb, var(--warning) 28%, transparent); box-shadow: inset 0 -2px 0 var(--warning); }
+.m-retire { color: var(--text-muted); text-decoration: line-through; font-weight: 400; }
+.m-trouve { padding: 0 0.1875rem; border-radius: var(--m-radius-sm); background: var(--primary); color: var(--on-primary); }
+.m-lu { padding: 0 0.1875rem; border-radius: var(--m-radius-sm); background: var(--pressed-bg); color: var(--pressed-fg); box-shadow: inset 0 0 0 var(--m-border-w) var(--pressed-border); }
+
+/* Panneau de droite */
+.ev-panneau { position: sticky; top: 3.5rem; padding: 0.625rem; }
+.ev-panneau .ev-note { margin: 0.625rem 0; }
+.ev-panneau .acc-head { --v-min-h: 2.5rem; }
+.ev-panneau .acc-body { padding: 0.75rem 0.5rem 0.875rem 0.875rem; gap: 0; }
+.ev-acc-icone { color: var(--text-muted); --v-icon: 0.875rem; }
+
+/* Assistant et barre d'actions */
+.ev-dock { position: sticky; bottom: 0; z-index: 40; border-top: var(--m-border-w) solid var(--border-light); background: color-mix(in srgb, var(--surface) calc(var(--m-bubble-alpha, .9) * 100%), transparent); backdrop-filter: blur(var(--m-veil-blur, 8px)); box-shadow: var(--m-float); }
+.ev-dock-tete { display: flex; align-items: center; gap: 0.5rem; padding: 0.375rem 1.25rem 0; }
+.ev-fil { padding: 0.5rem 1.25rem 0; display: grid; gap: 0.5rem; }
+.ev-bulle { max-width: 62rem; padding: 0.625rem 0.875rem; border-radius: var(--m-radius-row); background: var(--surface-raised); border: var(--m-border-w) solid var(--border); font-size: 0.875rem; }
+.ev-bulle--moi { justify-self: end; background: var(--user-bubble); color: var(--user-bubble-fg); border-color: transparent; }
+.ev-suggestions { display: flex; flex-wrap: wrap; gap: 0.375rem; padding: 0.5rem 1.25rem 0; }
+.ev-saisie { display: flex; align-items: center; gap: var(--m-space-gesture, 0.625rem); padding: 0.5rem 1.25rem; }
+.ev-saisie .ev-champ { flex: 1; border-radius: var(--m-radius-btn); }
+.ev-actions { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1.25rem 0.625rem; border-top: var(--m-border-w) solid var(--border); }
+.ev-actions .ev-etat { display: flex; align-items: center; gap: 0.5rem; font-family: var(--font-round); font-weight: 700; font-size: 0.8125rem; }
+.ev-actions .ev-etat i { width: 0.5rem; height: 0.5rem; border-radius: var(--m-radius-round); background: var(--warning); box-shadow: 0 0 0 0.1875rem color-mix(in srgb, var(--warning) 25%, transparent); }
+body[data-dock="replie"] .ev-fil, body[data-dock="replie"] .ev-suggestions { display: none; }
+
+/* Fenêtre */
+.ev-voile { position: fixed; inset: 0; z-index: 60; display: none; place-items: center; padding: 1.5rem; background: var(--m-veil, var(--overlay)); backdrop-filter: blur(var(--m-veil-blur, 4px)); }
+body[data-ecran="editeur"] .ev-voile { display: grid; }
+.ev-fenetre { width: min(56rem, 100%); max-height: calc(100vh - 6rem); overflow: auto; background-color: var(--surface); background-image: linear-gradient(to bottom, var(--m-varnish), transparent var(--m-varnish-depth)); border: var(--m-border-w) solid var(--border-light); border-radius: var(--m-radius-window); box-shadow: var(--m-float); }
+.ev-fenetre-tete { display: flex; align-items: center; gap: 0.75rem; padding: 0.875rem 0.875rem 0.625rem 1.25rem; }
+.ev-fenetre-tete h2 { font-size: 1rem; font-weight: 800; }
+.ev-fenetre-corps { padding: 0 1.25rem 1rem; display: grid; gap: 0.875rem; }
+.ev-fenetre-pied { display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1.25rem; border-top: var(--m-border-w) solid var(--border); }
+.ev-mots { display: flex; flex-wrap: wrap; gap: 0.3125rem 0.25rem; padding: 0.875rem; border-radius: var(--m-radius-row); border: var(--m-border-w) solid var(--edit-border); background: var(--edit-bg); box-shadow: 0 0 0 0.1875rem var(--edit-glow, transparent); font-size: 1.0625rem; font-weight: 600; line-height: 1.5; }
+.ev-mot { padding: 0.0625rem 0.3125rem; border-radius: var(--m-radius-sm); border: var(--m-border-w) solid transparent; cursor: pointer; }
+.ev-mot:hover { background: var(--surface-raised); }
+.ev-mot[aria-selected="true"] { background: var(--pressed-bg); border-color: var(--pressed-border); color: var(--pressed-fg); }
+.ev-mot.m-fort { padding: 0.0625rem 0.3125rem; }
+.ev-reglages-grille { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; }
+.ev-reglages-grille .btn { --v-width: 100%; --v-justify: space-between; }
+.ev-raccourcis { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: 0.75rem; color: var(--text-muted); }
+kbd { font: 600 0.6875rem var(--font-round); padding: 0.0625rem 0.375rem; border-radius: var(--m-radius-sm); border: var(--m-border-w) solid var(--border-light); background: var(--surface-raised); color: var(--text); }
+
+/* Accueil, connexion, paramètres */
+.ev-page { max-width: 64rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+.ev-page--etroite { max-width: 44rem; }
+.ev-page-tete { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 2rem; }
+.ev-titre { display: flex; align-items: flex-end; gap: 0.75rem; margin-bottom: 1rem; }
+.ev-titre h1 { font-size: 1.5rem; font-weight: 900; }
+.ev-etapes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; }
+.ev-etape { display: grid; gap: 0.375rem; align-content: start; padding: 1rem 1.125rem; border-radius: var(--m-radius-row); border: var(--m-border-w) solid var(--block-soft-border); background: var(--block-soft-bg); font-size: 0.8125rem; color: var(--text-muted); }
+.ev-etape b { font-family: var(--font-round); font-size: 0.875rem; color: var(--text); }
+.ev-etape .ev-num { display: grid; place-items: center; width: 1.625rem; height: 1.625rem; border-radius: var(--m-radius-round); background: var(--pressed-bg); color: var(--pressed-fg); font-family: var(--font-round); font-weight: 800; font-size: 0.75rem; }
+.ev-projets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.875rem; margin-top: 1.5rem; }
+.ev-projet { --v-pad-x: 1.125rem; --v-pad-y: 1rem; --v-gap: 0.5rem; --v-radius: var(--m-radius-card); }
+.ev-projet .ev-affiche { aspect-ratio: 16 / 7; border-radius: var(--m-radius-row); background: linear-gradient(135deg, var(--stage), var(--band)); display: grid; place-items: center; color: var(--text-muted); --v-icon: 1.5rem; }
+.ev-projet h3 { font-size: 1rem; font-weight: 800; color: var(--text); white-space: normal; }
+.ev-projet .ev-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; font-size: 0.75rem; color: var(--text-muted); }
+.ev-connexion { min-height: calc(100vh - 3rem); display: grid; place-items: center; padding: 1.5rem; background: radial-gradient(60rem 30rem at 50% 0%, var(--band), transparent 70%); }
+.ev-connexion .ev-carte { width: min(26rem, 100%); display: grid; gap: 1rem; }
+.ev-connexion h1 { font-size: 1.375rem; font-weight: 900; }
+.ev-code input { text-align: center; font: 800 1.25rem var(--font-round); letter-spacing: .3em; padding: 0.75rem 0; }
+.ev-section { padding: 1.125rem 1.25rem 1.25rem; }
+.ev-section + .ev-section { margin-top: 0.875rem; }
+.ev-section > h2 { display: flex; align-items: center; gap: 0.5rem; font-size: 1rem; font-weight: 800; margin-bottom: 0.25rem; }
+.ev-section > h2 .ic { color: var(--primary); }
+.ev-section > p { color: var(--text-muted); font-size: 0.8125rem; margin-bottom: 0.875rem; }
+.ev-pas { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 0.75rem; margin-bottom: 0.875rem; font-size: 0.8125rem; color: var(--text-muted); }
+.ev-pas .ev-num { grid-row: span 2; display: grid; place-items: center; width: 1.625rem; height: 1.625rem; border-radius: var(--m-radius-round); background: var(--pressed-bg); color: var(--pressed-fg); font-family: var(--font-round); font-weight: 800; font-size: 0.75rem; }
+.ev-pas b { font-family: var(--font-round); color: var(--text); font-size: 0.875rem; }
+.ev-commande { display: flex; align-items: center; gap: 0.5rem; padding: 0.25rem 0.25rem 0.25rem 0.75rem; border-radius: var(--m-radius-row); background: var(--well-floor); color: var(--well-ink); font: 0.75rem "JetBrains Mono", "Fira Code", monospace; }
+.ev-commande code { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ev-commande + .ev-commande { margin-top: 0.375rem; }
+.ev-menu-pose { position: absolute; z-index: 70; }
+
+@media (max-width: 70rem) {
+  .ev-grille, .ev-atelier { grid-template-columns: minmax(0, 1fr); }
+  .ev-panneau { position: static; }
+  .ev-etapes, .ev-projets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ev-reglages-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Compléments de pose */
+.ev-barre.editor-toolbar > * + * { border-left: 0; padding-left: 0; margin-left: 0; }
+.ev-barre.editor-toolbar { margin-bottom: 0; padding: 0.375rem 0.5rem; }
+.strada-switch { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0; border: 0; background: none; color: inherit; font: inherit; }
+.ev-acc-etat { margin-left: auto; }
+
+/* La barre se resserre avec son panneau : sous 46 rem, les gestes de découpe et de repère ne gardent que leur icône. */
+.ev-plaque { container-type: inline-size; }
+.ev-barre-rang + .ev-barre-rang { padding-top: 0.375rem; border-top: var(--m-border-w) solid var(--border); }
+@container (max-width: 46rem) {
+  .ev-barre .ev-court { --v-pad-x: 0.4375rem; }
+  .ev-barre .ev-court > span { display: none; }
+}
+.ev-lecteur { background: radial-gradient(120% 90% at 50% 20%, var(--stage), var(--well-floor) 75%); }
+.ev-deux { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.ev-deux .ev-rang, .ev-reglages-grille .ev-rang { margin-top: 0; }
+.acc-body > .ev-rang:first-child { margin-top: 0.5rem; }
+.ev-commande .btn { --v-fg: var(--well-ink); --v-fg-h: var(--well-ink); }
+.ev-raccourcis { align-items: center; }
+.ev-lecteur { background: radial-gradient(120% 90% at 50% 20%, color-mix(in srgb, var(--stage) 30%, var(--well-floor)), var(--well-floor) 75%); }

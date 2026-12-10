@@ -1,0 +1,99 @@
+/* ═══ Recette — l'interrupteur (LOCAL/API, PRIVATE/PUBLIC, clair/sombre) ════════════════════════
+   `ToggleSwitch.tsx`. Piste creusée, bouton bombé, dans la matière des boutons : le bouton glisse
+   avec un léger dépassement puis se pose ; au clic, il s'étire vers sa destination par la
+   propriété `scale` (indépendante du glissement : l'appui ne déclenche aucun rebond, le glissement
+   garde le sien) ; au survol, une lueur douce se pose dans la piste (`sheen.css`). Piste, bouton et
+   libellés lisent la palette (`--switch-track-*`, `--border-strong`, `--glow-bright`) et la matière,
+   rien d'autre.
+
+   Le glissement passe par la propriété `translate`, pas par `transform` : la matrice s'écrit
+   origine · translate · scale · transform, donc un `scale` multiplierait un `translateX()` posé
+   dans `transform` — le bouton allumé, étiré, partait de 3,6 px vers la droite et sortait de la
+   piste au lieu de s'étirer vers la gauche. L'origine suit le côté de départ et glisse avec
+   l'étirement : à la bascule, elle passe de l'autre côté sans que le bouton saute. */
+
+@layer components {
+  /* Désactivé : l'opacité de matière d'un bouton désactivé (le curseur vient de `global.css`). */
+  .strada-switch:disabled { opacity: var(--m-disabled-opacity); }
+  /* En Noir et blanc (opacité 1, aucun gris), la piste désactivée s'entoure d'un cadre en tirets à
+     l'encre (`--m-disabled-flatten` : 0 % ailleurs, le cadre reste transparent ; un contour ne
+     déplace rien). */
+  .strada-switch:disabled .strada-switch-track {
+    outline: var(--m-border-w) var(--m-disabled-border-style) color-mix(in srgb, var(--text) var(--m-disabled-flatten), transparent);
+    outline-offset: 2px;
+  }
+  /* Les libellés de part et d'autre : l'actif allumé (`--glow-bright`), l'autre en retrait ; ils
+     changent de teinte au rythme de la piste. */
+  .strada-switch-side {
+    color: var(--text-muted);
+    -webkit-user-select: none;
+    user-select: none;
+    transition: color var(--m-dur-switch-track) var(--m-ease-soft);
+  }
+  .strada-switch-side[data-active="true"] {
+    color: var(--glow-bright);
+    font-weight: 600;
+  }
+  .strada-switch-track {
+    --v-sheen: var(--glow-bright);
+    --v-spot: var(--m-spot);
+    --s-glow-o: 0;
+    position: relative;
+    isolation: isolate;
+    width: 2.5rem;
+    height: 1.25rem;
+    border-radius: var(--m-radius-round);
+    background-color: var(--switch-track-bg);
+    box-shadow: var(--m-track-shadow);
+    transition: background-color var(--m-dur-switch-track) var(--m-ease-soft);
+  }
+  .strada-switch-track[data-on="true"] {
+    background-color: var(--switch-track-on-bg);
+  }
+  /* Le focus clavier entoure la piste, arrondie, pas le bouton entier : l'anneau global dessinait
+     un rectangle autour des libellés, resté visible après un clic (parcours réels du 2026-11-05).
+     Le rayon de la piste suit l'anneau (`outline` épouse `border-radius`). */
+  .strada-switch:focus-visible {
+    outline: none;
+  }
+  .strada-switch:focus-visible .strada-switch-track {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .strada-switch-knob {
+    position: absolute;
+    top: 0.125rem;
+    left: 0.125rem;
+    width: 1rem;
+    height: 1rem;
+    border-radius: var(--m-radius-round);
+    background: var(--m-knob-gloss), var(--border-strong);
+    box-shadow: var(--m-knob-shadow);
+    transform-origin: left center;
+    transition-property: translate, scale, transform-origin, box-shadow;
+    transition-duration: var(--m-dur-switch-slide), var(--m-dur-switch-stretch), var(--m-dur-switch-stretch), var(--m-dur-hover);
+    transition-timing-function: var(--m-spring), var(--m-ease), var(--m-ease), var(--m-ease-soft);
+  }
+  .strada-switch-track[data-on="true"] .strada-switch-knob {
+    translate: 1.25rem 0;
+    transform-origin: right center;
+  }
+  .strada-switch:where(:not(:disabled)):active .strada-switch-knob {
+    scale: var(--m-switch-stretch) 1;
+    box-shadow: var(--m-knob-shadow-press);
+  }
+  @media (hover: hover) {
+    .strada-switch:where(:not(:disabled)):hover .strada-switch-track {
+      --s-glow-o: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .strada-switch-side,
+    .strada-switch-track,
+    .strada-switch-track::before,
+    .strada-switch-knob {
+      transition: none !important;
+    }
+    .strada-switch-knob { scale: none !important; }
+  }
+}

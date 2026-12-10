@@ -1,0 +1,2479 @@
+
+/* Verrou (ST-108, lot 8) : la palette par défaut de Tailwind n'existe plus — `text-amber-500` ne
+   produit aucune règle. Restent le blanc, le noir et les jetons ci-dessous. Un oubli serait
+   silencieux : `src/test/designCeilings.test.ts` compte aussi ces classes et refuse leur retour. */
+@theme {
+  --color-*: initial;
+  --color-white: #fff;
+  --color-black: #000;
+}
+
+/* Raccourcis des jetons (ST-108) : `text-muted`, `bg-surface`, `border-line`, `text-fg`,
+   `text-warning`, `bg-success/10`, `bg-primary`, `hover:bg-primary-hover`, `text-ring`… — la valeur
+   suit le thème, la classe ne change pas. `inline` : la classe lit le jeton là où elle s'applique,
+   comme le faisait `text-[var(--text-muted)]`, y compris dans la zone `data-brand="karayan"`.
+   `--error` n'a pas de raccourci : c'est `danger`. */
+@theme inline {
+  --color-muted: var(--text-muted);
+  --color-line: var(--border);
+  --color-fg: var(--text);
+  --color-accent: var(--accent);
+  --color-elevated: var(--elevated);
+  --color-surface: var(--surface);
+  /* Le bandeau de NABU, aux couleurs du thème (ST-146, T1). */
+  --color-band: var(--band);
+  --color-line-light: var(--border-light);
+  --color-line-strong: var(--border-strong);
+  --color-bg: var(--bg);
+  --color-glow: var(--glow);
+  --color-glow-bright: var(--glow-bright);
+  --color-accent-2: var(--accent-2);
+  --color-glow-2: var(--glow-2);
+  --color-accent-3: var(--accent-3);
+  --color-user-bubble: var(--user-bubble);
+  --color-user-bubble-fg: var(--user-bubble-fg);
+  --color-edit-border: var(--edit-border);
+  --color-edit-bg: var(--edit-bg);
+  --color-block-important-border: var(--block-important-border);
+  --color-block-important-bg: var(--block-important-bg);
+  --color-block-soft-bg: var(--block-soft-bg);
+  --color-block-soft-border: var(--block-soft-border);
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
+  --color-success: var(--success);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-ring: var(--ring);
+  --color-on-state: var(--on-state);
+  --color-overlay: var(--overlay);
+  --color-mixer-step-border: var(--mixer-step-border);
+  --color-mixer-step-bg: var(--mixer-step-bg);
+  --color-mixer-step-number: var(--mixer-step-number);
+  --color-tool-group-border: var(--tool-group-border);
+  --color-tool-group-bg: var(--tool-group-bg);
+  --color-zone-local: var(--zone-local);
+  --color-zone-eu: var(--zone-eu);
+  --color-zone-adequate: var(--zone-adequate);
+  --color-zone-outside: var(--zone-outside);
+  --color-zone-trusted: var(--zone-trusted);
+  /* La lueur de la bulle de la visite guidée (ST-108). Les trois autres (`shadow-glow`,
+     `shadow-glow-ring`, `shadow-accent`) sont parties avec la matière tactile (2026-10-20) : ENVOYER,
+     l'étape en cours et la carte choisie passent par la recette, sans halo coloré. Le flou et la
+     force suivent `--m-halo` (1 partout ; 0 en Noir et blanc, qui n'a aucun flou). */
+  --shadow-glow-strong: 0 0 calc(30px * var(--m-halo)) -6px color-mix(in srgb, var(--glow) calc(80% * var(--m-halo)), transparent);
+  /* 11 px : badges, pastilles et petits titres en capitales seulement — tout texte à lire en a 12
+     au moins (décision 2 de l'audit ST-108). */
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+  /* 13 px pour le petit texte à lire (ST-138 I17, étape 4 de la direction « kawaï », G-219) : la
+     police ronde des boutons et des intitulés le demande. Un jeton, toutes les classes `text-xs`. */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.125rem;
+  /* Les rayons `rounded-sm` à `rounded-xl` lisent la matière (ST-138 I15) : un skin les règle comme
+     ceux des recettes. Mêmes valeurs que celles de Tailwind dans le skin par défaut. */
+  --radius-sm: var(--m-radius-sm);
+  --radius-md: var(--m-radius-md);
+  --radius-lg: var(--m-radius-lg);
+  --radius-xl: var(--m-radius-xl);
+  /* Le bandeau de travail (`rounded-band`, ST-138 I17) : 24 px dans le nouveau style. */
+  --radius-band: var(--m-radius-band);
+}
+
+/* Le design system de la matière (2026-10-20, direction « Matière tactile » ; reflet en tour
+   retiré par ST-138 I10) :
+   d'abord le skin (la matière, `--m-*`), puis les recettes, chacune dans `@layer components` —
+   sous les utilitaires de Tailwind, au-dessus de son `base`. La palette reste dans ce fichier.
+   Trois niveaux et leurs règles : en-tête de `skins/strada.css`. Un autre skin s'importe ici,
+   après celui-ci : `classique` (l'ancienne matière, gardée en réserve depuis ST-138 I16, G-217 ;
+   aucune interface ne pose encore `data-skin`). */
+/* Quatrième niveau, confiné à la page d'un document (ST-130) : les polices du papier, servies
+   ici et chargées seulement quand une page les emploie, puis les jetons `--doc-*`. */
+/* Les ambiances des thèmes (2026-10-31) : lumière de fond de la fenêtre et boutons aux couleurs du
+   thème, après les recettes dont elles règlent les variables. */
+
+/* Les jetons de STRADA (ST-108, audit du 2026-10-09 §4.2), en trois niveaux comme dans tout design
+   system : les PRIMITIFS (la boîte de peinture, jamais employée dans un composant), les
+   SÉMANTIQUES (un rôle, dont la valeur change avec le thème : seuls noms permis dans un composant,
+   par leurs raccourcis `text-muted`, `bg-primary`…), les jetons de COMPOSANT (`--mixer-*`,
+   `--edit-*`, `--block-*`), qui référencent les deux autres. Structure du contrat KARAYAN, valeurs
+   STRADA (option « c ») : passer à la palette du contrat ne toucherait que les primitifs.
+
+   Un seul rose d'action, celui du contrat de design du VPS 1.5.0 et 1.6.0 (ST-146, G-268, qui
+   révise G-254 et G-138 a) : #bd0069 sous un texte blanc en clair (6,24:1), #ff66a5 sous un texte
+   noir en sombre (7,70:1) ; le #d63c84 du kit ne portait le blanc qu'à 4,34:1. La même identité dans toutes les marques, karayan.tech comprise (G-248 : « Tout change, de la
+   prod au dev ») : les couleurs vivent ici, jamais dans une feuille de marque. L'accent (`--accent`,
+   bleu électrique en Néon) reste aux liens et à la sélection, jamais à un bouton plein. Contrastes
+   vérifiés par `src/test/contrast.test.ts`, palettes par `src/test/themePalette.test.ts`. */
+:root {
+  /* Niveau 1 — primitifs. Les fonds de Néon sont teintés (ST-138 I2, G-222) : nuit violine en
+     sombre, papier chaud en clair (ST-292 ; la lavande franche du 2026-10-30 est retirée), là où des gris purs (`--strada-gray-*`, `--strada-mist-*`,
+     retirés) ne laissaient le néon qu'à deux accents. */
+  --strada-nuit-950: #080a24;
+  --strada-nuit-900: #0d1030;
+  --strada-nuit-850: #12153c;
+  --strada-nuit-800: #252a62;
+  --strada-nuit-700: #363d84;
+  --strada-nuit-600: #6c74bd;
+  --strada-nuit-400: #aab0de;
+  --strada-nuit-200: #eceefd;
+  /* Les couleurs du kit de marque SCRIBB (ST-146, NB3), identité de toutes les marques (G-248) :
+     rose de marque (symbole, loader), rose profond (trait, jamais fond sous un texte blanc), prune (encre),
+     nuit (surfaces sombres, icône), blush (fond clair), cyan (les yeux du robot, sur fond sombre
+     seulement). Valeurs du kit, telles quelles : le dessin du kit (trait du favicon en clair,
+     accessoires de NABU, contour de focus) les lit sous ces noms. Le rose profond du kit (#d63c84)
+     ne se pose jamais sous un texte blanc : 4,34:1 (le kit annonce 5,6:1) ; la couleur d'action est
+     celle du contrat de design du VPS (G-268, `--strada-rose-*` ci-dessous). Le rose de marque ne se pose jamais
+     en texte sur un fond clair (2,64:1 sur le blush). Les teintes secondaires du kit (filet blush,
+     lavande, menthe, beurre) n'entrent pas tant que rien ne les emploie. Primitifs, jamais dans un
+     composant. */
+  --scribb-pink: #ff5fa2;
+  --scribb-pink-deep: #d63c84;
+  --scribb-plum: #3b2a44;
+  --scribb-night: #1d1626;
+  --scribb-blush: #fff4f7;
+  --scribb-cyan: #5ff2d8;
+  /* Les roses d'action, ceux du contrat de design du VPS 1.5.0 et 1.6.0 (G-268, qui révise G-254) :
+     en sombre, #ff66a5 sous un texte noir (7,70:1) et son survol plus foncé (6,47:1) ; en clair,
+     #bd0069 sous un texte blanc (6,24:1) et son survol plus foncé (8,09:1). Ils portent aussi
+     l'anneau de focus de Néon, chacun dans son mode. */
+  --strada-rose-350: #ff66a5;
+  --strada-rose-500: #f0559a;
+  --strada-rose-600: #bd0069;
+  --strada-rose-700: #9e0058;
+  --strada-rose-450: #ff3da8;
+  --strada-rose-300: #f9a8d4;
+  --strada-bleu-300: #8aa4ff;
+  --strada-bleu-200: #b1c2ff;
+  --strada-bleu-700: #2648c4;
+  --strada-bleu-800: #1c379e;
+  --strada-menthe-400: #3ee0d0;
+  --strada-cyan-400: #2ee6ff;
+  --strada-cyan-800: #00809e;
+  --strada-orange-400: #ff6a3d;
+  --strada-orange-800: #b33a00;
+  --strada-neon-400: #ff3dd6;
+  --strada-neon-800: #c0008e;
+  --strada-sarcelle-700: #00776d;
+  --strada-violet-400: #b46bff;
+  --strada-violet-700: #7a22d6;
+  --strada-lime-400: #c8f53a;
+  --strada-lime-800: #4f6b00;
+  --strada-amber-500: #fe9a00;
+  --strada-amber-800: #8a3600;
+  --strada-emerald-500: #00bc7d;
+  --strada-emerald-800: #006045;
+  --strada-red-400: #f87171;
+  --strada-red-700: #a8141a;
+
+  /* Niveau 2 — sémantiques, thème sombre. */
+  --bg: var(--strada-nuit-950);
+  --surface: var(--strada-nuit-900);
+  --elevated: var(--strada-nuit-850);
+  --border: var(--strada-nuit-800);
+  /* Bord volontairement plus clair que `--border`, réservé aux panneaux qu'on
+     veut détacher visuellement du fond quasi noir (ex. la fenêtre de chat). */
+  --border-light: var(--strada-nuit-700);
+  /* Le contour d'un champ de saisie : 3:1 au moins sur les trois fonds (WCAG 1.4.11), là où
+     `--border` (1,28:1) ne fait qu'un filet de séparation (ST-108). */
+  --border-strong: var(--strada-nuit-600);
+  /* La palette nommée du thème (2026-10-30, le porteur du projet : « une palette de 5 couleurs ») :
+     cinq teintes franches, à 35° au moins l'une de l'autre (Noir et blanc : une seule encre, le
+     blanc ou le noir purs, G-138 b révisée le 2026-10-30), que chaque thème redéfinit dans chaque
+     mode — et rien d'autre. Les rôles ci-dessous en dérivent ici, une seule fois, pour les vingt
+     combinaisons : un bloc de thème
+     ne pose jamais `--accent`, `--accent-2`, `--glow`, `--glow-2` ni `--accent-3`
+     (`themePalette.test.ts`). Où chacune se voit :
+     1. `--accent` : liens, sélection d'un menu, bouton enfoncé, voyant d'une rubrique ouverte,
+        cases cochées. Texte : 4,5:1 sur les trois fonds.
+     2. `--accent-2` : la bulle de l'utilisateur (24 %), le voyant d'une rubrique fermée
+        (`--led-off`). Graphique : 3:1.
+     3. `--glow` : le filet de la fenêtre de conversation (`.vivid-edge`), le halo de la zone de
+        saisie, le croisement des lignes de structure, l'étape en cours, la lumière dominante du
+        fond liquide. 3:1.
+     4. `--glow-2` : l'origine du fil d'Ariane (un point, dans toutes les vues) et ses séparateurs
+        (`Breadcrumbs`), le second spot du fond liquide. 3:1.
+     5. `--accent-3` : le contour des en-têtes d'accordéon de la colonne (`--block-soft-border`),
+        les séparateurs du pied de page (`StatusBar`), les tuiles d'étape du prompt mixer, la
+        réponse en cours d'édition. 3:1.
+     Chacune a au moins un usage toujours à l'écran (`themePalette.test.ts`). L'histogramme du
+     bandeau en lit plusieurs, mêlées au texte (`--meter-l-*`, plus bas).
+     Néon, sombre (revu le 2026-10-31, le porteur du projet : « violet presque partout avec un peu de
+     fuchsia ») : une nuit bleu marine, comme une salle éclairée au néon — tubes cyan (le filet de la
+     fenêtre, la saisie) et rose (les rubriques), liens bleu électrique, bulle violette, fil d'Ariane
+     orange ; un seul éclairage, magenta comme le bandeau (ST-147, `themes/ambiances.css`). */
+  --pal-1: var(--strada-bleu-300);
+  --pal-2: var(--strada-violet-400);
+  --pal-3: var(--strada-cyan-400);
+  --pal-4: var(--strada-orange-400);
+  --pal-5: var(--strada-neon-400);
+  /* Les peintures du thème (ST-146, T1 ; le porteur du projet, 2026-11-03 : « nullissime en terme de
+     couleurs », « presque monochrome ») : les encres `--pal-*` doivent tenir 4,5:1 ou 3:1 sur les
+     fonds, elles restent donc foncées en clair et ne peuvent colorer que des points et des filets.
+     Les grandes surfaces prennent cinq peintures vives, posées par chaque thème dans chaque mode, à
+     des rôles fixes : 1 la dominante de la scène d'accueil et le 1er grand bouton, 2 le bandeau de
+     NABU et le 2e, 3 et 4 les deux lumières de la scène et les 3e et 4e, 5 la bande derrière les
+     grands boutons. Chaque grand bouton a son encre (`--paint-k-ink`, 4,5:1 au repos et au survol).
+     Les intensités (`--wash-*`) sont des nombres, jamais des couleurs ; tout le reste dérive une
+     seule fois, plus bas (`--band`, `--stage`, `--stage-band`) et dans `themes/ambiances.css`
+     (lumières, halo, grands boutons). Contrôles : `contrast.test.ts`, `themePalette.test.ts`.
+     Néon, sombre : la nuit marine reste ; les enseignes portent la couleur — bandeau prune, scène
+     bleu nuit éclairée d'une enseigne verte et d'une framboise, bande bleu électrique, quatre tubes
+     cyan, rose, vert et rouge. */
+  --paint-1: #2ee6ff;
+  --paint-2: #ff3dd6;
+  --paint-3: #3dff8a;
+  --paint-4: #ff4d6d;
+  --paint-5: #3d6bff;
+  --paint-1-ink: #ffffff;
+  --paint-2-ink: #ffffff;
+  --paint-3-ink: #ffffff;
+  --paint-4-ink: #ffffff;
+  /* Les intensités : bandeau (6 à 20 % en sombre, pour que le graphe y tienne 3:1), scène, bande,
+     lumières de la scène, et le verre des grands boutons (100 % : un aplat plein ; moins : la peinture
+     assombrie, un tube) avec la part de la peinture dans leur bord, le reste vers `--tile-edge-to`. */
+  --wash-band: 16%;
+  --wash-stage: 12%;
+  --wash-stripe: 30%;
+  /* L'éclairage du thème (ST-147) : une seule couleur, la peinture 2, posée en lampe sur le fil, le
+     bandeau et la scène (`themes/ambiances.css`) ; sa part de peinture dans la lampe, le reste étant
+     le fond qu'elle éclaire (le blanc pour le liseré du bandeau, le jour). Un nombre, jamais une
+     couleur ; chaque thème pose le sien, dans chaque mode. */
+  --wash-spot: 26%;
+  --wash-light: 42%;
+  --wash-tile: 50%;
+  --wash-tile-edge: 100%;
+  --tile-edge-to: black;
+  --accent: var(--pal-1);
+  /* Le camaïeu (ST-138 I2, G-222) : une seconde teinte d'interface et une seconde lumière, 3:1 au
+     moins sur les trois fonds ; où elles se voient : la liste numérotée 1 à 5 ci-dessus. */
+  --accent-2: var(--pal-2);
+  /* Couleur source de tous les filets qui se détachent : la fenêtre de
+     conversation, la zone de saisie et le croisement des lignes de structure.
+     Voir `.vivid-edge`, `.glow-input` et `.seam-*`. */
+  --glow: var(--pal-3);
+  --glow-2: var(--pal-4);
+  --accent-3: var(--pal-5);
+  --accent-hover: var(--strada-bleu-200);
+  --text: var(--strada-nuit-200);
+  /* 4,5:1 au moins sur les trois fonds sombres (audit ST-108 : #787878 tombait à 3,78:1). */
+  --text-muted: var(--strada-nuit-400);
+  /* Couleurs d'état par thème (ST-108) : les classes de palette (`text-amber-500`…), choisies pour
+     le sombre, tombaient sous 3,5:1 en clair. Une teinte par rôle, ajustée par thème. */
+  --danger: var(--strada-red-400);
+  --warning: var(--strada-amber-500);
+  --success: var(--strada-emerald-500);
+  --error: var(--danger);
+  /* Le bouton principal, en sombre : le rose du contrat de design sous un texte noir, et un survol
+     plus foncé (noir dessus : 7,70 et 6,47:1 ; G-268). Le clair pose le sien (bloc
+     `data-theme="light"`) ; seul Computer s'en écarte, par son inversion. */
+  --primary: var(--strada-rose-350);
+  --primary-hover: var(--strada-rose-500);
+  --on-primary: #000000;
+  /* L'anneau de focus au clavier, et le texte d'accent rose : le rose d'action, 6,4:1 au pire sur
+     les fonds sombres de Néon. */
+  --ring: var(--strada-rose-350);
+  /* Texte posé sur un fond d'état plein : sombre en sombre (les états y sont clairs), blanc en clair. */
+  --on-state: #0d0d0d;
+  /* Le voile derrière une fenêtre ou la visite guidée. */
+  --overlay: rgb(0 0 0 / 0.6);
+  /* Cartes d'étape du prompt mixer (ST-40) et réponse en cours d'édition (2026-09-25) : la
+     cinquième couleur de la palette (`--accent-3`), bordure, halo et fond distinct — on voit tout de
+     suite quelle étape et quelle réponse on travaille. Le numéro d'étape est un texte : 4,5:1 sur le
+     fond de la tuile (`contrast.test.ts`). Pourcentages du clair : bloc `data-theme="light"`. */
+  --mixer-step-border: var(--accent-3);
+  --mixer-step-bg: color-mix(in srgb, var(--accent-3) 8%, var(--surface));
+  --mixer-step-number: var(--accent-3);
+  --edit-border: var(--accent-3);
+  --edit-glow: color-mix(in srgb, var(--accent-3) 45%, transparent);
+  --edit-bg: color-mix(in srgb, var(--accent-3) 6%, var(--surface));
+  /* Groupes du panneau d'outils : bordure franche, teintée de l'accent, fond qui se détache de la
+     colonne (2026-09-25). */
+  --tool-group-border: color-mix(in srgb, var(--accent) 22%, var(--border-light));
+  --tool-group-bg: color-mix(in srgb, var(--accent) 7%, var(--elevated));
+  /* Les quatre paliers de la grille des offres (nexus a6638e72), du premier
+     au plus riche : À vie, Chat, Note Pro, Second Brain. Même couleur dans
+     les deux thèmes ; un bloc de palier en porte le filet et la pastille. */
+  --tier-0: #8b93a7;
+  --tier-1: #7c7ce8;
+  --tier-2: #e879b9;
+  --tier-3: #d9a441;
+  /* La pastille de la zone de destination des données (`ZONE_DOT`, `src/lib/providers.ts`) :
+     une couleur par zone, la même dans les deux thèmes. */
+  --zone-local: #00c951;
+  --zone-eu: #2b7fff;
+  --zone-adequate: #00bba7;
+  --zone-outside: #ffb900;
+  --zone-trusted: #8e51ff;
+  /* Blocs importants des pages du menu utilisateur (ST-69, le porteur du projet, 2026-09-30 :
+     « bordures en rose clair ») : la lueur du thème éclaircie en sombre (rose clair en Néon),
+     la lueur elle-même en clair, où une teinte éclaircie tomberait sous le 3:1 d'un élément
+     graphique (WCAG 1.4.11). */
+  --block-important-border: color-mix(in srgb, var(--glow) 45%, white);
+  --block-important-bg: color-mix(in srgb, var(--glow) 5%, var(--surface));
+  /* Accordéons de la colonne (2026-10-02) : « le bouton lui-même peut ne
+     conserver qu'une bordure plus fine, et le menu déroulant lui-même sans
+     bordure avec juste le fond plus clair que le fond de STRADA ». La bordure fine prend la
+     cinquième couleur de la palette. */
+  --block-soft-border: color-mix(in srgb, var(--accent-3) 60%, transparent);
+  --block-soft-bg: color-mix(in srgb, white 5%, var(--bg));
+}
+
+/* La police ronde des titres et des boutons (ST-138 I17, décision G-219) : titres, boutons,
+   en-têtes d'accordéon, rangées de menu, interrupteur, intitulés (`.caps`) et, depuis le
+   2026-10-30, la bulle des Conseils du bandeau (`.hint-bubble`), depuis ST-298 les pastilles des
+   documents joints (`.pill-label` : la police du texte, à 11 px, s'y tassait sous WebKitGTK —
+   « Rapport coopérative s 2025.pdf »), dans toutes les
+   marques et tous les thèmes. La famille vient de la surcouche de marque (`--font-round`,
+   `@marque-visuels/marque.css`), jamais d'ici ni d'une recette ; sans elle, la police du texte.
+   Le contenu garde la sienne : messages, pages d'un document, éditeur, page imprimée du livre
+   (`.page-print`, ST-291 : ses titres et ses boutons sont dans la police de la page). Couche `components`, après
+   les recettes importées plus haut : leur `font: inherit` (`.btn`, `.acc-head`, `.menu-item`) remet
+   la famille à zéro, et une règle de `base` ne passerait jamais par-dessus, quelle que soit sa
+   spécificité. À spécificité égale (une classe), celle-ci vient après elles et l'emporte ; un
+   utilitaire (`font-mono`) l'emporte encore sur elle. Le nom de l'application ne s'écrit plus en
+   texte : c'est le logo du kit (ST-146, NB4, `ui/BrandMark`). */
+@layer components {
+  :is(h1, h2, h3, h4, .btn, .acc-head, .menu-item, .strada-switch, .caps, .hint-bubble, .pill-label):not(:where(.message-content, .prose, .strada-page, .page-print, [contenteditable="true"]) *) {
+    font-family: var(--font-round, inherit);
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Forcer le thème sombre pour les éléments natifs (select, input, etc.) dans WebKitGTK */
+:root {
+  color-scheme: dark;
+}
+
+/* Curseur en doigt sur tout ce qui est cliquable. Contrairement aux liens,
+   <button> ne l'obtient pas nativement — Tailwind Preflight ne le corrige
+   pas non plus (contrairement à Bootstrap), d'où son absence quasi partout
+   dans l'app jusqu'ici. */
+button:not(:disabled, [aria-disabled="true"]),
+[role="button"]:not([aria-disabled="true"]),
+[role="menuitem"]:not([aria-disabled="true"]),
+[role="tab"],
+select,
+label,
+a[href] {
+  cursor: pointer;
+}
+
+/* Hors couche, ces deux règles l'emportent sur toute recette (`@layer components`) : elles doivent
+   donc déjà dire « inerte » pour un bouton ou une rangée `aria-disabled`, que les recettes traitent
+   comme désactivés. */
+button:disabled,
+:is(button, [role="button"], [role="menuitem"])[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+select {
+  background-color: var(--elevated);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+select option,
+select optgroup {
+  background-color: var(--elevated);
+  color: var(--text);
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Le fond transparent (ST-310, `lib/windowTransparency`) : seulement sous une fenêtre créée
+   transparente (`window_background.rs`). Le fond de la page et de la fenêtre (`app-shell`) laisse voir
+   le bureau ; les pages, le chat, les onglets et le bandeau de SAFO gardent leurs fonds. */
+:root[data-window-transparent],
+:root[data-window-transparent] body,
+:root[data-window-transparent] .app-shell {
+  background-color: transparent;
+  background-image: none;
+}
+/* Le pied de page n'a pas de fond propre (il prend celui de la fenêtre) : sous un fond transparent,
+   il garde celui du thème, pour rester lisible. */
+:root[data-window-transparent] .app-footer {
+  background-color: var(--bg);
+}
+
+/* Scrollbar discrète : fine, aux jetons du thème. WebKit (la fenêtre de SCRIBB) lit les
+   pseudo-éléments ; les autres moteurs, les propriétés standard — sans elles, Firefox dessinait des
+   barres claires, larges, entre les deux pages (recette du livre ouvert, 2026-11-25). */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+}
+
+/* Prose pour les messages */
+.message-content {
+  word-break: break-word;
+  line-height: 1.6;
+}
+
+/* Messages utilisateur : texte brut avec sauts de ligne préservés */
+.message-content.whitespace-pre-wrap {
+  white-space: pre-wrap;
+}
+
+.message-content code {
+  background: var(--elevated);
+  border: 1px solid var(--border);
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-family: "JetBrains Mono", "Fira Code", monospace;
+  font-size: 0.875em;
+}
+
+/* Bloc de code de l'éditeur de documents (Phase 25) : Lexical le rend dans un
+   `<code>` sans `<pre>`, que la règle ci-dessus prendrait pour du code inline. */
+.message-content code.document-code-block {
+  display: block;
+  padding: 0.75rem;
+  margin: 0.75rem 0;
+  background: var(--surface);
+  white-space: pre;
+  overflow-x: auto;
+  line-height: 1.5;
+}
+
+/* Tableaux d'une réponse (GFM, `remark-gfm`) : lus jusqu'au 2026-11-05 comme du texte brut, barres
+   et tirets compris (parcours réels). Un tableau trop large défile dans son propre cadre. */
+.message-content table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  margin: 0.75rem 0;
+  font-size: 0.925em;
+}
+.message-content :is(th, td) {
+  border: 1px solid var(--border);
+  padding: 0.25rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+  /* Jamais coupé lettre à lettre (parcours réels du 2026-11-05, tour 2 : « P/r/i/x », « 8/0/€ »
+     dans la colonne étroite) : `break-word`, hérité de la prose, réduisait chaque colonne à une
+     lettre. Les mots restent entiers ; trop large, le tableau défile dans son cadre. */
+  word-break: normal;
+  overflow-wrap: normal;
+  min-width: 4.5rem;
+}
+.message-content th {
+  background: var(--elevated);
+  font-weight: 600;
+}
+
+/* ── Filet lumineux ───────────────────────────────────────────────────────────
+   Un seul élément porte un halo : la zone de saisie, et seulement quand elle a
+   le focus. Tout le reste se contente de la couleur du filet — `--glow-bright`,
+   dérivée de `--glow` par `color-mix` pour qu'une seule couleur source pilote
+   l'ensemble. */
+:root {
+  /* Fuchsia clair et vif, la couleur des filets sans halo. */
+  --glow-bright: color-mix(in srgb, var(--glow) 82%, white);
+}
+
+/* La fenêtre de conversation (le volet du chat de l'écran unique depuis ST-143, A1). Elle portait
+   un halo jusqu'au 2026-09-18 ; retiré
+   sur remarque du porteur du projet — deux diffusions imbriquées (la fenêtre, puis le champ)
+   se brouillaient l'une l'autre. Reste le filet, monté en clarté pour que la
+   fenêtre se détache toujours du fond quasi noir. */
+.vivid-edge {
+  /* `--m-seam` (ST-138 I15) : 1, le filet ; 0, le bord ordinaire. */
+  border-color: color-mix(in srgb, var(--glow-bright) calc(var(--m-seam) * 100%), var(--border-light));
+}
+
+/* Le seul halo de l'application, et seulement au focus : une zone de saisie
+   allumée en permanence appellerait l'œil sans rien dire. */
+/* Le carré commun : boutons d'étape de l'atelier et NEXT (le logo de l'accueil
+   en avait la taille jusqu'à ST-146 : il suit désormais le kit de marque, 88 px de
+   haut, `.home-logo`). Les gestes du
+   bandeau en sont la moitié, moins l'espace entre leurs deux lignes
+   (`--band-btn`, recette `btn--tile-half`). Depuis la densité (ST-138 I17), le geste principal du
+   bandeau est un grand rond (`--band-btn-main`, recette `btn--band-main`), les autres restent des
+   demi-tuiles, rondes elles aussi. */
+:root {
+  --step-btn: 4.25rem;
+  --band-btn: calc(var(--step-btn) / 2 - 0.125rem);
+  --band-btn-main: 3.25rem;
+  /* La colonne des gestes du bandeau (2026-10-30), réservée pour le plus qu'elle montre : le grand
+     rond et deux ronds (ou un rond et « … », `splitBandActions`), séparés par l'écart de la rangée
+     (`gap-2`). Un geste qui apparaît ou disparaît ne déplace ni la bulle ni l'instrument. */
+  --band-gestures: calc(2 * var(--band-btn-main) + 2 * var(--band-btn) + 3 * 0.5rem);
+  /* La couleur dominante de NABU dans son thème (`NabuPresence`, à défaut l'action). */
+  --nabu-edge: var(--primary);
+}
+
+/* Le livre ouvert (ST-274, Blueprint livre ouvert §3.1) : le « bureau » où la page Document est
+   posée, et les sept intercalaires de mode. Comme un jeu d'intercalaires de classeur (référence du
+   porteur du projet, 2026-11-25) : chacun d'une teinte différente, prise le long de la palette du
+   thème — peinture 1, 1+2, 2, 2+3, 3, 3+4, 4 — posée sur la surface un peu teintée d'encre ; l'ouvert
+   donne sa teinte à la feuille (le bureau, `--s-book-sheet`, recette `book.css`). Le texte du thème s'y
+   lit à 4,5:1 (`contrast.test.ts`) ; en clair, des teintes calmes (une seule couleur vive). */
+:root {
+  --book-desk: color-mix(in srgb, var(--bg) 55%, var(--elevated));
+  --book-tab-base: color-mix(in srgb, var(--text) 7%, var(--surface));
+  --book-hue-12: color-mix(in srgb, var(--paint-1) 50%, var(--paint-2));
+  --book-hue-23: color-mix(in srgb, var(--paint-2) 50%, var(--paint-3));
+  --book-hue-34: color-mix(in srgb, var(--paint-3) 50%, var(--paint-4));
+  --book-tab-1: color-mix(in srgb, var(--paint-1) 30%, var(--book-tab-base));
+  --book-tab-2: color-mix(in srgb, var(--book-hue-12) 30%, var(--book-tab-base));
+  --book-tab-3: color-mix(in srgb, var(--paint-2) 30%, var(--book-tab-base));
+  --book-tab-4: color-mix(in srgb, var(--book-hue-23) 30%, var(--book-tab-base));
+  --book-tab-5: color-mix(in srgb, var(--paint-3) 30%, var(--book-tab-base));
+  --book-tab-6: color-mix(in srgb, var(--book-hue-34) 30%, var(--book-tab-base));
+  --book-tab-7: color-mix(in srgb, var(--paint-4) 30%, var(--book-tab-base));
+  /* Le bord des deux pages du livre (ST-332, G-538 B ; porteur du projet, 2026-12-02 : « la couleur la
+     plus vive du logo de SAFO sur chaque thème ») : le ton vif de la coque de SAFO (`--nabu-edge`,
+     posé par `NabuPresence`), à peine adouci. Il remplace les filets dorés de la couture. */
+  --book-edge: color-mix(in srgb, var(--nabu-edge) 62%, transparent);
+}
+/* En clair (ST-297 ; recette du livre ouvert, seconde, 2026-11-25) : les peintures claires des thèmes
+   sont des pastels voisins, et leurs mélanges à 30 % donnaient sept gris pâles presque pareils. Comme
+   le jeu d'intercalaires de la référence (bleu, rose, orange, jaune, vert…), sept teintes franches et
+   distinctes, une par mode, à peine posées sur la surface ; l'encre du thème s'y lit à 4,5:1
+   (`contrast.test.ts`). Computer, 1-bit, garde ses surfaces pures (plus bas). */
+:root[data-theme="light"] {
+  /* En clair, le ton de la coque, pâle sur un fond pâle (Forêt, Jade, Cendre : 1,45:1 à 62 %), est
+     posé plein et tiré vers l'encre. */
+  --book-edge: color-mix(in srgb, var(--nabu-edge) 88%, var(--text));
+  --book-tab-1: color-mix(in srgb, #7fa5f2 85%, var(--book-tab-base));
+  --book-tab-2: color-mix(in srgb, #f394ba 85%, var(--book-tab-base));
+  --book-tab-3: color-mix(in srgb, #f8b86a 85%, var(--book-tab-base));
+  --book-tab-4: color-mix(in srgb, #efd873 85%, var(--book-tab-base));
+  --book-tab-5: color-mix(in srgb, #8fd48a 85%, var(--book-tab-base));
+  --book-tab-6: color-mix(in srgb, #55c9d6 85%, var(--book-tab-base));
+  --book-tab-7: color-mix(in srgb, #c09df0 85%, var(--book-tab-base));
+}
+
+/* La page d'écriture (ST-291, revue par ST-332, G-539 1 ; porteur du projet, 2026-12-02 : « la couleur
+   est trop tranchée, les bordures trop old school ») : la matière des pages Document du livre est celle
+   des cartes de la Une — le relief du thème (`--elevated`), sombre en sombre, clair en clair — et son
+   encre celle du thème. La qualité éditoriale tient à la typographie (recette `page.css`), plus au
+   papier. Deux retraits de l'encre (le texte secondaire, puis le titre courant et le folio), le filet
+   (rangées, sauts de page), l'accent et le danger du thème. Tout dérive de `--paper` et de `--ink`,
+   posés une fois ici ; Noir et blanc (1-bit) pose papier et encre purs. Contrastes dans
+   `contrast.test.ts` : encre 7:1, retraits et accent 4,5:1, sur le papier et sur son bord. La recette
+   `page.css` y rabat les rôles du thème pour que les boutons posés sur la page suivent son encre. Les
+   deux familles de la bascule serif / sans : EB Garamond (OFL, ci-dessous) et Karayan Texte Sans
+   (`documents/polices.css`). */
+@font-face {
+  font-family: "EB Garamond";
+  src: url("../assets/fonts/EBGaramond-latin-ext-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: "EB Garamond";
+  src: url("../assets/fonts/EBGaramond-latin-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: "EB Garamond";
+  src: url("../assets/fonts/EBGaramond-latin-ext-400-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: "EB Garamond";
+  src: url("../assets/fonts/EBGaramond-latin-400-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: "EB Garamond";
+  src: url("../assets/fonts/EBGaramond-latin-ext-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: "EB Garamond";
+  src: url("../assets/fonts/EBGaramond-latin-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: "EB Garamond";
+  src: url("../assets/fonts/EBGaramond-latin-ext-600.woff2") format("woff2");
+  font-weight: 600 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: "EB Garamond";
+  src: url("../assets/fonts/EBGaramond-latin-600.woff2") format("woff2");
+  font-weight: 600 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+:root {
+  /* La matière de la page : le relief et l'encre du thème. */
+  --paper: var(--elevated);
+  --paper-edge: color-mix(in oklab, var(--text) 7%, var(--elevated));
+  --ink: var(--text);
+  --ink-soft: color-mix(in oklab, var(--ink) 74%, var(--paper));
+  --ink-faint: color-mix(in oklab, var(--ink) 66%, var(--paper));
+  --rule: color-mix(in oklab, var(--ink) 28%, var(--paper));
+  /* L'accent et le danger du thème, tirés vers l'encre : 4,5:1 sur la page et sur son bord dans les
+     dix thèmes (Ocre sombre tombait à 4,15:1 avec l'accent nu). */
+  --accent-ink: color-mix(in oklab, var(--accent) 76%, var(--ink));
+  --danger-ink: color-mix(in oklab, var(--danger) 76%, var(--ink));
+  --font-page-serif: "EB Garamond", "Karayan Texte Serif", Georgia, serif;
+  --font-page-sans: "Karayan Texte Sans", system-ui, sans-serif;
+}
+:root[data-theme-id="computer"] {
+  /* 1-bit : les intercalaires noir ou blanc purs, sans teinte. */
+  --book-tab-base: var(--surface);
+  --book-hue-12: var(--surface);
+  --book-hue-23: var(--surface);
+  --book-hue-34: var(--surface);
+  --book-tab-1: var(--surface);
+  --book-tab-2: var(--surface);
+  --book-tab-3: var(--surface);
+  --book-tab-4: var(--surface);
+  --book-tab-5: var(--surface);
+  --book-tab-6: var(--surface);
+  --book-tab-7: var(--surface);
+  --paper: #000000;
+  --paper-edge: #000000;
+  --ink: #ffffff;
+  --ink-soft: #ffffff;
+  --ink-faint: #ffffff;
+  --rule: #ffffff;
+  --accent-ink: #ffffff;
+  --danger-ink: #ffffff;
+  /* Le bord des pages en 1-bit : l'encre pure, jamais la teinte de la coque. */
+  --book-edge: var(--text);
+}
+:root[data-theme-id="computer"][data-theme="light"] {
+  --paper: #ffffff;
+  --paper-edge: #ffffff;
+  --ink: #000000;
+  --ink-soft: #000000;
+  --ink-faint: #000000;
+  --rule: #000000;
+  --accent-ink: #000000;
+  --danger-ink: #000000;
+}
+
+/* Le logo du kit de marque SCRIBB (ST-146, NB4 ; G-256), le même dans toutes les marques : le
+   logo complet en image (`ui/BrandMark`, fichiers de `src/assets/brand/`), à la hauteur `--logo-h`,
+   jamais étiré. Autour, l'espace de protection du kit : un sixième de la largeur du symbole, soit
+   une unité de son dessin, dont le fichier ne garde que 0,7 sur les 7,4 de sa hauteur — la marge
+   apporte les 0,3 qui manquent. */
+.brand-lockup {
+  display: block;
+  height: var(--logo-h, 1.5rem);
+  width: auto;
+  max-width: none;
+  margin: calc(var(--logo-h, 1.5rem) * 0.3 / 7.4);
+}
+/* L'accueil et l'écran de démarrage : 88 px de haut, le minimum du kit pour un écran d'accueil.
+   Quand la zone d'accueil n'a plus la largeur du logo complet (fenêtre étroite, page resserrée par
+   le chat), le symbole seul, à la même hauteur, prend sa place ; quand elle n'en a plus la hauteur
+   (fenêtre basse, 800 × 600, où la bande de l'écran de démarrage se resserre aussi), le symbole
+   seul, à la taille d'un bouton d'étape. */
+.home-logo {
+  --logo-h: 5.5rem;
+}
+.home-logo :is(.brand-symbol, .brand-symbol-compact) {
+  display: none;
+  width: var(--logo-h);
+  height: var(--logo-h);
+}
+@container (max-width: 18.5rem) {
+  .home-logo .brand-lockup { display: none; }
+  .home-logo .brand-symbol { display: block; }
+}
+/* Le symbole de repli en hauteur est un second dessin, tracé pour 68 px (`ui/BrandMark`,
+   `COMPACT_LOGO_PX`) : la graisse optique du kit suit la taille affichée. */
+@container (max-height: 25rem) {
+  .home-logo { --logo-h: var(--step-btn); }
+  .home-logo :is(.brand-lockup, .brand-symbol) { display: none; }
+  .home-logo .brand-symbol-compact { display: block; }
+}
+
+/* L'accueil (2026-10-08) : une seule lueur, qui part du centre du
+   logo et s'éteint bien avant les bords de sa boîte — aucun contour
+   carré ne doit apparaître. Elle respire lentement. */
+.home-reveal {
+  animation: home-reveal 0.9s ease-out both;
+}
+/* Le logo se mesure à la place réellement libre, pas à la fenêtre. */
+.home-area {
+  container-type: size;
+}
+/* La bande des grands boutons de l'accueil prend la couleur de bande du thème (ST-146, T1 ; recette
+   `choice-panel.css`), écran de démarrage compris depuis la vérification sur écran virtuel du
+   2026-11-04 (le voile sur le fond liquide y faisait une bande grise). Seul un cadre désigné comme sol
+   du fond liquide (`[data-liquid-ground]`, ce que la page d'accueil n'est plus) garderait le voile. Le
+   reste de la scène : `themes/ambiances.css`. */
+.home-area:not([data-liquid-ground]) {
+  --choice-band: var(--stage-band);
+}
+@keyframes home-reveal {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-reveal { animation: none; }
+}
+/* L'accueil à l'ouverture, une fois par lancement (recette 19, G-369, qui révise G-256) : le robot
+   paraît, puis « scribb » s'écrit de gauche à droite, comme tracé à la main. Rien en mouvement
+   réduit. */
+.home-intro .brand-lockup {
+  animation: brand-write 1.8s cubic-bezier(0.45, 0, 0.25, 1) 0.15s both;
+}
+.home-intro .brand-symbol,
+.home-intro .brand-symbol-compact {
+  animation: brand-wake 1.1s ease-out both;
+}
+@keyframes brand-write {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes brand-wake {
+  0% { opacity: 0; transform: scale(0.85) rotate(-6deg); }
+  60% { opacity: 1; transform: scale(1.06) rotate(3deg); }
+  100% { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-intro .brand-lockup,
+  .home-intro .brand-symbol,
+  .home-intro .brand-symbol-compact { animation: none; }
+}
+
+/* La zone de saisie du chat (2026-10-08) : une lueur bien marquée en
+   permanence, plus forte quand on y écrit. Halos et anneaux translucides suivent `--m-halo` (1
+   partout) : à 0 (Noir et blanc), plus aucun flou ni aucun anneau translucide, qui feraient un gris ;
+   l'anneau du focus et de l'action attendue devient plein — un double filet. */
+.glow-composer {
+  border-color: color-mix(in srgb, var(--glow) 50%, var(--border));
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--glow) calc(25% * var(--m-halo)), transparent),
+    0 0 calc(24px * var(--m-halo)) -4px color-mix(in srgb, var(--glow) calc(55% * var(--m-halo)), transparent);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+/* Action attendue sur la zone de saisie (2026-10-29, le porteur du projet : après « Entrer », « un
+   halo pulsant devrait animer la zone de saisie de chat et le bouton CRÉER ») : le même rythme que
+   le bouton attendu (G-184, `attention-pulse` de buttons.css) — trois pulsations, puis le halo
+   reste allumé, fixe, jusqu'à la première lettre. Éteint sous une fenêtre modale, fixe en
+   « mouvement réduit ». */
+.glow-composer[data-expected="true"],
+.glow-composer[data-expected="true"]:focus {
+  --s-halo-pulse: 0;
+  border-color: color-mix(in srgb, var(--glow) 80%, var(--border));
+  box-shadow:
+    0 0 0 calc(1px + 1px * var(--s-halo-pulse)) color-mix(in srgb, var(--glow) calc(100% - 65% * var(--m-halo)), transparent),
+    0 0 calc((24px + 2 * var(--m-attention-pulse-blur) * var(--s-halo-pulse)) * var(--m-halo)) calc(-2px + var(--m-attention-pulse-spread) * var(--s-halo-pulse))
+      color-mix(in srgb, var(--glow) calc(70% * var(--m-halo)), transparent);
+  animation: attention-pulse var(--m-attention-pulse-dur) var(--m-ease-soft) var(--m-attention-count);
+}
+:root:has(dialog:modal) .glow-composer[data-expected="true"] {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .glow-composer[data-expected="true"] {
+    animation: none;
+  }
+}
+.glow-composer:focus {
+  border-color: color-mix(in srgb, var(--glow) 80%, var(--border));
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--glow) calc(100% - 65% * var(--m-halo)), transparent),
+    0 0 calc(32px * var(--m-halo)) -2px color-mix(in srgb, var(--glow) calc(70% * var(--m-halo)), transparent);
+}
+
+/* L'anneau de focus (ST-108, lot 3) : tout élément atteint au clavier le porte, sans exception à
+   écrire composant par composant. Couche `base` : un composant peut encore s'en passer
+   (`outline-none`) quand il dessine lui-même son focus — la zone de saisie du chat et l'éditeur de
+   document ont leur halo. Les champs le portent collé à leur bord ; un conteneur focalisé par
+   programme (`tabindex="-1"`) n'en a pas besoin. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  input:focus-visible, textarea:focus-visible, select:focus-visible {
+    outline-offset: 0;
+  }
+  [tabindex="-1"]:focus-visible {
+    outline: none;
+  }
+  /* Le texte indicatif d'un champ : Tailwind 4 le pose à 50 % du texte (3,17:1 en clair) ;
+     `--text-muted` passe 4,5:1 dans les deux thèmes. */
+  ::placeholder {
+    color: var(--text-muted);
+    opacity: 1;
+    /* En Noir et blanc, le texte en retrait est le texte (1-bit) : l'indication se lit en italique
+       (`--m-placeholder-style`, droit partout ailleurs). */
+    font-style: var(--m-placeholder-style);
+  }
+}
+
+.glow-input:focus {
+  border-color: color-mix(in srgb, var(--glow) 55%, var(--border));
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--glow) calc(100% - 78% * var(--m-halo)), transparent),
+    0 0 calc(18px * var(--m-halo)) -6px color-mix(in srgb, var(--glow) calc(45% * var(--m-halo)), transparent);
+}
+
+/* ── Le croisement des lignes de structure ────────────────────────────────────
+   Deux lignes découpent la fenêtre : celle qui passe sous les bandes de titre
+   et celle qui borde la colonne latérale à droite. Elles se rencontrent en un
+   point, qui est le plus lumineux de l'interface ; chacune de leurs quatre
+   branches s'éteint vers le bord de la fenêtre.
+
+   Une `border-color` ne peut pas être un dégradé : chaque ligne est donc un
+   pseudo-élément d'un pixel posé sur sa bordure, laquelle devient transparente
+   mais garde sa place — sans quoi tout se décalerait d'un pixel. Une classe par
+   branche, nommée par la direction dans laquelle elle s'éloigne du croisement. */
+:root {
+  /* Ordonnée du croisement, comptée depuis le haut de la colonne latérale :
+     la hauteur des deux bandes de titre (`h-11`) moins l'épaisseur du filet,
+     soit son centre exact. Les deux bandes doivent garder cette hauteur. */
+  --seam-y: calc(2.75rem - 1px);
+}
+
+.seam-east,
+.seam-west {
+  position: relative;
+  border-color: transparent;
+}
+
+/* La colonne latérale, elle, est déjà positionnée par ses propres classes
+   (`fixed` en tiroir, `md:relative` au-dessus) : lui imposer `position: relative`
+   ici casserait le tiroir, ces règles n'étant dans aucune couche et passant donc
+   devant les utilitaires Tailwind. */
+.seam-south {
+  border-color: transparent;
+}
+
+.seam-east::after,
+.seam-west::after,
+.seam-south::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  /* `--m-seam` (ST-138 I15) : 1, les branches allumées ; 0, éteintes. */
+  opacity: var(--m-seam);
+}
+
+/* Branche horizontale qui part du croisement vers la droite : la bande de titre
+   de la zone principale, dont le bord gauche *est* le croisement. */
+.seam-east::after {
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    var(--glow-bright),
+    color-mix(in srgb, var(--glow) 28%, transparent) 40%,
+    transparent 85%
+  );
+}
+
+/* Branche symétrique vers la gauche : la bande de titre de la colonne latérale,
+   dont le bord droit touche le même point. */
+.seam-west::after {
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(
+    to left,
+    var(--glow-bright),
+    color-mix(in srgb, var(--glow) 28%, transparent) 55%,
+    transparent 100%
+  );
+}
+
+/* Branche verticale : le bord droit de la colonne latérale, sur toute sa
+   hauteur. Un seul dégradé porte les deux directions — il s'allume en montant
+   jusqu'au croisement, puis s'éteint en descendant vers le bas de la fenêtre. */
+.seam-south::after {
+  top: 0;
+  bottom: 0;
+  /* Dans la colonne, sur sa bordure transparente : à -1px, l'enveloppe animée du
+     repli (`overflow-hidden`, 2026-10-16) le coupait. */
+  right: 0;
+  width: 1px;
+  background: linear-gradient(
+    to bottom,
+    transparent 0,
+    var(--glow-bright) var(--seam-y),
+    color-mix(in srgb, var(--glow) 28%, transparent) calc(var(--seam-y) + 140px),
+    transparent 75%
+  );
+}
+
+/* ── Mode clair (2026-09-24 ; refait par ST-292, 2026-11-24) ──────────────────────────────────────
+   Même jeu de variables, autre palette : tout ce qui lit `var(--…)` suit.
+   Posé par `data-theme="light"` sur <html> (`setTheme`, store). Les jetons de composant du clair
+   (pourcentages plus forts, numéro d'étape foncé) sont posés ici une fois, pour tous les thèmes :
+   un bloc de thème ne les redéfinit pas.
+   ST-292 (Blueprint livre ouvert §3.11 ; le porteur du projet : « les thèmes clairs ont toujours des
+   couleurs atroces » ; planche 11 validée) : tous les thèmes clairs suivent le même principe — un fond
+   de papier chaud, teinté à peine de la couleur du thème, deux surfaces plus claires, jamais blanches ;
+   une encre bleu nuit ; des filets qui se voient (1,5:1) ; des peintures désaturées pour les grandes
+   surfaces (onglets, bandeau, verre, scène) ; et **une seule couleur vive**, le rose d'action
+   (`--primary`, G-268). Les encres de la palette restent foncées et retenues : elles ne tiennent que
+   des points, des filets et des liens. Chaque thème garde son identité par la teinte de son papier, de
+   ses peintures et de ses encres. Seuils : `contrast.test.ts` (texte 7:1, filets 1,5:1, contour 3:1),
+   `themePalette.test.ts` (papier teinté, peintures désaturées, cinq encres distinctes).
+   Néon, clair (thème clair par défaut d'un poste neuf, G-265) : la planche 11 elle-même — papier chaud,
+   pervenche, sauge et lilas, une touche de rose poudré et de sable. Néon garde sa nuit marine et ses
+   tubes en sombre ; le jour, il est le thème le plus neutre, celui de la proposition validée. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #efe9df;
+  --surface: #f6f2eb;
+  --elevated: #faf7f2;
+  --border: #c6bcab;
+  --border-light: #bcb19f;
+  --border-strong: #7a7263;
+  --pal-1: #3f56a6;
+  --pal-2: #3e7660;
+  --pal-3: #7a52a6;
+  --pal-4: #a04a66;
+  --pal-5: #7a5a1c;
+  --paint-1: #8c9fd8;
+  --paint-2: #8fc2ab;
+  --paint-3: #bba5dc;
+  --paint-4: #dca3b8;
+  --paint-5: #d8c49a;
+  --paint-1-ink: #161c2b;
+  --paint-2-ink: #161c2b;
+  --paint-3-ink: #161c2b;
+  --paint-4-ink: #161c2b;
+  --wash-band: 34%;
+  --wash-stage: 26%;
+  --wash-stripe: 46%;
+  --wash-light: 40%;
+  --wash-spot: 40%;
+  --wash-tile: 100%;
+  --wash-tile-edge: 40%;
+  --tile-edge-to: black;
+  --accent-hover: #2c3f80;
+  --glow-bright: color-mix(in srgb, var(--glow) 88%, black);
+  --text: #1d2433;
+  --text-muted: #525a6a;
+  --danger: #8f2a22;
+  --warning: #6b4a00;
+  --success: #2a5a3a;
+  --error: var(--danger);
+  /* Le bouton principal, en clair : le rose du contrat de design sous un texte blanc, et un survol
+     plus foncé (blanc dessus : 6,24 et 8,09:1 ; G-268), dans tous les thèmes clairs sauf Computer :
+     la seule couleur vive du clair (ST-292). */
+  --primary: var(--strada-rose-600);
+  --primary-hover: var(--strada-rose-700);
+  --on-primary: #ffffff;
+  /* L'anneau de focus de Néon clair : le survol du rose d'action, un cran plus foncé que le bouton. */
+  --ring: var(--strada-rose-700);
+  --on-state: #ffffff;
+  --mixer-step-bg: color-mix(in srgb, var(--accent-3) 14%, var(--surface));
+  --mixer-step-number: color-mix(in srgb, var(--accent-3) 60%, var(--text));
+  --edit-glow: color-mix(in srgb, var(--accent-3) 35%, transparent);
+  --edit-bg: color-mix(in srgb, var(--accent-3) 10%, var(--surface));
+  --tool-group-border: color-mix(in srgb, var(--accent) 25%, var(--border-light));
+  --tool-group-bg: color-mix(in srgb, var(--accent) 6%, var(--surface));
+  --block-important-border: var(--glow);
+  --block-important-bg: color-mix(in srgb, var(--glow) 8%, var(--surface));
+  --block-soft-border: color-mix(in srgb, var(--accent-3) 70%, transparent);
+  --block-soft-bg: var(--surface);
+}
+
+/* ── Thèmes de couleurs (2026-10-16, AFFICHAGE → Thème ; palettes nommées le 2026-10-30) ────
+   Dix thèmes en deux catégories depuis ST-147 (2026-11-04), chacun en clair et en sombre : POP
+   (Fantaisie jusqu'au 2026-11-05 : Néon, Mer, Forêt, Computer, Automne, Bonbon), puis Soft (Vert,
+   Ocre, Cendre, Velour, plus bas).
+   `neon` est le thème ci-dessus ; les neuf autres ne redéfinissent que des jetons sémantiques — fonds, filets, texte, états, et leur palette
+   `--pal-1` à `--pal-5`, d'où dérivent accent, seconde teinte, lueurs et cinquième couleur (bloc
+   de base). Les primitifs restent. Chaque bloc est relu par `src/test/contrast.test.ts` et
+   `src/test/themePalette.test.ts` : une valeur qui tombe sous le seuil, une palette dont deux
+   teintes se confondent, un fond clair qui redevient blanc font échouer la suite. Le rose
+   d'action (`--primary`) est le même partout dans un même mode, celui du contrat de design du VPS
+   (G-268, qui révise G-254 et G-138 a : #ff66a5 en sombre, #bd0069 en clair),
+   sauf en Noir et blanc, où l'action est
+   l'inversion pure : blanc sur noir en sombre, noir sur blanc en clair (G-138 b, révisée par le
+   porteur du projet le 2026-10-30 : elle était grise). */
+
+/* Dessin n'a plus de police à lui : ses titres et ses boutons sont en Nunito, comme dans tous les
+   thèmes (ST-138 I17, décision G-219, qui revient sur G-138 c et retire Caveat). */
+
+/* Mer, sombre — sous l'eau (le porteur du projet, 2026-10-31 : « le thème mer de nuit peut être
+   franchement plus underwater ») : un abysse bleu-vert, la lumière vert d'eau de la surface (un seul
+   éclairage depuis ST-147, `themes/ambiances.css`), des encres bioluminescentes — liens cyan, bulle vert d'eau, filet de la fenêtre bleu
+   de surface, fil d'Ariane lavande de méduse, rubriques bleu profond. Un camaïeu d'eau dont les encres
+   voisines se distinguent par la clarté (exception `CAMAIEU`, `themePalette.test.ts`). */
+:root[data-theme-id="mer"] {
+  --bg: #021226;
+  --surface: #041a31;
+  --elevated: #06223d;
+  --border: #0f3654;
+  --border-light: #174a6c;
+  --border-strong: #4c86ad;
+  --pal-1: #5fe3f2;
+  --pal-2: #4fd3a6;
+  --pal-3: #74b6ff;
+  --pal-4: #c4a8ff;
+  --pal-5: #4f8ff0;
+  /* Les abysses et le plancton (ST-146, T1 ; « on est supposé être dans une ambiance underwater. Ben
+     non. ») : bandeau sarcelle, scène bleu profond sous la lumière de la surface, méduse lavande et récif
+     corail, plancton vert, bande turquoise des grands fonds, tubes lagon, plancton, méduse et corail. */
+  --paint-1: #5aa6ff;
+  --paint-2: #3fe0a8;
+  --paint-3: #c79bff;
+  --paint-4: #ff7a62;
+  --paint-5: #16b8c8;
+  --paint-1-ink: #ffffff;
+  --paint-2-ink: #ffffff;
+  --paint-3-ink: #ffffff;
+  --paint-4-ink: #ffffff;
+  --wash-band: 16%;
+  --wash-stage: 16%;
+  --wash-stripe: 27%;
+  --wash-light: 42%;
+  --wash-spot: 24%;
+  --wash-tile: 58%;
+  --wash-tile-edge: 100%;
+  --tile-edge-to: black;
+  --accent-hover: #a9f1f9;
+  --text: #e2f3f7;
+  --text-muted: #8fb7c4;
+  --danger: #ff9b8a;
+  --warning: #ffd27a;
+  --success: #7fe3a9;
+  --ring: #5fe3f2;
+}
+
+/* Mer, clair — la Méditerranée sur papier (ST-292, qui remplace les murs blancs et les portes bleu Klein
+   du 2026-10-31) : un papier de brume marine, des peintures d'eau désaturées — bleu marin, vert
+   d'eau, ciel, corail doux, sable — sur les onglets, le bandeau et le verre ; le bleu Klein ne reste
+   qu'à l'encre des liens (camaïeu `CAMAIEU`, `themePalette.test.ts`), le rose d'action seule couleur
+   vive. */
+:root[data-theme-id="mer"][data-theme="light"] {
+  --bg: #e3ebe8;
+  --surface: #f0f4f1;
+  --elevated: #f7f9f6;
+  --border: #b2bdb8;
+  --border-light: #a9b5b0;
+  --border-strong: #66766f;
+  --pal-1: #1f3f9e;
+  --pal-2: #2c6e62;
+  --pal-3: #1d647e;
+  --pal-4: #64509e;
+  --pal-5: #2f5a86;
+  --paint-1: #8aa6cf;
+  --paint-2: #a6c0de;
+  --paint-3: #94cbbd;
+  --paint-4: #e3ab9a;
+  --paint-5: #dcc9a0;
+  --paint-1-ink: #161c2b;
+  --paint-2-ink: #161c2b;
+  --paint-3-ink: #161c2b;
+  --paint-4-ink: #161c2b;
+  --wash-band: 34%;
+  --wash-stage: 26%;
+  --wash-stripe: 46%;
+  --wash-light: 40%;
+  --wash-spot: 40%;
+  --wash-tile: 100%;
+  --wash-tile-edge: 40%;
+  --tile-edge-to: black;
+  --accent-hover: #162e78;
+  --text: #1d2433;
+  --text-muted: #4f5a68;
+  --danger: #8f2a22;
+  --warning: #6b4a00;
+  --success: #2a5a3a;
+  --ring: #1f3f9e;
+}
+
+/* Forêt, sombre (Vert jusqu'au 2026-10-31 ; validé tel quel par le porteur du projet) — un pétrole
+   bleu-vert profond, à la manière d'un éditeur de code la nuit : fonds
+   pétrole et sarcelle, panneaux un cran plus clairs, filets discrets ; liens cyan, bulle bleu de
+   badge, filet de la fenêtre vert calme, fil d'Ariane ocre, accordéons mauves (tirés vers le violet :
+   un rose y doublait celui du bouton principal). Fonds pétrole bleuté, comme la capture de référence
+   (relecture du 2026-10-30) ; c'est sa saturation qui le sépare de la nuit sous-marine de Mer.
+   Parcours réels du 2026-11-05 : « bleu canard, très proche de Mer en sombre, on ne reconnaît plus
+   le vert de la forêt » — fonds tirés vers le vert sapin, à luminance égale, et la lumière de la
+   scène passe du clair de lune bleu à une mousse qui luit (`--spot`, décor). */
+:root[data-theme-id="foret"] {
+  --bg: #03261d;
+  --surface: #052e24;
+  --elevated: #0d3b30;
+  --border: #175246;
+  --border-light: #236457;
+  --border-strong: #56958f;
+  --pal-1: #3fd4cb;
+  --pal-2: #6e98f4;
+  --pal-3: #6ccc86;
+  --pal-4: #e2a95e;
+  --pal-5: #c99ad8;
+  /* Un sous-bois de nuit (ST-146, T1 ; « presque monochrome », « terreux ») : clair de lune bleu,
+     lucioles jaune-vert, mousse qui luit, bande vert mousse, verres émeraude, lune, luciole et
+     amanite. Bandeau à 10 %, le plus que le graphe permette à 3:1 (8 % jusqu'au tour 2 de la
+     vérification sur écran virtuel, 2026-11-04). La bande est une mousse jaune-vert, à 34 %, pour
+     s'écarter de la scène sarcelle ; le bouton amanite y tient juste ses 3:1, ce qui borne l'écart. */
+  --paint-1: #3fd4a8;
+  --paint-2: #7fa6ff;
+  --paint-3: #d4ed5c;
+  --paint-4: #ff7a5c;
+  --paint-5: #4f7a1a;
+  --paint-1-ink: #e2eeec;
+  --paint-2-ink: #e2eeec;
+  --paint-3-ink: #e2eeec;
+  --paint-4-ink: #e2eeec;
+  --wash-band: 10%;
+  --wash-stage: 12%;
+  --wash-stripe: 34%;
+  --wash-light: 42%;
+  --wash-spot: 20%;
+  --wash-tile: 48%;
+  --wash-tile-edge: 100%;
+  --tile-edge-to: black;
+  --accent-hover: #93e0e6;
+  --text: #e2eeec;
+  --text-muted: #9dbec2;
+  --danger: #ff9a8f;
+  --warning: #f0c060;
+  --success: #86e3a6;
+  --ring: #7fd8e2;
+}
+
+/* Forêt, clair — une forêt au soleil, sur papier (ST-292) : un papier de lin à peine vert, des
+   peintures de sous-bois désaturées — mousse, paille, ruisseau, baie, écorce — et des encres sapin,
+   ardoise, bronze et mûre ; le rose d'action seule couleur vive. */
+:root[data-theme-id="foret"][data-theme="light"] {
+  --bg: #e5e8d6;
+  --surface: #f0f2e6;
+  --elevated: #f8f8f1;
+  --border: #b6b7a3;
+  --border-light: #acae98;
+  --border-strong: #6d6f5c;
+  --pal-1: #1f5f63;
+  --pal-2: #3d5590;
+  --pal-3: #2f6a3a;
+  --pal-4: #7a5a1a;
+  --pal-5: #7a3f5f;
+  --paint-1: #9fba8a;
+  --paint-2: #d6c68e;
+  --paint-3: #8fbfb5;
+  --paint-4: #d79a8a;
+  --paint-5: #b8a58a;
+  --paint-1-ink: #161c2b;
+  --paint-2-ink: #161c2b;
+  --paint-3-ink: #161c2b;
+  --paint-4-ink: #161c2b;
+  --wash-band: 34%;
+  --wash-stage: 26%;
+  --wash-stripe: 46%;
+  --wash-light: 40%;
+  --wash-spot: 40%;
+  --wash-tile: 100%;
+  --wash-tile-edge: 40%;
+  --tile-edge-to: black;
+  --accent-hover: #164a4d;
+  --text: #1d2433;
+  --text-muted: #4f5847;
+  --danger: #8f2a22;
+  --warning: #6b4a00;
+  --success: #2a5a3a;
+  --ring: #1f5f63;
+}
+
+/* Noir et blanc, sombre — hypergraphique, à la manière de Renaissance (2006) : 1-bit, du noir et du
+   blanc purs, aucun gris, aucun flou, aucun dégradé. Les surfaces sont noires et se séparent par des
+   filets blancs pleins ; ce qui est actif s'inverse en bloc blanc, texte noir (bouton principal,
+   rangée choisie, bascule enfoncée, étape en cours, bulle de l'utilisateur). La palette n'a qu'une
+   encre : ses cinq `--pal-*` sont le même blanc, et ses rôles se distinguent par la forme (aplat,
+   inversion, filet, tirets), jamais par un gris (G-138 b, révisé le 2026-10-30 par le porteur du
+   projet : l'action principale est l'inversion pure, plus un gris). Seuls les trois états (erreur,
+   avertissement, réussite) gardent une couleur : un signal, pas un décor. Le robot et le graphe
+   gardent leurs jetons ; le graphe passe en paliers de luminance (`MONO_THEMES`). */
+:root[data-theme-id="computer"] {
+  --bg: #000000;
+  --surface: #000000;
+  --elevated: #000000;
+  --border: #ffffff;
+  --border-light: #ffffff;
+  --border-strong: #ffffff;
+  --pal-1: #ffffff;
+  --pal-2: #ffffff;
+  --pal-3: #ffffff;
+  --pal-4: #ffffff;
+  --pal-5: #ffffff;
+  /* Les peintures en 1-bit (ST-146, T1 ; G-271 et G-256 : Computer garde son encre unique) : fonds,
+     bandeau et lumières de la scène restent purs (intensités à 0) ; à l'accueil, la bande est un
+     aplat d'encre (100 %) et les quatre grands boutons alternent le noir du fond et l'encre, cernés
+     de noir — une inversion, jamais une couleur. */
+  --paint-1: #000000;
+  --paint-2: #ffffff;
+  --paint-3: #000000;
+  --paint-4: #ffffff;
+  --paint-5: #ffffff;
+  --paint-1-ink: #ffffff;
+  --paint-2-ink: #000000;
+  --paint-3-ink: #ffffff;
+  --paint-4-ink: #000000;
+  --wash-band: 0%;
+  --wash-stage: 0%;
+  --wash-stripe: 100%;
+  --wash-light: 0%;
+  --wash-tile: 100%;
+  --wash-tile-edge: 0%;
+  --tile-edge-to: #000000;
+  --accent-hover: #ffffff;
+  --glow-bright: #ffffff;
+  --text: #ffffff;
+  --text-muted: #ffffff;
+  --danger: #ff6161;
+  --warning: #ffc61a;
+  --success: #3fe08a;
+  --primary: #ffffff;
+  --primary-hover: #ffffff;
+  --on-primary: #000000;
+  --ring: #ffffff;
+  --on-state: #000000;
+  --overlay: #000000;
+  /* Les fonds dérivés que le bloc de base mélangerait en gris : posés purs. Les inversions lisent
+     leur texte dans les jetons de premier plan (`--selected-fg`, `--pressed-fg`…, nouveaux). */
+  --pressed-bg: #ffffff;
+  --pressed-fg: #000000;
+  --menu-selected-bg: #ffffff;
+  --menu-selected-hover-bg: #ffffff;
+  --selected-fg: #000000;
+  --selected-fg-muted: #000000;
+  --step-current-bg: #ffffff;
+  --step-current-fg: #000000;
+  --step-current-ring: #000000;
+  --user-bubble: #ffffff;
+  --user-bubble-fg: #000000;
+  --danger-soft-bg: #000000;
+  --danger-edge: var(--danger);
+  --danger-edge-soft: var(--danger);
+  --sheen-on-primary: #000000;
+  --sheen-on-state: #000000;
+  --led-off: #000000;
+  --led-on-halo: #ffffff;
+  --switch-track-on-bg: #ffffff;
+  --mixer-step-bg: #000000;
+  --edit-glow: #ffffff;
+  --edit-bg: #000000;
+  --tool-group-bg: #000000;
+  --block-important-bg: #000000;
+  --block-soft-border: #ffffff;
+  --block-soft-bg: #000000;
+}
+
+/* Noir et blanc, sombre — la matière du thème : ni vernis, ni lentille, ni projecteur, ni flou ;
+   les ombres sont des aplats blancs décalés (4 px au repos, 6 px au survol, 6 px sous une fenêtre),
+   séparés du bloc par un filet noir de 2 px (sans lui, l'ombre d'un bloc blanc s'y fondrait), et le
+   bouton s'enfonce dans son ombre à l'appui ; angles vifs, contours pleins et épais ; intitulés
+   en capitales. Même nombre de couches d'ombre que le skin par défaut. Le voile est un aplat noir
+   opaque. Les jetons `--m-border-w`, `--m-disabled-border-style`, `--m-led-ring`, `--m-halo`,
+   `--m-disabled-flatten`, `--m-link-ul-rest` et `--m-placeholder-style` sont nés pour ce thème
+   (défauts neutres dans `skins/strada.css`). Seule exception au principe « la palette ne touche
+   pas à la matière » (`docs/DESIGN_SYSTEM.md` §7). */
+:root[data-theme-id="computer"] {
+  --m-gloss: transparent;
+  --m-shade: transparent;
+  --m-well: transparent;
+  --m-dim: transparent;
+  --m-drop: 0 0 0 2px rgb(0 0 0), 4px 4px 0 2px rgb(255 255 255);
+  --m-drop-hover: 0 0 0 2px rgb(0 0 0), 6px 6px 0 2px rgb(255 255 255);
+  --m-drop-ghost: 0 0 0 transparent, 0 0 0 transparent;
+  --m-drop-step: 4px 4px 0 1px rgb(255 255 255);
+  --m-fill-edge: rgb(255 255 255);
+  --m-fill-edge-hover: rgb(255 255 255);
+  --m-fill-gloss: transparent;
+  --m-fill-shade: transparent;
+  --m-varnish: transparent;
+  --m-float: inset 0 0 0 transparent, 0 0 0 2px rgb(0 0 0), 6px 6px 0 2px rgb(255 255 255);
+  /* La feuille d'un document : une ombre portée pleine, sans flou (ST-143, A2). */
+  --m-sheet-shadow: 6px 6px 0 0 rgb(255 255 255);
+  --m-led-gloss: transparent;
+  --m-led-edge: rgb(255 255 255);
+  --m-led-spec: transparent;
+  --m-led-halo-blur: 0px;
+  --m-tier-halo: 0%;
+  --m-tier-halo-blur: 0px;
+  --m-track-shadow: inset 0 0 0 2px rgb(255 255 255), inset 0 0 0 transparent;
+  --m-knob-shadow: 0 0 0 2px rgb(255 255 255);
+  --m-knob-shadow-press: 0 0 0 3px rgb(255 255 255);
+  --m-veil: rgb(0 0 0);
+  /* Les fenêtres de verre (ST-284) : 1-bit aussi — aucun reflet, une ombre pleine. */
+  --m-glass-sheen: transparent;
+  --m-glass-shadow: 4px 4px 0 1px rgb(255 255 255);
+  --m-glass-tab-shadow: 2px 2px 0 0 rgb(255 255 255);
+  --m-tab-recess: none;
+  --m-veil-blur: 0px;
+  /* La bulle de mise en forme : un aplat opaque, sans flou (ST-143, A3). */
+  --m-bubble-alpha: 100%;
+  --m-spot: 0%;
+  --m-spot-ghost: 0%;
+  --m-spot-row: 0%;
+  --m-lens-o: 0;
+  --m-lens-o-hover: 0;
+  --m-lens-o-press: 0;
+  --m-lens-o-pressed: 0;
+  --m-well-blur: 0px;
+  --m-attention-blur: 0px;
+  --m-attention-pulse-blur: 0px;
+  --m-edge: 100%;
+  --m-bar-gloss: transparent;
+  /* L'ASTROLAB en 1-bit : ni spot ni ombre portée, aucun gris translucide. */
+  --m-astro-spot-0: transparent;
+  --m-astro-spot-1: transparent;
+  --m-astro-spot-2: transparent;
+  --m-astro-shadow: none;
+  --m-hover-y: -2px;
+  --m-press-y: 4px;
+  --m-press-scale: 1;
+  --m-press-scale-pill: 1;
+  --m-press-scale-pill-xl: 1;
+  --m-radius-btn: 0;
+  --m-radius-btn-lg: 0;
+  --m-radius-btn-xl: 0;
+  --m-radius-pill: 0;
+  --m-radius-link: 0;
+  --m-radius-menu: 0;
+  --m-radius-row: 0;
+  --m-radius-tile: 0;
+  --m-radius-card: 0;
+  --m-radius-window: 0;
+  --m-radius-sm: 0;
+  --m-radius-md: 0;
+  --m-radius-lg: 0;
+  --m-radius-xl: 0;
+  --m-radius-band: 0;
+  --m-caps-case: uppercase;
+  --m-caps-tracking: 0.06em;
+  --m-caps-weight: 800;
+  --m-border-w: 2px;
+  --m-disabled-opacity: 1;
+  --m-disabled-border-style: dashed;
+  --m-led-ring: 1.5px;
+  --m-halo: 0;
+  /* Ajoutés à l'application (relecture du directeur artistique, 2026-10-30) : un primaire
+     désactivé devient un cadre en tirets sur le fond (`--m-disabled-flatten`), un lien se souligne
+     au repos (`--m-link-ul-rest`, seule marque possible en 1-bit), l'indication d'un champ passe en
+     italique, et ni le halo de l'action attendue ni le survol d'un choix ne font de gris. */
+  --m-disabled-flatten: 100%;
+  --m-link-ul-rest: 100%;
+  --m-placeholder-style: italic;
+  --m-ghost-decoration: underline dashed;
+  --m-attention-glow: 100%;
+  --m-choice-hover: 0%;
+  /* Relecture du 2026-10-30 : le bouton de l'interrupteur est un aplat de l'encre inverse de la piste
+     allumée (noir ; son anneau blanc le dessine sur les deux pistes), jamais un dégradé ; l'anneau
+     des perles de palier est à l'encre ; une rangée choisie prend l'encre inverse du bloc
+     (`--m-ink-on-selection`). */
+  --m-knob-gloss: linear-gradient(rgb(0 0 0), rgb(0 0 0));
+  --m-tier-edge: rgb(255 255 255);
+  --m-ink-on-selection: 100%;
+}
+
+/* Noir et blanc, clair — le négatif exact du sombre : papier blanc pur (avec Mer, seul thème clair autorisé
+   au blanc : 21:1, la règle « jamais blanc » visait des fonds sans contraste), encre noire ; 1-bit, du noir et du
+   blanc purs, aucun gris, aucun flou, aucun dégradé. Les surfaces sont blanches et se séparent par des
+   filets noirs pleins ; ce qui est actif s'inverse en bloc noir, texte blanc (bouton principal,
+   rangée choisie, bascule enfoncée, étape en cours, bulle de l'utilisateur). La palette n'a qu'une
+   encre : ses cinq `--pal-*` sont le même noir, et ses rôles se distinguent par la forme (aplat,
+   inversion, filet, tirets), jamais par un gris (G-138 b, révisé le 2026-10-30 par le porteur du
+   projet : l'action principale est l'inversion pure, plus un gris). Seuls les trois états (erreur,
+   avertissement, réussite) gardent une couleur : un signal, pas un décor. Le robot et le graphe
+   gardent leurs jetons ; le graphe passe en paliers de luminance (`MONO_THEMES`). */
+:root[data-theme-id="computer"][data-theme="light"] {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --elevated: #ffffff;
+  --border: #000000;
+  --border-light: #000000;
+  --border-strong: #000000;
+  --pal-1: #000000;
+  --pal-2: #000000;
+  --pal-3: #000000;
+  --pal-4: #000000;
+  --pal-5: #000000;
+  /* Les peintures de jour, le négatif du sombre (ST-146, T1 ; G-271, G-256) : la bande d'encre
+     noire, quatre grands boutons blanc, noir, blanc et noir, cernés de blanc. */
+  --paint-1: #ffffff;
+  --paint-2: #000000;
+  --paint-3: #ffffff;
+  --paint-4: #000000;
+  --paint-5: #000000;
+  --paint-1-ink: #000000;
+  --paint-2-ink: #ffffff;
+  --paint-3-ink: #000000;
+  --paint-4-ink: #ffffff;
+  --tile-edge-to: #ffffff;
+  --accent-hover: #000000;
+  --glow-bright: #000000;
+  --text: #000000;
+  --text-muted: #000000;
+  --danger: #c4001d;
+  --warning: #8a5200;
+  --success: #00703a;
+  --primary: #000000;
+  --primary-hover: #000000;
+  --on-primary: #ffffff;
+  --ring: #000000;
+  --on-state: #ffffff;
+  --overlay: #ffffff;
+  /* Les fonds dérivés que le bloc de base mélangerait en gris : posés purs. Les inversions lisent
+     leur texte dans les jetons de premier plan (`--selected-fg`, `--pressed-fg`…, nouveaux). */
+  --pressed-bg: #000000;
+  --pressed-fg: #ffffff;
+  --menu-selected-bg: #000000;
+  --menu-selected-hover-bg: #000000;
+  --selected-fg: #ffffff;
+  --selected-fg-muted: #ffffff;
+  --step-current-bg: #000000;
+  --step-current-fg: #ffffff;
+  --step-current-ring: #ffffff;
+  --user-bubble: #000000;
+  --user-bubble-fg: #ffffff;
+  --danger-soft-bg: #ffffff;
+  --danger-edge: var(--danger);
+  --danger-edge-soft: var(--danger);
+  --sheen-on-primary: #ffffff;
+  --sheen-on-state: #ffffff;
+  --led-off: #ffffff;
+  --led-on-halo: #000000;
+  --switch-track-bg: #ffffff;
+  --switch-track-on-bg: #000000;
+  --mixer-step-bg: #ffffff;
+  --edit-glow: #000000;
+  --edit-bg: #ffffff;
+  --tool-group-bg: #ffffff;
+  --block-important-bg: #ffffff;
+  --block-soft-border: #000000;
+  --block-soft-bg: #ffffff;
+}
+
+/* Noir et blanc, clair — la matière du thème : ni vernis, ni lentille, ni projecteur, ni flou ;
+   les ombres sont des aplats noirs décalés (4 px au repos, 6 px au survol, 6 px sous une fenêtre),
+   séparés du bloc par un filet blanc de 2 px (sans lui, l'ombre d'un bloc noir s'y fondrait), et le
+   bouton s'enfonce dans son ombre à l'appui ; angles vifs, contours pleins et épais ; intitulés
+   en capitales. Même nombre de couches d'ombre que le skin par défaut. Le voile est un aplat blanc
+   opaque. Les jetons `--m-border-w`, `--m-disabled-border-style`, `--m-led-ring`, `--m-halo`,
+   `--m-disabled-flatten`, `--m-link-ul-rest` et `--m-placeholder-style` sont nés pour ce thème
+   (défauts neutres dans `skins/strada.css`). */
+:root[data-theme-id="computer"][data-theme="light"] {
+  --m-gloss: transparent;
+  --m-shade: transparent;
+  --m-well: transparent;
+  --m-dim: transparent;
+  --m-drop: 0 0 0 2px rgb(255 255 255), 4px 4px 0 2px rgb(0 0 0);
+  --m-drop-hover: 0 0 0 2px rgb(255 255 255), 6px 6px 0 2px rgb(0 0 0);
+  --m-drop-ghost: 0 0 0 transparent, 0 0 0 transparent;
+  --m-drop-step: 4px 4px 0 1px rgb(0 0 0);
+  --m-fill-edge: rgb(0 0 0);
+  --m-fill-edge-hover: rgb(0 0 0);
+  --m-fill-gloss: transparent;
+  --m-fill-shade: transparent;
+  --m-varnish: transparent;
+  --m-float: inset 0 0 0 transparent, 0 0 0 2px rgb(255 255 255), 6px 6px 0 2px rgb(0 0 0);
+  --m-sheet-shadow: 6px 6px 0 0 rgb(0 0 0);
+  --m-led-gloss: transparent;
+  --m-led-edge: rgb(0 0 0);
+  --m-led-spec: transparent;
+  --m-led-halo-blur: 0px;
+  --m-tier-halo: 0%;
+  --m-tier-halo-blur: 0px;
+  --m-track-shadow: inset 0 0 0 2px rgb(0 0 0), inset 0 0 0 transparent;
+  --m-knob-shadow: 0 0 0 2px rgb(0 0 0);
+  --m-knob-shadow-press: 0 0 0 3px rgb(0 0 0);
+  --m-veil: rgb(255 255 255);
+  --m-glass-sheen: transparent;
+  --m-glass-shadow: 4px 4px 0 1px rgb(0 0 0);
+  --m-glass-tab-shadow: 2px 2px 0 0 rgb(0 0 0);
+  --m-tab-recess: none;
+  --m-veil-blur: 0px;
+  /* La bulle de mise en forme : un aplat opaque, sans flou (ST-143, A3). */
+  --m-bubble-alpha: 100%;
+  --m-spot: 0%;
+  --m-spot-ghost: 0%;
+  --m-spot-row: 0%;
+  --m-lens-o: 0;
+  --m-lens-o-hover: 0;
+  --m-lens-o-press: 0;
+  --m-lens-o-pressed: 0;
+  --m-well-blur: 0px;
+  --m-attention-blur: 0px;
+  --m-attention-pulse-blur: 0px;
+  --m-edge: 100%;
+  --m-bar-gloss: transparent;
+  /* L'ASTROLAB en 1-bit : ni spot ni ombre portée, aucun gris translucide. */
+  --m-astro-spot-0: transparent;
+  --m-astro-spot-1: transparent;
+  --m-astro-spot-2: transparent;
+  --m-astro-shadow: none;
+  --m-hover-y: -2px;
+  --m-press-y: 4px;
+  --m-press-scale: 1;
+  --m-press-scale-pill: 1;
+  --m-press-scale-pill-xl: 1;
+  --m-radius-btn: 0;
+  --m-radius-btn-lg: 0;
+  --m-radius-btn-xl: 0;
+  --m-radius-pill: 0;
+  --m-radius-link: 0;
+  --m-radius-menu: 0;
+  --m-radius-row: 0;
+  --m-radius-tile: 0;
+  --m-radius-card: 0;
+  --m-radius-window: 0;
+  --m-radius-sm: 0;
+  --m-radius-md: 0;
+  --m-radius-lg: 0;
+  --m-radius-xl: 0;
+  --m-radius-band: 0;
+  --m-caps-case: uppercase;
+  --m-caps-tracking: 0.06em;
+  --m-caps-weight: 800;
+  --m-border-w: 2px;
+  --m-disabled-opacity: 1;
+  --m-disabled-border-style: dashed;
+  --m-led-ring: 1.5px;
+  --m-halo: 0;
+  /* Ajoutés à l'application (relecture du directeur artistique, 2026-10-30) : un primaire
+     désactivé devient un cadre en tirets sur le fond (`--m-disabled-flatten`), un lien se souligne
+     au repos (`--m-link-ul-rest`, seule marque possible en 1-bit), l'indication d'un champ passe en
+     italique, et ni le halo de l'action attendue ni le survol d'un choix ne font de gris. */
+  --m-disabled-flatten: 100%;
+  --m-link-ul-rest: 100%;
+  --m-placeholder-style: italic;
+  --m-ghost-decoration: underline dashed;
+  --m-attention-glow: 100%;
+  --m-choice-hover: 0%;
+  /* Relecture du 2026-10-30 : le bouton de l'interrupteur est un aplat de l'encre inverse de la piste
+     allumée (blanc ; son anneau noir le dessine sur les deux pistes), jamais un dégradé ; l'anneau
+     des perles de palier est à l'encre ; une rangée choisie prend l'encre inverse du bloc. */
+  --m-knob-gloss: linear-gradient(rgb(255 255 255), rgb(255 255 255));
+  --m-tier-edge: rgb(0 0 0);
+  --m-ink-on-selection: 100%;
+}
+
+/* Automne, sombre (Dessin jusqu'au 2026-10-31 ; refondu par ST-148, 2026-11-05, d'après le gabarit du
+   porteur du projet, `IDEAS/NURSERY/2026-11-05_automne-gabarit.png` : brun très foncé #3b1607, rouille
+   #762b0b, orange brûlé #ba5503, ocre clair #e5993e). Un feu de bois la nuit : fond brun très foncé,
+   panneaux brun-rouille, bandeau orange brûlé, scène sous la lueur d'ocre ; les bordures des boutons
+   et des rubriques sont franchement orange, avec leur lueur (`themes/ambiances.css`), comme le filet
+   de la fenêtre (`--glow`, l'orange de braise). La palette garde cinq teintes franches (G-222) :
+   braise, feuille de chêne jaunie, mousse, lavande d'arrière-saison, bruyère. */
+:root[data-theme-id="automne"] {
+  --bg: #2a0f05;
+  --surface: #3b1607;
+  --elevated: #47200e;
+  --border: #6a2c10;
+  --border-light: #8e3e14;
+  --border-strong: #e5993e;
+  --pal-1: #bfc44e;
+  --pal-2: #6cc4a0;
+  --pal-3: #ff7f24;
+  --pal-4: #e8708e;
+  --pal-5: #9a9af0;
+  --paint-1: #ba5503;
+  --paint-2: #e5993e;
+  --paint-3: #c2410c;
+  --paint-4: #d6962c;
+  --paint-5: #1e0a03;
+  --paint-1-ink: #fff3e6;
+  --paint-2-ink: #fff3e6;
+  --paint-3-ink: #fff3e6;
+  --paint-4-ink: #fff3e6;
+  --wash-band: 22%;
+  --wash-stage: 20%;
+  --wash-stripe: 50%;
+  --wash-light: 42%;
+  --wash-spot: 26%;
+  --wash-tile: 60%;
+  --wash-tile-edge: 100%;
+  --tile-edge-to: black;
+  --accent-hover: #dfe28a;
+  --text: #fbeee0;
+  --text-muted: #d6bfa8;
+  --danger: #ffa399;
+  --warning: #ffd27f;
+  --success: #a8dca9;
+  --ring: #ff9a4a;
+}
+
+/* Automne, clair — un blé mûr sur papier (ST-292, qui remplace les orange brûlé du gabarit du
+   2026-11-05) : un papier chaud, plus doré, des peintures d'arrière-saison désaturées — ocre, rouille
+   douce, olive, bruyère, brun clair — et des encres lie-de-vin, mousse, rouille, ardoise et prune ; le
+   rose d'action seule couleur vive. */
+:root[data-theme-id="automne"][data-theme="light"] {
+  --bg: #efe3d1;
+  --surface: #f6eee2;
+  --elevated: #faf5ed;
+  --border: #c3b39b;
+  --border-light: #b9a88f;
+  --border-strong: #7a6a55;
+  --pal-1: #7a1f52;
+  --pal-2: #3e5a2a;
+  --pal-3: #8a3f12;
+  --pal-4: #2f4f7a;
+  --pal-5: #5a3a7a;
+  --paint-1: #d1a66a;
+  --paint-2: #cf957a;
+  --paint-3: #b6b27a;
+  --paint-4: #c39aaa;
+  --paint-5: #b89a80;
+  --paint-1-ink: #161c2b;
+  --paint-2-ink: #161c2b;
+  --paint-3-ink: #161c2b;
+  --paint-4-ink: #161c2b;
+  --wash-band: 28%;
+  --wash-stage: 26%;
+  --wash-stripe: 46%;
+  --wash-light: 40%;
+  --wash-spot: 46%;
+  --wash-tile: 100%;
+  --wash-tile-edge: 40%;
+  --tile-edge-to: black;
+  --accent-hover: #5e163f;
+  --text: #1d2433;
+  --text-muted: #5a5048;
+  --danger: #8f2a22;
+  --warning: #6b4a00;
+  --success: #2a5a3a;
+  --ring: #7a1f52;
+}
+
+/* Bonbon, sombre — le thème du nouveau style (ST-138 I16, G-217), par défaut sur un poste neuf jusqu'à
+   G-265 (ST-146 S1, 2026-11-03 : Néon clair l'est désormais).
+   Revu le 2026-10-31 (le porteur du projet : « bonbon est tout rose ; la référence est Candy Crush ») :
+   un fond magenta profond, comme une soda, où remontent des bulles (`--ambient`), et des bonbons
+   laqués de toutes les couleurs — les boutons et les rubriques prennent tour à tour framboise,
+   mandarine, citron, pomme, myrtille et raisin (`--candy-*`, `themes/ambiances.css`). Liens menthe,
+   bulle pomme, filet de la fenêtre mandarine, fil d'Ariane citron, rubriques raisin.
+   ST-146, T1 (« bonbon en mode nuit est intégralement rose ») : une confiserie la nuit — le cadre
+   passe du magenta au raisin, la lecture à une prune bleutée ; bandeau raisin, scène myrtille où
+   brillent une lueur framboise et une lueur menthe, bulles et dragées, bande de vitrine nocturne,
+   bonbons myrtille, raisin, framboise et menthe. */
+:root[data-theme-id="bonbon"] {
+  --bg: #2e0838;
+  --surface: #3c0c48;
+  --elevated: #3a2352;
+  --paint-1: #1557c4;
+  --paint-2: #7a2dd2;
+  --paint-3: #ff5aa0;
+  --paint-4: #2fd6a6;
+  --paint-5: #0c0a30;
+  --paint-1-ink: #ffffff;
+  --paint-2-ink: #ffffff;
+  --paint-3-ink: #2a0526;
+  --paint-4-ink: #062a20;
+  --wash-band: 20%;
+  --wash-stage: 30%;
+  --wash-stripe: 55%;
+  --wash-light: 50%;
+  --wash-spot: 40%;
+  --wash-tile: 100%;
+  --wash-tile-edge: 55%;
+  --tile-edge-to: white;
+  --border: #7a2a70;
+  --border-light: #94408a;
+  --border-strong: #c77dba;
+  --pal-1: #3fe6d0;
+  --pal-2: #6fe36f;
+  --pal-3: #ff7a1f;
+  --pal-4: #f2f23a;
+  --pal-5: #c48aff;
+  --accent-hover: #9ff3e8;
+  --text: #fff2fb;
+  --text-muted: #f0c3e3;
+  --danger: #ffa0a0;
+  --warning: #ffd36e;
+  --success: #7ff0b6;
+  --ring: #f2f23a;
+}
+
+/* Bonbon, clair — une confiserie sur papier rosé (ST-292, qui remplace le rose vif de confiserie) :
+   des dragées pastel — myrtille, citron, framboise, lilas, menthe — sur les onglets, le bandeau, le
+   verre et les bonbons des boutons (`themes/ambiances.css`), des encres framboise, raisin,
+   myrtille, citron et menthe ; le rose d'action seule couleur vive. */
+:root[data-theme-id="bonbon"][data-theme="light"] {
+  --bg: #f3e1e6;
+  --surface: #f8efef;
+  --elevated: #fbf6f5;
+  --border: #c9b4b8;
+  --border-light: #c0a9ae;
+  --border-strong: #7c6a70;
+  --pal-1: #9a2f5a;
+  --pal-2: #5f3aa0;
+  --pal-3: #1f5a9a;
+  --pal-4: #646400;
+  --pal-5: #186e48;
+  --paint-1: #93a5dc;
+  --paint-2: #e6d58c;
+  --paint-3: #e3a1bb;
+  --paint-4: #b8a0dc;
+  --paint-5: #9fd3c0;
+  --paint-1-ink: #161c2b;
+  --paint-2-ink: #161c2b;
+  --paint-3-ink: #161c2b;
+  --paint-4-ink: #161c2b;
+  --wash-band: 34%;
+  --wash-stage: 26%;
+  --wash-stripe: 46%;
+  --wash-light: 40%;
+  --wash-spot: 40%;
+  --wash-tile: 100%;
+  --wash-tile-edge: 40%;
+  --tile-edge-to: black;
+  --accent-hover: #7a2246;
+  --text: #1d2433;
+  --text-muted: #5a5060;
+  --danger: #8f2a22;
+  --warning: #6b4a00;
+  --success: #2a5a3a;
+  --ring: #5f3aa0;
+}
+
+/* ── Les thèmes Soft (ST-147, 2026-11-04) ─────────────────────────────────────────────────────────
+   Le porteur du projet, devant les six thèmes : « Tous ces thèmes sont bien pour des adolescents ou des
+   enfants, mais pas plus. Plutôt que de les jeter tu vas les placer dans une catégorie : Fantaisie. Tu
+   vas créer une autre catégorie : Soft. » (Fantaisie s'appelle POP depuis le 2026-11-05.) Quatre thèmes sobres et élégants, chacun en clair et en
+   sombre : des gris à peine teintés de leur accent, des filets discrets, une palette de cinq encres
+   (G-222) qui ne colore que des points et des filets, des peintures retenues pour le bandeau, la scène
+   et les grands boutons, et un seul éclairage, doux, de la couleur du thème (`themes/ambiances.css`).
+   Leurs fonds sont moins teintés que ceux de Fantaisie : seuils propres (`SOFT_TINT`,
+   `themePalette.test.ts`) ; tous les autres contrôles (contrastes, renforcés du clair, palettes,
+   peintures, grands boutons) sont les mêmes. Aucun nom de produit à l'écran : Vert, Ocre, Cendre, Velour.
+   Le bouton principal garde le rose d'action commun (G-268). */
+
+/* Vert, sombre (identifiant `jade` : `vert` est l'ancien nom de Forêt) — dans l'esprit d'un éditeur de
+   code : des gris d'éditeur, un rien verts, panneaux un cran plus clairs, filets gris ; liens et
+   sélection verts, bulle violette, filet de la fenêtre bleu de focus, fil d'Ariane jaune paille,
+   rubriques orangées — les couleurs d'une coloration syntaxique. Bandeau et éclairage verts. */
+:root[data-theme-id="jade"] {
+  --bg: #151c18;
+  --surface: #1a201c;
+  --elevated: #232a26;
+  --border: #2f3732;
+  --border-light: #3d4640;
+  --border-strong: #76817a;
+  --pal-1: #89d185;
+  --pal-2: #c586c0;
+  --pal-3: #4fa8f0;
+  --pal-4: #dcdcaa;
+  --pal-5: #ce9178;
+  --paint-1: #3a8fd9;
+  --paint-2: #3fb871;
+  --paint-3: #b07cd8;
+  --paint-4: #d7a43a;
+  --paint-5: #0a1a2a;
+  --paint-1-ink: #ffffff;
+  --paint-2-ink: #ffffff;
+  --paint-3-ink: #ffffff;
+  --paint-4-ink: #ffffff;
+  --wash-band: 14%;
+  --wash-stage: 8%;
+  --wash-stripe: 70%;
+  --wash-light: 34%;
+  --wash-spot: 18%;
+  --wash-tile: 42%;
+  --wash-tile-edge: 100%;
+  --tile-edge-to: black;
+  --accent-hover: #b8e6b5;
+  --text: #d6dbd8;
+  --text-muted: #9fa9a3;
+  --danger: #f48771;
+  --warning: #d9b84a;
+  --success: #89d185;
+  --ring: #89d185;
+}
+
+/* Vert, clair — l'éditeur de jour, sur papier (ST-292) : un papier gris-vert, des peintures de
+   coloration syntaxique désaturées — sauge, bleu, lilas, ambre, sarcelle — et des encres sapin,
+   violet, bleu de focus, olive et brique ; le rose d'action seule couleur vive. */
+:root[data-theme-id="jade"][data-theme="light"] {
+  --bg: #e5e9e1;
+  --surface: #eff2ec;
+  --elevated: #f6f8f3;
+  --border: #b0b8ad;
+  --border-light: #a6afa3;
+  --border-strong: #66705f;
+  --pal-1: #22603a;
+  --pal-2: #6a3f86;
+  --pal-3: #1f5a96;
+  --pal-4: #5f5400;
+  --pal-5: #8a3a22;
+  --paint-1: #9db5d9;
+  --paint-2: #93bb9c;
+  --paint-3: #bba6d6;
+  --paint-4: #d9bd84;
+  --paint-5: #8fc0b8;
+  --paint-1-ink: #161c2b;
+  --paint-2-ink: #161c2b;
+  --paint-3-ink: #161c2b;
+  --paint-4-ink: #161c2b;
+  --wash-band: 34%;
+  --wash-stage: 26%;
+  --wash-stripe: 46%;
+  --wash-light: 40%;
+  --wash-spot: 40%;
+  --wash-tile: 100%;
+  --wash-tile-edge: 40%;
+  --tile-edge-to: black;
+  --accent-hover: #18482b;
+  --text: #1d2433;
+  --text-muted: #4d5749;
+  --danger: #8f2a22;
+  --warning: #6b4a00;
+  --success: #2a5a3a;
+  --ring: #1f5a96;
+}
+
+/* Ocre, sombre — revu le 2026-11-05 (ST-147, troisième série ; le porteur du projet : « Le thème ocre
+   est un peu triste : se référer aux couleurs ocre jaune et ocre rouge : tout en douceur. Les contours
+   avec glow sont ocre jaune ») : une terre chaude le soir, des bruns d'ocre, une encre crème ; liens
+   ocre rouge, bulle bleu doux, filet de la fenêtre et contours ocre jaune, qui luisent doucement
+   (`themes/ambiances.css`), fil d'Ariane sauge, rubriques figue. Bandeau et éclairage ocre jaune. */
+:root[data-theme-id="ocre"] {
+  --bg: #241a11;
+  --surface: #2a1f15;
+  --elevated: #33271c;
+  --border: #46382a;
+  --border-light: #574735;
+  --border-strong: #9c8b74;
+  --pal-1: #ec7060;
+  --pal-2: #8fb3dc;
+  --pal-3: #dcb848;
+  --pal-4: #9cc48f;
+  --pal-5: #d494c0;
+  --paint-1: #c8603e;
+  --paint-2: #cf9a32;
+  --paint-3: #5f97d6;
+  --paint-4: #c46686;
+  --paint-5: #1e1006;
+  --paint-1-ink: #ffffff;
+  --paint-2-ink: #ffffff;
+  --paint-3-ink: #ffffff;
+  --paint-4-ink: #ffffff;
+  --wash-band: 19%;
+  --wash-stage: 9%;
+  --wash-stripe: 75%;
+  --wash-light: 36%;
+  --wash-spot: 28%;
+  --wash-tile: 48%;
+  --wash-tile-edge: 100%;
+  --tile-edge-to: black;
+  --accent-hover: #f6b6a4;
+  --text: #f0e7d8;
+  --text-muted: #bfb29f;
+  --danger: #ff9a8a;
+  --warning: #e6c06a;
+  --success: #9fd09a;
+  --ring: #ec7060;
+}
+
+/* Ocre, clair — un papier d'ocre (ST-292) : un papier jaune pâle, des peintures d'ocre désaturées —
+   ocre jaune, ocre rouge, bleu doux, figue, sable — et des encres ocre rouge, bleu, ocre jaune, sauge
+   et figue ; contours ocre jaune (`themes/ambiances.css`) ; le rose d'action seule couleur vive. */
+:root[data-theme-id="ocre"][data-theme="light"] {
+  --bg: #efe6cf;
+  --surface: #f6f0e1;
+  --elevated: #faf7ee;
+  --border: #c2b593;
+  --border-light: #b8aa86;
+  --border-strong: #776b50;
+  --pal-1: #9a2c0c;
+  --pal-2: #2a4a78;
+  --pal-3: #5c5400;
+  --pal-4: #2f5a35;
+  --pal-5: #7a2f5f;
+  --paint-1: #dba08a;
+  --paint-2: #dcc07a;
+  --paint-3: #9fb6d8;
+  --paint-4: #cfa0b8;
+  --paint-5: #d2b892;
+  --paint-1-ink: #161c2b;
+  --paint-2-ink: #161c2b;
+  --paint-3-ink: #161c2b;
+  --paint-4-ink: #161c2b;
+  --wash-band: 34%;
+  --wash-stage: 26%;
+  --wash-stripe: 46%;
+  --wash-light: 40%;
+  --wash-spot: 40%;
+  --wash-tile: 100%;
+  --wash-tile-edge: 40%;
+  --tile-edge-to: black;
+  --accent-hover: #6a2312;
+  --text: #1d2433;
+  --text-muted: #575040;
+  --danger: #8f2a22;
+  --warning: #6b4a00;
+  --success: #2a5a3a;
+  --ring: #9a2c0c;
+}
+
+/* Cendre, sombre — revu le 2026-11-05 (ST-147, troisième série ; le porteur du projet : « Le thème
+   Cendre est aussi un peu triste : les contours avec glow bleus clairs en mode sombre et bleus pétrole
+   en mode clair ») : un gris de cendre froid, à peine bleuté ; liens abricot, bulle mûre, filet de la
+   fenêtre et contours bleu clair, qui luisent doucement (`themes/ambiances.css`), fil d'Ariane vert
+   d'eau, rubriques lavande. Bandeau et éclairage bleus. */
+:root[data-theme-id="cendre"] {
+  --bg: #121a1f;
+  --surface: #172026;
+  --elevated: #202a31;
+  --border: #2d3940;
+  --border-light: #3b4850;
+  --border-strong: #75838a;
+  --pal-1: #f2b480;
+  --pal-2: #d08cb0;
+  --pal-3: #8cc8ff;
+  --pal-4: #84c79c;
+  --pal-5: #a897e0;
+  --paint-1: #0aa0b4;
+  --paint-2: #4f9cf0;
+  --paint-3: #e8925a;
+  --paint-4: #b0629a;
+  --paint-5: #04141f;
+  --paint-1-ink: #ffffff;
+  --paint-2-ink: #ffffff;
+  --paint-3-ink: #ffffff;
+  --paint-4-ink: #ffffff;
+  --wash-band: 19%;
+  --wash-stage: 10%;
+  --wash-stripe: 72%;
+  --wash-light: 36%;
+  --wash-spot: 26%;
+  --wash-tile: 52%;
+  --wash-tile-edge: 100%;
+  --tile-edge-to: black;
+  --accent-hover: #f8d2b0;
+  --text: #e5ebee;
+  --text-muted: #a2adb2;
+  --danger: #ff9a8f;
+  --warning: #ead27f;
+  --success: #8fd9a8;
+  --ring: #8cc8ff;
+}
+
+/* Cendre, clair — un papier gris cendré, à peine bleu (ST-292) : des peintures froides désaturées —
+   pétrole, bleu, abricot, mûre, bleu-gris — et des encres abricot brûlé, mûre, bleu pétrole, vert et
+   indigo ; contours bleu pétrole (`themes/ambiances.css`) ; le rose d'action seule couleur vive. */
+:root[data-theme-id="cendre"][data-theme="light"] {
+  --bg: #dee5ea;
+  --surface: #ecf0f2;
+  --elevated: #f4f6f7;
+  --border: #aeb5b9;
+  --border-light: #a4acb0;
+  --border-strong: #626c72;
+  --pal-1: #7a3a10;
+  --pal-2: #6a2f4a;
+  --pal-3: #1d5468;
+  --pal-4: #2a5a3a;
+  --pal-5: #45408a;
+  --paint-1: #7fb6b8;
+  --paint-2: #9fb3d6;
+  --paint-3: #e0b08f;
+  --paint-4: #c9a0b8;
+  --paint-5: #9db8c8;
+  --paint-1-ink: #161c2b;
+  --paint-2-ink: #161c2b;
+  --paint-3-ink: #161c2b;
+  --paint-4-ink: #161c2b;
+  --wash-band: 34%;
+  --wash-stage: 26%;
+  --wash-stripe: 46%;
+  --wash-light: 40%;
+  --wash-spot: 40%;
+  --wash-tile: 100%;
+  --wash-tile-edge: 40%;
+  --tile-edge-to: black;
+  --accent-hover: #5c2b0c;
+  --text: #1d2433;
+  --text-muted: #4c5459;
+  --danger: #8f2a22;
+  --warning: #6b4a00;
+  --success: #2a5a3a;
+  --ring: #1d5468;
+}
+
+/* Velours (Velour, Pop jusqu'au 2026-11-05 ; refait le 2026-11-10 sur les références du porteur du
+   projet, `IDEAS/NURSERY/2026-11-10_velours-*.png` : « encore trop triste ») — un camaïeu de violets
+   profonds, du violet d'évêque à l'améthyste, relevé de magenta et de rose ; l'accord du brocart : des
+   fonds violets, des contours bleu persan ; la lumière du velours monte du bas (`themes/ambiances.css`). */
+:root[data-theme-id="velour"] {
+  --bg: #1d0830;
+  --surface: #2a0d45;
+  --elevated: #38125a;
+  --border: #5c2a8c;
+  --border-light: #7a3fb5;
+  --border-strong: #6db8ff;
+  --pal-1: #dcb4ff;
+  --pal-2: #ff7ac0;
+  --pal-3: #62b4ff;
+  --pal-4: #f09cff;
+  --pal-5: #7fdcff;
+  --paint-1: #6a1fb0;
+  --paint-2: #a8189c;
+  --paint-3: #d81b84;
+  --paint-4: #3b5fe0;
+  --paint-5: #14052a;
+  --paint-1-ink: #ffffff;
+  --paint-2-ink: #ffffff;
+  --paint-3-ink: #ffffff;
+  --paint-4-ink: #ffffff;
+  --wash-band: 34%;
+  --wash-stage: 24%;
+  --wash-stripe: 70%;
+  --wash-light: 62%;
+  --wash-spot: 40%;
+  --wash-tile: 56%;
+  --wash-tile-edge: 62%;
+  --tile-edge-to: white;
+  --accent-hover: #ecd6ff;
+  --text: #fdf8ff;
+  --text-muted: #d6c2e8;
+  --danger: #ff8a9a;
+  --warning: #ffd567;
+  --success: #6ff0b0;
+  --ring: #62b4ff;
+}
+
+/* Velours, clair — un papier lilas (ST-292) : des peintures de velours désaturées — lilas, mauve,
+   rose, bleu persan, violet — et des encres violet, prune, bleu persan, violet rose et pétrole ;
+   contours bleu persan ; le rose d'action seule couleur vive. */
+:root[data-theme-id="velour"][data-theme="light"] {
+  --bg: #ebe4eb;
+  --surface: #f3eff3;
+  --elevated: #f9f6f8;
+  --border: #bdb0bd;
+  --border-light: #b3a5b3;
+  --border-strong: #3a4aa0;
+  --pal-1: #5a2a92;
+  --pal-2: #7f1f5c;
+  --pal-3: #2a3f96;
+  --pal-4: #7a2a8a;
+  --pal-5: #1a5068;
+  --paint-1: #b6a0d8;
+  --paint-2: #d6a0cc;
+  --paint-3: #a0aade;
+  --paint-4: #e2a3be;
+  --paint-5: #9a86c8;
+  --paint-1-ink: #161c2b;
+  --paint-2-ink: #161c2b;
+  --paint-3-ink: #161c2b;
+  --paint-4-ink: #161c2b;
+  --wash-band: 34%;
+  --wash-stage: 26%;
+  --wash-stripe: 46%;
+  --wash-light: 40%;
+  --wash-spot: 40%;
+  --wash-tile: 100%;
+  --wash-tile-edge: 40%;
+  --tile-edge-to: black;
+  --accent-hover: #431f6e;
+  --text: #1d2433;
+  --text-muted: #564b5c;
+  --danger: #8f2a22;
+  --warning: #6b4a00;
+  --success: #2a5a3a;
+  --ring: #2a3f96;
+}
+
+/* ── Jetons dérivés de la palette (matière tactile, 2026-10-20) ─────────────────────────────
+   Les fonds, bords et lueurs des recettes (`components/*.css`), mélangés à partir des jetons
+   sémantiques : déclarés ici sur <html>, ils suivent chacune des vingt combinaisons sans y être
+   répétés (Noir et blanc pose les siens purs : un mélange y ferait un gris).
+   (L'écran d'accueil, qui portait la zone de marque `data-brand="karayan"` et redéclarait ce bloc,
+   prend les couleurs du thème depuis ST-136, G-190.) Paires de contraste dans
+   `src/test/contrast.test.ts`. */
+:root {
+  /* La plaque d'un bouton au repos, entre la surface et le relief. */
+  --surface-raised: color-mix(in srgb, var(--elevated) 60%, var(--surface));
+  /* Le bord qui prend la lumière au survol. */
+  --edge-lit: color-mix(in srgb, var(--glow) 45%, var(--border-light));
+  /* Bouton à bascule enfoncé : 11 % — plus dense, `--accent` passerait sous 4,5:1. Son texte, et la
+     coche d'une rangée choisie (`menus.css`) : `--pressed-fg`, l'accent partout, l'encre inverse en
+     Noir et blanc, où le creux est un bloc inversé. */
+  --pressed-bg: color-mix(in srgb, var(--accent) 11%, var(--surface));
+  --pressed-fg: var(--accent);
+  --pressed-border: color-mix(in srgb, var(--accent) 45%, var(--border-light));
+  --pressed-border-hover: color-mix(in srgb, var(--accent) 65%, var(--border-light));
+  /* Rangée de menu sélectionnée, et survolée (la sélection reste visible). 14 % au plus : au-delà,
+     `--text-muted` d'une mention de fin de rangée passe sous 4,5:1 en néon clair. */
+  --menu-selected-bg: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  --menu-selected-hover-bg: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  /* Le texte posé sur une sélection (rangée choisie, carte choisie) : le texte et le texte en
+     retrait du thème, sauf en Noir et blanc (l'encre inverse du bloc). */
+  --selected-fg: var(--text);
+  --selected-fg-muted: var(--text-muted);
+  /* Étape en cours (Stepper, gestes du bandeau). */
+  --step-current-bg: color-mix(in srgb, var(--glow) 20%, var(--elevated));
+  --step-current-ring: color-mix(in srgb, var(--glow) 25%, transparent);
+  --step-current-fg: var(--text);
+  /* Ce qui retire : survol et bords. */
+  --danger-soft-bg: color-mix(in srgb, var(--danger) 8%, var(--surface));
+  --danger-edge: color-mix(in srgb, var(--danger) 60%, var(--border-light));
+  --danger-edge-soft: color-mix(in srgb, var(--danger) 40%, transparent);
+  /* Le projecteur sur un aplat plein : la couleur de son texte, adoucie. */
+  --sheen-on-primary: color-mix(in srgb, var(--on-primary) 80%, transparent);
+  --sheen-on-state: color-mix(in srgb, var(--on-state) 80%, transparent);
+  /* La lueur d'un en-tête d'accordéon, moins rose qu'un bouton. */
+  --acc-sheen: color-mix(in srgb, var(--glow-bright) 70%, var(--text));
+  /* Le voyant d'accordéon : éteint, survolé, et le halo de l'état ouvert. */
+  --led-off: color-mix(in srgb, var(--accent-2) 55%, var(--border));
+  --led-hover: color-mix(in srgb, var(--accent) 60%, var(--border));
+  --led-on-halo: color-mix(in srgb, var(--accent) 60%, transparent);
+  /* L'interrupteur : piste creusée, et allumée. */
+  --switch-track-bg: color-mix(in srgb, var(--elevated) 80%, black);
+  --switch-track-on-bg: color-mix(in srgb, var(--glow) 38%, var(--elevated));
+  /* La bulle de l'utilisateur : la seconde teinte du thème sur la surface (ST-138 I2, G-222), à
+     24 % depuis le 2026-10-30 — à 12 %, elle passait pour un gris bleuté. */
+  --user-bubble: color-mix(in srgb, var(--accent-2) 24%, var(--surface));
+  /* Son texte (`text-user-bubble-fg`) : le texte du thème, l'encre inverse en Noir et blanc. */
+  --user-bubble-fg: var(--text);
+  /* Le repos de l'histogramme du bandeau (ST-140, recette `meter.css`) : la couleur de son souffle,
+     qui n'est jamais une donnée. Les couleurs de ses barres ont leur bloc, plus bas. */
+  --meter-rest: var(--border-strong);
+  /* Les grandes surfaces du thème (ST-146, T1), mélangées une seule fois à partir des peintures et des
+     intensités que chaque thème pose : un bloc de thème ne les redéfinit jamais
+     (`designSystemTokens.test.ts`). Mélange en OKLab : une peinture vive sur un fond nuit garde sa
+     teinte (en sRGB, l'orange de Néon virait au mauve).
+     - le bandeau de NABU (`bg-band`, `TOP_BAND`) : la peinture 2 sur la surface ; texte et graphe s'y
+       lisent (`contrast.test.ts`) ;
+     - la scène de l'accueil : la peinture 1 sur le relief, sous ses lumières (`themes/ambiances.css`) ;
+     - la bande derrière les grands boutons de l'accueil : la peinture 5 sur la scène. Elle remplace là
+       le voile neutre (`--m-veil`), pensé pour le fond liquide animé, qui posé sur un aplat faisait
+       une bande grise — sous l'écran de démarrage aussi depuis le 2026-11-04. */
+  --band: color-mix(in oklab, var(--paint-2) var(--wash-band), var(--surface));
+  --stage: color-mix(in oklab, var(--paint-1) var(--wash-stage), var(--elevated));
+  --stage-band: color-mix(in oklab, var(--paint-5) var(--wash-stripe), var(--stage));
+}
+/* Le puits où déposer une image (ST-148, `.btn--well`, mode Image : ImgSampler et « Charger une
+   image à modifier ») : un dégradé qui descend de la plaque assombrie vers le noir, dans tous les
+   thèmes, et une encre claire qui s'y lit de haut en bas (paires dans `contrast.test.ts`). En Noir
+   et blanc (1-bit), le puits est noir d'un bout à l'autre : un mélange y ferait un gris. */
+:root {
+  --well-floor: #000000;
+  --well-top: color-mix(in srgb, var(--surface-raised) 40%, var(--well-floor));
+  --well-ink: #ffffff;
+}
+:root[data-theme-id="computer"] {
+  --well-top: var(--well-floor);
+}
+:root[data-theme="light"] {
+  --surface-raised: color-mix(in srgb, var(--elevated) 35%, var(--surface));
+  --switch-track-bg: color-mix(in srgb, var(--elevated) 92%, black);
+}
+
+/* ── L'histogramme du bandeau (ST-140 ; revu par ST-147, point 4 de la seconde série : « des couleurs
+   en accord avec le thème ») ──────────────────────────────────────────────────────────────────────
+   Une couleur par type d'information, de gauche à droite : crédits, contexte, réponse (les niveaux),
+   puis réflexion, écriture, outils, voix, frappe (l'activité). Chacune est une teinte du thème mêlée
+   au texte en OKLab — le texte la tire vers le contraste, la teinte la range dans le thème : elle
+   change avec le thème et le mode, sans qu'aucun bloc de thème la redéfinisse. Aucun lien avec les
+   yeux de NABU, qui prennent la couleur de son émotion (G-249). Chacune à 3:1 au moins sur le
+   bandeau dans chaque thème (`contrast.test.ts`). En Noir et blanc et en contraste renforcé, le
+   canevas les remplace par quatre paliers de luminance : on ne lit jamais par la seule couleur. */
+:root {
+  --meter-l-credits: var(--text-muted);
+  --meter-l-context: color-mix(in oklab, var(--accent-3) 70%, var(--text));
+  --meter-l-reply: color-mix(in oklab, var(--ring) 70%, var(--text));
+  --meter-l-think: color-mix(in oklab, var(--accent-2) 70%, var(--text));
+  --meter-l-write: color-mix(in oklab, var(--accent) 70%, var(--text));
+  --meter-l-tool: color-mix(in oklab, var(--success) 70%, var(--text));
+  --meter-l-voice: color-mix(in oklab, var(--glow) 70%, var(--text));
+  --meter-l-typing: color-mix(in oklab, var(--glow-2) 70%, var(--text));
+  /* Les chiffres du compteur de crédits (`meter.css`), et leur alerte à bas niveau. */
+  --meter-counter: var(--text);
+  --meter-counter-low: color-mix(in oklab, var(--warning) 45%, var(--text));
+  /* Survol et focus clavier du compteur : les chiffres seuls changent d'encre (recette 20). */
+  --meter-counter-hover: var(--meter-l-write);
+}
+
+/* Le Markdown des réponses est écrit en `prose-invert` (texte clair) : en mode
+   clair, il reprend les couleurs du thème ; en Noir et blanc aussi, dans les deux modes — les gris
+   de `prose-invert` y seraient les seuls gris de l'écran (1-bit). */
+:root[data-theme="light"] .prose-invert,
+:root[data-theme-id="computer"] .prose-invert {
+  --tw-prose-body: var(--text);
+  --tw-prose-headings: var(--text);
+  --tw-prose-lead: var(--text);
+  --tw-prose-links: var(--accent);
+  --tw-prose-bold: var(--text);
+  --tw-prose-counters: var(--text-muted);
+  --tw-prose-bullets: var(--text-muted);
+  --tw-prose-hr: var(--border);
+  --tw-prose-quotes: var(--text-muted);
+  --tw-prose-quote-borders: var(--border);
+  --tw-prose-captions: var(--text-muted);
+  --tw-prose-code: var(--text);
+  --tw-prose-pre-code: var(--text);
+  --tw-prose-pre-bg: var(--surface);
+  --tw-prose-th-borders: var(--border);
+  --tw-prose-td-borders: var(--border);
+}
+
+/* Les blocs de code en Noir et blanc : la feuille `github-dark` de highlight.js poserait un fond
+   gris-bleu et une coloration syntaxique ; en 1-bit, le code est à l'encre sur la surface, et la
+   syntaxe ne garde que les graisses et italiques de la feuille. */
+:root[data-theme-id="computer"] .hljs {
+  color: var(--text);
+  background: var(--surface);
+}
+:root[data-theme-id="computer"] .hljs [class*="hljs-"] {
+  color: inherit;
+}
+
+/* L'interrupteur (LOCAL/API, PRIVATE/PUBLIC, clair/sombre) : `components/switch.css`. */
+
+/* Liste à cocher de l'éditeur de documents (2026-10-16) : la case est dessinée
+   devant l'élément, cochée en accent ; Lexical gère le clic et l'état. */
+.document-check-item {
+  list-style: none;
+  position: relative;
+  padding-left: 1.6em;
+  outline: none;
+}
+.document-check-item::before {
+  content: "";
+  position: absolute;
+  left: 0.1em;
+  top: 0.3em;
+  width: 1em;
+  height: 1em;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.2em;
+  background: var(--surface);
+  cursor: pointer;
+}
+.document-check-item-done::before {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.document-check-item-done::after {
+  content: "";
+  position: absolute;
+  left: 0.42em;
+  top: 0.42em;
+  width: 0.3em;
+  height: 0.6em;
+  border: solid var(--on-primary);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.document-check-item-done {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+/* Réponse en cours d'édition — voir `--edit-*`. */
+.response-editing {
+  border: 1px solid var(--edit-border);
+  background: var(--edit-bg) !important;
+  /* Le halo flou suit `--m-halo` (éteint en Noir et blanc : le filet seul reste). */
+  box-shadow: 0 0 0 1px var(--edit-glow), 0 0 calc(18px * var(--m-halo)) color-mix(in srgb, var(--edit-glow) calc(100% * var(--m-halo)), transparent);
+}
+
+/* Canvas du prompt mixer (@xyflow/react) : les contrôles et le fond prennent
+   les couleurs de STRADA plutôt que le blanc de la bibliothèque, illisible
+   sur le thème sombre (constat du porteur du projet, 2026-09-28). Clair et sombre suivent
+   les jetons, rien à redéfinir sous [data-theme]. */
+.strada-canvas .react-flow {
+  --xy-background-color: transparent;
+  --xy-background-pattern-color: var(--border);
+  --xy-edge-stroke: var(--mixer-step-number);
+  --xy-edge-stroke-selected: var(--accent);
+  --xy-connectionline-stroke: var(--accent);
+  --xy-handle-background-color: var(--mixer-step-number);
+  --xy-handle-border-color: var(--surface);
+  --xy-controls-button-background-color: var(--elevated);
+  --xy-controls-button-background-color-hover: var(--surface);
+  --xy-controls-button-color: var(--text);
+  --xy-controls-button-color-hover: var(--accent);
+  --xy-controls-button-border-color: var(--border);
+  --xy-controls-box-shadow: none;
+  --xy-attribution-background-color: transparent;
+}
+.strada-canvas .react-flow__controls {
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  overflow: hidden;
+}
+.strada-canvas .react-flow__controls-button svg {
+  fill: currentColor;
+}
+.strada-canvas .react-flow__attribution a {
+  color: var(--text-muted);
+}
+
+
+/* La page d'un document mis en page (ST-92, incrément 3) : fond papier et
+   bordure des blocs selon la composition. Fond et encre viennent des jetons de
+   document (`documents/base.css`) : ceux du thème pour un gabarit à
+   emplacements, du papier pour un modèle à rôles (ST-130) ; « comics » impose
+   noir sur blanc, comme une case imprimée. */
+.strada-page {
+  background: var(--doc-papier);
+  color: var(--doc-encre);
+  /* L'ombre de la feuille vient de la matière (ST-143, A2) : plus aucune couleur écrite ici. */
+  box-shadow: var(--m-sheet-shadow);
+}
+/* Imprimée, la page n'a pas d'ombre : la vue Pages (ST-130) est ce qu'on imprime. */
+@media print {
+  .strada-page {
+    box-shadow: none;
+  }
+}
+.strada-page[data-format="web"] {
+  box-shadow: none;
+  background: transparent;
+}
+.strada-page[data-border="rule"] [data-slot] {
+  border: 1px solid var(--border);
+  border-radius: 0;
+  padding: 0.75rem;
+}
+.strada-page[data-border="double"] [data-slot] {
+  border: 3px double var(--text-muted);
+  border-radius: 0;
+  padding: 0.75rem;
+}
+.strada-page[data-border="comics"] [data-slot] {
+  border: 3px solid #000;
+  border-radius: 0;
+  background: #fff;
+  color: #111;
+  box-shadow: 4px 4px 0 #000;
+  padding: 0.75rem;
+}
+.strada-page[data-border="comics"] [data-slot] .prose-invert,
+.strada-page[data-border="comics"] [data-slot] [contenteditable] {
+  --tw-prose-body: #111;
+  --tw-prose-headings: #111;
+  color: #111;
+}
+.strada-cover-page {
+  break-after: page;
+  margin-bottom: 2rem;
+}
+
+/* L'écran d'accueil (ST-136, P3 ; Blueprint panneaux de choix §3.7) : sous la marque de la page
+   d'accueil, qui reste à sa place, le menu radial « Splash » (recette 15 : le disque du sélecteur des
+   modes, toujours ouvert, recette `components/mode-radial.css`) sur une bande toute largeur
+   (`.choice-panel-band`, recette `components/choice-panel.css`) — la couleur de bande du
+   thème (`--choice-band`, `--stage-band`) sur la scène (ST-146, T1 ; sous l'écran de démarrage aussi
+   depuis le 2026-11-04) —, aux couleurs du thème
+   (G-190). La bande sort du flux : elle pend sous la marque, que rien ne pousse, et déborde des deux
+   côtés jusqu'aux bords du cadre du chat, qui la coupe (`overflow: hidden` de la zone d'accueil).
+   Aucune mesure JavaScript. */
+.strada-splash {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 100vw;
+  translate: -50% 0;
+  margin-top: 0.75rem;
+}
+/* Dans la zone de chat (recette 19) : le disque n'est plus pendu sous la marque — il prend sa place
+   dans le flux, centré ; sinon `top: 100%` le plaçait sous le bas de la fenêtre de conversation. */
+.chat-splash .strada-splash {
+  position: static;
+  width: 100%;
+  translate: none;
+  margin-top: 0;
+}
+/* Une fenêtre basse (800 × 600) : la zone d'accueil (conteneur `size`, `.home-area`) n'a plus la
+   hauteur d'une bande en deux rangées sous une marque centrée. La coche passe à côté des tuiles et
+   les marges se resserrent, sous la marque seulement : le logo ne bouge pas. */
+/* Le disque se resserre avec la hauteur : il pend sous la marque centrée, dans la moitié basse. */
+@container (max-height: 44rem) {
+  .strada-splash .mode-radial { --s-radial-size: 12rem; }
+}
+/* Recette 17 (Windows, petite résolution) : dès 32 rem de haut, la coche passe à côté du disque et
+   les marges se resserrent — la place gagnée va au disque, que `SplashPanel` mesure
+   (`lib/splashRadial`). */
+@container (max-height: 32rem) {
+  .strada-splash { margin-top: 0.5rem; }
+  .strada-splash .choice-panel-band { flex-direction: row; flex-wrap: wrap; justify-content: center; padding-block: 0.5rem; }
+  .strada-splash .mode-radial { --s-radial-size: 10rem; }
+}
+@container (max-height: 25rem) {
+  .strada-splash .mode-radial { --s-radial-size: 8.5rem; }
+}
+@container (max-height: 19.5rem) {
+  .strada-splash { margin-top: 0.25rem; }
+  .strada-splash .choice-panel-band { padding-block: 0.25rem; }
+  .strada-splash .mode-radial { --s-radial-size: 7rem; }
+}
+
+/* La visite guidée : la flèche coule vers la cible, la lueur respire. */
+.tour-arrow {
+  stroke-dasharray: 8 6;
+  animation: tour-flow 1.2s linear infinite;
+}
+.tour-halo { animation: tour-pulse 1.6s ease-in-out infinite; }
+@keyframes tour-flow { to { stroke-dashoffset: -28; } }
+@keyframes tour-pulse { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .tour-arrow, .tour-halo { animation: none; }
+}
+/* Après la visite, CRÉER attire l'œil par `data-attention` (recette des boutons) : un halo qui
+   pulse trois fois puis se pose, plus de pulsation sans fin (2026-10-20). */
+
+/* Pages composées réduites à la largeur de leur volet (`DocPages`, parcours réels du 2026-11-05,
+   tour 2) : la page garde sa composition à l'échelle 1, seul son rendu se réduit ; le cadre prend
+   la taille réduite, pour qu'aucune barre de défilement horizontale n'apparaisse. Jamais à
+   l'impression : le PDF garde la page entière. */
+.doc-pages-cadre {
+  width: var(--doc-largeur);
+  height: var(--doc-hauteur);
+}
+.doc-pages-echelle {
+  width: var(--doc-largeur-page);
+  transform: scale(var(--doc-echelle, 1));
+  transform-origin: top left;
+}
+@media print {
+  .doc-pages-cadre {
+    width: auto;
+    height: auto;
+  }
+  .doc-pages-echelle {
+    width: auto;
+    transform: none;
+  }
+}

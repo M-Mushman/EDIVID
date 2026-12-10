@@ -1,0 +1,848 @@
+/* ═══ Recette — les boutons (Button, IconButton) et l'en-tête d'accordéon ═══════════════════════
+   Matière tactile : une plaque opaque (fond de palette testé), une lentille de brillance au-dessus
+   des lettres, une ombre basse sous elles, sept couches d'ombre toujours dans le même ordre ; au
+   survol la plaque s'éclaircit, son cadre s'allume et une lueur douce s'y pose (`sheen.css`) ; à
+   l'appui elle descend d'un pixel, son ombre passe à l'intérieur, sa brillance se retourne.
+
+   Architecture contre les conflits de cascade :
+   - les VARIANTES et les TAILLES (`.btn--*`) ne posent que des variables `--v-*` ;
+   - les ÉTATS (survol, focus, appui, désactivé) sont écrits une seule fois, dans cet ordre, et
+     lisent ces variables ; ils posent les créneaux `--s-*` que lisent les couches.
+   Une variante ne peut donc ni écraser un appui, ni un survol effacer une sélection.
+   Garde « actif » : `:where(:not(:disabled, [aria-disabled="true"]))`, de spécificité nulle,
+   valable aussi pour un <a> ou un role="button".
+
+   Aucune couleur, ombre, rayon, durée ni courbe littérale : palette (`global.css`) et matière
+   (`skins/strada.css`) seulement. Couche `components` : les utilitaires de mise en page passés par
+   `className` (largeur, marge, ordre) l'emportent, comme il se doit. */
+
+/* Hors couche : @property et @keyframes sont globaux. La pulsation du halo de l'action attendue
+   anime un nombre de 0 à 1 (enregistré pour être interpolable), que le flou et la portée du halo
+   lisent ; le halo posé reste à 0, sa couleur et sa géométrie viennent de la matière. */
+@property --s-halo-pulse {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@keyframes attention-pulse {
+  from, to { --s-halo-pulse: 0; }
+  50% { --s-halo-pulse: 1; }
+}
+
+@layer components {
+  /* ── 1. Valeurs par défaut des variables = plaque secondaire, taille md (spécificité nulle) ──
+     Calculées SUR l'élément : elles suivent une zone qui redéfinit la palette (`data-brand`). */
+  :where(.btn, .acc-head) {
+    /* Couleurs (repos / survol). */
+    --v-bg: var(--surface-raised);
+    --v-bg-h: var(--elevated);
+    --v-fg: var(--text);
+    --v-fg-h: var(--text);
+    --v-bd: var(--border-light);
+    --v-bd-h: var(--edge-lit);
+    /* Lumière et volume. */
+    --v-hi: var(--m-hi);
+    --v-hi-h: var(--m-hi);
+    --v-lo: var(--m-lo);
+    --v-lo-press: var(--m-hi);
+    --v-well: transparent;
+    --v-well-press: var(--m-well);
+    --v-dim-press: var(--m-dim);
+    --v-drop: var(--m-drop);
+    --v-drop-h: var(--m-drop-hover);
+    --v-gloss: var(--m-gloss);
+    --v-shade: var(--m-shade);
+    --v-lens-o: var(--m-lens-o);
+    --v-lens-o-h: var(--m-lens-o-hover);
+    --v-lens-flip: 1;
+    --v-deco: block;
+    /* Lueur du survol (`sheen.css`). */
+    --v-sheen: var(--glow-bright);
+    /* Couleur du halo de l'action attendue : celle de la lueur, sauf sur un aplat (primaire), où
+       la lueur a la couleur du texte et se perdrait sur le fond qui entoure le bouton. */
+    --v-halo: var(--v-sheen);
+    --v-spot: var(--m-spot);
+    /* Survol et appui : le soulèvement au survol, l'enfoncement et le tassement à l'appui, la
+       remontée. */
+    --v-hover-y: var(--m-hover-y);
+    --v-press-y: var(--m-press-y);
+    --v-press-scale: var(--m-press-scale);
+    --v-press-opacity: 1;
+    --v-release: var(--m-dur-release);
+    --v-release-ease: var(--m-release-ease);
+    /* Forme et texte (md : 28 px dans le skin par défaut). */
+    --v-min-h: var(--m-btn-h-md);
+    --v-min-w: 0;
+    --v-width: auto;
+    --v-height: auto;
+    --v-aspect: auto;
+    --v-pad-x: 0.75rem;
+    --v-pad-y: 0px;
+    --v-gap: 0.375rem;
+    /* Épaisseur du contour : celle de la matière (1 px ; 2 px en Noir et blanc). */
+    --v-border-w: var(--m-border-w);
+    --v-border-style: solid;
+    /* Part de la couleur du bord dans le contour, le reste pris à la plaque (`--m-edge`). */
+    --v-edge: var(--m-edge);
+    --v-radius: var(--m-radius-btn);
+    --v-lens: var(--m-lens-md);
+    --v-icon: 1rem;
+    --v-chev: 0.75rem;
+    --v-font: var(--text-xs, 0.75rem);
+    --v-leading: var(--text-xs--line-height, 1rem);
+    --v-weight: 500;
+    --v-tracking: normal;
+    --v-case: none;
+    --v-justify: center;
+    --v-align: center;
+    /* Une ligne, centrée ; une carte ou une vignette range son contenu en colonne. */
+    --v-direction: row;
+    --v-items: center;
+    /* Fond dessiné : l'ombre basse, confinée sous la bande des lettres (le lien la remplace par
+       son soulignement). */
+    --v-bg-image: linear-gradient(to bottom, transparent calc(100% - var(--v-lens)), var(--v-shade));
+    --v-bg-size: auto;
+    --v-bg-pos: 0 0;
+  }
+
+  /* ── 2. La matière commune ─────────────────────────────────────────────────────────────── */
+  :is(.btn, .acc-head) {
+    /* Créneaux d'état : ce que lisent les couches ; les états les remplacent. */
+    --s-hi: var(--v-hi);
+    --s-lo: var(--v-lo);
+    --s-well: var(--v-well);
+    --s-dim: transparent;
+    --s-drop: var(--v-drop);
+    --s-lens-o: var(--v-lens-o);
+    --s-lens-flip: var(--v-lens-flip);
+    --s-glow-o: 0;
+    /* Le halo de l'action attendue : éteint (transparent) hors de l'attention. */
+    --s-halo: transparent;
+    --s-halo-blur: calc(var(--m-attention-blur) + var(--m-attention-pulse-blur) * var(--s-halo-pulse));
+    --s-halo-spread: calc(var(--m-attention-spread) + var(--m-attention-pulse-spread) * var(--s-halo-pulse));
+    /* Soulignement d'un lien au repos : aucun, sauf en Noir et blanc (`--m-link-ul-rest`), où rien
+       d'autre ne distingue un lien du texte. */
+    --s-ul: var(--m-link-ul-rest);
+    --s-dur: var(--m-dur-hover);
+    --s-ease: var(--m-ease);
+    --s-dur-move: var(--v-release);
+    --s-ease-move: var(--v-release-ease);
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    flex-direction: var(--v-direction);
+    align-items: var(--v-items);
+    justify-content: var(--v-justify);
+    gap: var(--v-gap);
+    width: var(--v-width);
+    height: var(--v-height);
+    aspect-ratio: var(--v-aspect);
+    min-width: var(--v-min-w);
+    min-height: var(--v-min-h);
+    padding-block: var(--v-pad-y);
+    padding-inline: var(--v-pad-x) var(--v-pad-end, var(--v-pad-x));
+    border: var(--v-border-w) var(--v-border-style) color-mix(in srgb, var(--v-bd) var(--v-edge), var(--v-bg));
+    border-radius: var(--v-radius);
+    background-color: var(--v-bg);
+    background-image: var(--v-bg-image);
+    background-size: var(--v-bg-size);
+    background-position: var(--v-bg-pos);
+    background-repeat: no-repeat;
+    background-origin: border-box;
+    color: var(--v-fg);
+    font: inherit;
+    font-size: var(--v-font);
+    line-height: var(--v-leading);
+    font-weight: var(--v-weight);
+    letter-spacing: var(--v-tracking);
+    text-transform: var(--v-case);
+    text-align: var(--v-align);
+    cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    /* Sept couches, toujours dans le même ordre et de même nature (4 internes, le halo, 2
+       portées) : l'appui glisse au lieu de basculer, le halo s'allume en fondu. Le voile de
+       999 px est un fond interpolable ; le halo, transparent hors de l'attention. */
+    box-shadow:
+      inset 0 1px 0 var(--s-hi),
+      inset 0 -1px 0 var(--s-lo),
+      inset 0 1px var(--m-well-blur) var(--s-well),
+      inset 0 0 0 999px var(--s-dim),
+      0 0 var(--s-halo-blur) var(--s-halo-spread) var(--s-halo),
+      var(--s-drop);
+    transition-property: background-color, border-color, color, box-shadow, transform, background-size, opacity;
+    transition-duration: var(--s-dur), var(--s-dur), var(--s-dur), var(--s-dur), var(--s-dur-move), var(--m-dur-link), var(--s-dur);
+    transition-timing-function: var(--s-ease), var(--s-ease), var(--s-ease), var(--s-ease), var(--s-ease-move), var(--s-ease), var(--s-ease);
+  }
+  :is(.btn, .acc-head) svg {
+    flex: none;
+    width: var(--v-icon);
+    height: var(--v-icon);
+  }
+  /* Le loader d'un bouton occupé (`<scribb-loader>`, ST-146 NB5) : la taille de l'icône qu'il
+     remplace, jamais moins de 16 px (le minimum du kit). Son tracé vit dans son ombre : la règle
+     des `svg` ci-dessus ne l'atteint pas. */
+  :is(.btn, .acc-head) scribb-loader {
+    flex: none;
+    width: max(1rem, var(--v-icon));
+    height: max(1rem, var(--v-icon));
+  }
+  /* Chevron d'un bouton qui ouvre une liste (CRÉER, sélecteur de projet) : il suit le libellé, à
+     la proportion du texte plutôt qu'à celle de l'icône de tête. */
+  :is(.btn, .acc-head) svg.btn-chev {
+    width: var(--v-chev);
+    height: var(--v-chev);
+  }
+
+  /* Contenu d'une vignette (`btn--thumb`) : l'image, enfant direct, épouse le rayon du bouton ;
+     suivie d'une légende, ses coins du bas restent droits. */
+  .btn > .btn-media {
+    display: block;
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 0;
+    object-fit: cover;
+    border-radius: inherit;
+  }
+  .btn > .btn-media:not(:last-child) {
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+  /* La légende : une ligne, coupée en dernier recours. Sa marge latérale de 4 px laisse aux noms de
+     tenue de NABU leur vignette de 92 px (« Chercheur·se », 71 px en Nunito à 12 px, tombait sous les
+     72 px que laissaient 8 px ; vérification sur écran virtuel du 2026-11-04). */
+  .btn > .btn-caption {
+    display: block;
+    min-width: 0;
+    padding: 0.25rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--text-xs, 0.75rem);
+    line-height: var(--text-xs--line-height, 1rem);
+    text-align: left;
+  }
+
+  /* La lentille de brillance : peinte une fois ; seules son opacité et sa transformation changent.
+     Posée DANS la bordure (ST-138 I1), au rayon intérieur : elle ne repeint plus le bord, qui
+     reste le seul contour aux coins. */
+  :is(.btn, .acc-head)::after {
+    --s-lens-radius: calc(var(--v-radius) - var(--v-border-w));
+    content: "";
+    display: var(--v-deco);
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: var(--s-lens-radius);
+    pointer-events: none;
+    background: linear-gradient(to bottom,
+      var(--v-gloss) 0,
+      color-mix(in srgb, var(--v-gloss) var(--m-lens-fade), transparent) calc(var(--v-lens) * var(--m-lens-mid)),
+      transparent var(--v-lens));
+    opacity: var(--s-lens-o);
+    transform: scaleY(var(--s-lens-flip));
+    transition-property: opacity, transform;
+    transition-duration: var(--s-dur);
+    transition-timing-function: var(--s-ease);
+  }
+
+  /* ── 3. Variantes : des variables, jamais une propriété ────────────────────────────────── */
+  .btn--secondary { --v-bg: var(--surface-raised); }
+
+  /* Cadre plus discret, icône muette jusqu'au survol (IconButton « outline »). */
+  .btn--outline {
+    --v-fg: var(--text-muted);
+    --v-bd: var(--border);
+  }
+  /* Une case à cocher sans libellé (`CheckButton` seul, ST-272) : son cadre se voit au repos, sur
+     tous les thèmes — « pas de cases visibles » dans Gérer les projets. */
+  .btn--outline[role="checkbox"] {
+    --v-bd: var(--border-strong);
+  }
+  .btn--outline-danger {
+    --v-fg: var(--text-muted);
+    --v-fg-h: var(--danger);
+    --v-bd: var(--border);
+    --v-bd-h: var(--danger-edge);
+    --v-sheen: var(--danger);
+  }
+  .btn--danger {
+    --v-fg: var(--danger);
+    --v-fg-h: var(--danger);
+    --v-bg-h: var(--danger-soft-bg);
+    --v-bd-h: var(--danger-edge);
+    --v-sheen: var(--danger);
+  }
+  /* Primaire : le fond reste ENTRE --primary et --primary-hover (paires testées) ; brillance et
+     ombre basse hors de la bande des lettres ; aucun halo coloré (le seul halo de l'application
+     est la zone de saisie). */
+  .btn--primary {
+    --v-bg: var(--primary);
+    --v-bg-h: var(--primary-hover);
+    --v-fg: var(--on-primary);
+    --v-fg-h: var(--on-primary);
+    --v-bd: var(--m-fill-edge);
+    --v-bd-h: var(--m-fill-edge-hover);
+    --v-hi: var(--m-fill-hi);
+    --v-hi-h: var(--m-fill-hi-hover);
+    --v-lo: var(--m-fill-lo);
+    --v-gloss: var(--m-fill-gloss);
+    --v-shade: var(--m-fill-shade);
+    --v-sheen: var(--sheen-on-primary);
+    --v-halo: var(--primary);
+    --v-weight: 600;
+  }
+  /* Danger plein (IconButton primary + danger) : le fond ne bouge pas au survol — ni éclaircir ni
+     assombrir n'est sûr dans tous les thèmes. */
+  .btn--primary.btn--danger {
+    --v-bg: var(--danger);
+    --v-bg-h: var(--danger);
+    --v-fg: var(--on-state);
+    --v-fg-h: var(--on-state);
+    --v-sheen: var(--sheen-on-state);
+    --v-halo: var(--danger);
+  }
+  /* Fantômes : aucune matière au repos, la plaque se matérialise au survol, avec la lueur. */
+  :is(.btn--ghost, .btn--ghost-danger) {
+    --v-bg: transparent;
+    --v-bd: transparent;
+    --v-bd-h: var(--border-light);
+    --v-fg: var(--text-muted);
+    --v-hi: transparent;
+    --v-lo: transparent;
+    --v-drop: var(--m-drop-none);
+    --v-drop-h: var(--m-drop-ghost);
+    --v-shade: transparent;
+    --v-lens-o: 0;
+    --v-spot: var(--m-spot-ghost);
+  }
+  .btn--ghost-danger {
+    --v-fg-h: var(--danger);
+    --v-bg-h: var(--danger-soft-bg);
+    --v-bd-h: var(--danger-edge-soft);
+    --v-sheen: var(--danger);
+  }
+  /* Fantôme posé sur un aplat de marque (`IconButton variant="onPrimary"`, ST-273) : l'en-tête de
+     bloc de la séquence d'Écrire. Au repos, l'icône prend l'encre de l'aplat (`--on-primary` sur
+     `--primary`, paire testée), plus le texte en retrait, illisible sur la couleur ; au survol, la
+     plaque du fantôme (`--elevated`) et son encre, inchangées. */
+  .btn--on-primary {
+    --v-fg: var(--on-primary);
+  }
+  /* Lien d'action : ni plaque ni lueur ; le soulignement se dessine de gauche à droite. Écrit
+     `.btn:is(…)` : un lien garde sa géométrie de texte quelle que soit la taille demandée (seul
+     lg grossit le texte, plus bas) — ni la hauteur, ni la largeur minimale de xl, ni le tassement
+     d'une pilule. */
+  .btn:is(.btn--link, .btn--link-danger) {
+    --v-bg: transparent;
+    --v-bg-h: transparent;
+    --v-bd: transparent;
+    --v-bd-h: transparent;
+    --v-fg: var(--accent);
+    --v-fg-h: var(--accent-hover);
+    --v-hi: transparent;
+    --v-hi-h: transparent;
+    --v-lo: transparent;
+    --v-lo-press: transparent;
+    --v-well-press: transparent;
+    --v-dim-press: transparent;
+    --v-drop: var(--m-drop-none);
+    --v-drop-h: var(--m-drop-none);
+    --v-deco: none;
+    --v-hover-y: 0px;
+    --v-press-y: 0px;
+    --v-press-opacity: var(--m-link-press-opacity);
+    --v-press-scale: 1;
+    --v-min-h: 0;
+    --v-min-w: 0;
+    --v-pad-x: 0.125rem;
+    --v-gap: 0.25rem;
+    --v-border-w: 0;
+    --v-radius: var(--m-radius-link);
+    --v-weight: 400;
+    --v-bg-image: linear-gradient(currentColor, currentColor);
+    --v-bg-size: var(--s-ul) 1px;
+    --v-bg-pos: 0 100%;
+  }
+  .btn.btn--link-danger {
+    --v-fg: var(--danger);
+    --v-fg-h: var(--danger);
+  }
+
+  /* ── 4. Tailles et formes : des variables aussi ────────────────────────────────────────── */
+  .btn--sm {
+    --v-min-h: var(--m-btn-h-sm);
+    --v-pad-x: 0.5rem;
+    --v-gap: 0.25rem;
+    --v-lens: var(--m-lens-sm);
+    --v-icon: 0.875rem;
+  }
+  .btn--lg {
+    --v-min-h: var(--m-btn-h-lg);
+    --v-pad-x: 1rem;
+    --v-gap: 0.5rem;
+    --v-font: var(--text-sm, 0.875rem);
+    --v-leading: var(--text-sm--line-height, 1.25rem);
+    --v-radius: var(--m-radius-btn-lg);
+    --v-lens: var(--m-lens-lg);
+  }
+  /* Composer et bandeau : 44 px. */
+  .btn--xl {
+    --v-min-h: 2.75rem;
+    --v-min-w: 2.75rem;
+    --v-pad-x: 0.875rem;
+    --v-radius: var(--m-radius-btn-xl);
+    --v-lens: var(--m-lens-xl);
+    --v-icon: 1.125rem;
+  }
+  /* Geste de la zone outils à la hauteur des gestes du bandeau (`--band-btn`), libellé visible :
+     AJOUTER UNE IMAGE de l'étape 4 (ST-137, G-214). Le texte de 14 px et l'icône de 16 du lg. */
+  .btn--band {
+    --v-min-h: var(--band-btn);
+    --v-pad-x: 0.75rem;
+    --v-gap: 0.5rem;
+    --v-font: var(--text-sm, 0.875rem);
+    --v-leading: var(--text-sm--line-height, 1.25rem);
+    --v-radius: var(--m-radius-btn-lg);
+    --v-lens: var(--m-lens-lg);
+  }
+  /* Lien en lg : le texte de 14 px, sans hauteur ni marge. */
+  .btn.btn--lg:is(.btn--link, .btn--link-danger) {
+    --v-gap: 0.375rem;
+    --v-font: var(--text-sm, 0.875rem);
+    --v-leading: var(--text-sm--line-height, 1.25rem);
+  }
+  /* Icône accompagnant un libellé : 14 px jusqu'en md, 16 en lg, 18 en xl (proportion au texte). */
+  .btn:not(.btn--icon) { --v-icon: 0.875rem; }
+  .btn.btn--lg:not(.btn--icon) { --v-icon: 1rem; }
+  .btn.btn--xl:not(.btn--icon) { --v-icon: 1.125rem; }
+  .btn.btn--band:not(.btn--icon) { --v-icon: 1rem; }
+  /* Carte (`size="card"`) : une tuile de choix sur plusieurs lignes — un titre, une ligne d'aide,
+     parfois une rangée de mentions. En colonne, alignée à gauche, sans hauteur fixe, au rayon d'une
+     rangée de menu ; pleine largeur de sa cellule (un `className` de largeur la borne). Écrite
+     `.btn.btn--card` : elle passe après l'icône d'accompagnement ci-dessus, à spécificité égale.
+     Choisie (`aria-checked`, `aria-pressed`) : le creux indigo de la bascule ; active (`data-lit`) :
+     le cadre allumé (§ 5). */
+  .btn.btn--card {
+    --v-direction: column;
+    --v-items: stretch;
+    --v-justify: flex-start;
+    --v-align: left;
+    --v-min-h: 0;
+    --v-width: 100%;
+    --v-pad-x: 0.75rem;
+    --v-pad-y: 0.5rem;
+    --v-gap: 0.125rem;
+    --v-radius: var(--m-radius-row);
+    --v-font: var(--text-sm, 0.875rem);
+    --v-leading: var(--text-sm--line-height, 1.25rem);
+    --v-weight: 400;
+    --v-icon: 1rem;
+  }
+  /* Vignette (`size="thumb"`) : une image bord à bord (`.btn-media`), une légende facultative
+     (`.btn-caption`) en dessous. Aucune marge intérieure ; l'image prend le rayon du bouton
+     (`border-radius: inherit`) et non un `overflow-hidden` sur le bouton : rien n'est rogné, ni
+     le cadre ni le halo de l'action attendue. L'image couvre la plaque : choisie, la vignette se lit à son cadre et à un liseré
+     extérieur (§ 5). */
+  .btn.btn--thumb {
+    --v-direction: column;
+    --v-items: stretch;
+    --v-justify: flex-start;
+    --v-min-h: 0;
+    --v-width: 100%;
+    --v-height: 100%;
+    --v-pad-x: 0px;
+    --v-pad-y: 0px;
+    --v-gap: 0px;
+    --v-radius: var(--m-radius-row);
+    --v-fg: var(--text-muted);
+    --v-shade: transparent;
+    --v-icon: 1rem;
+  }
+  /* Puits (`variant="well"`, ST-148) : la place où déposer une image — ImgSampler et « Charger une
+     image à modifier », côte à côte dans la colonne du mode Image. La plaque descend vers le noir
+     (`--well-top` → `--well-floor`), l'icône au-dessus du libellé, l'encre claire `--well-ink` au
+     repos comme au survol (le texte du thème ne s'y lirait pas en clair). Le survol allume le cadre ;
+     le survol d'un glisser-déposer (`data-lit`), plus bas (§ 5). */
+  .btn.btn--well {
+    --v-bg: var(--well-floor);
+    --v-bg-h: var(--well-floor);
+    --v-fg: var(--well-ink);
+    --v-fg-h: var(--well-ink);
+    --v-bd: var(--border-light);
+    --v-bd-h: var(--glow-bright);
+    --v-shade: transparent;
+    --v-bg-image: linear-gradient(to bottom, var(--well-top), var(--well-floor));
+    --v-direction: column;
+    --v-justify: center;
+    --v-min-h: 4.5rem;
+    --v-width: 100%;
+    --v-pad-x: 0.5rem;
+    --v-pad-y: 0.5rem;
+    --v-gap: 0.375rem;
+    --v-icon: 1.25rem;
+  }
+  /* Pastille dans une phrase (`size="chip"`, renvoi de citation [1]) : posée sur la ligne de base,
+     sans hauteur minimale ni interligne propre — `sm` (24 px) écarterait les lignes d'une réponse.
+     Ni tassement, ni pixel d'appui (le texte autour ne bouge pas). */
+  .btn.btn--chip {
+    --v-bg: var(--elevated);
+    --v-fg: var(--accent);
+    --v-fg-h: var(--accent-hover);
+    --v-bd: var(--border-light);
+    --v-bd-h: var(--accent);
+    --v-drop: var(--m-drop-none);
+    --v-drop-h: var(--m-drop-none);
+    --v-shade: transparent;
+    --v-hover-y: 0px;
+    --v-press-y: 0px;
+    --v-press-scale: 1;
+    --v-min-h: 0;
+    --v-min-w: 0;
+    --v-pad-x: 0.25rem;
+    --v-pad-y: 0px;
+    --v-gap: 0.125rem;
+    --v-radius: var(--m-radius-link);
+    --v-lens: var(--m-lens-sm);
+    --v-font: var(--text-2xs, 0.6875rem);
+    --v-leading: 1.25;
+    --v-weight: 600;
+    --v-icon: 0.75rem;
+  }
+  /* Place vide (`dashed`, modificateur de toute taille) : « ajouter un serveur », « déposer une
+     image ici ». Sans plaque ni relief au repos, comme un fantôme, la plaque se matérialise au
+     survol ; le survol d'un glisser-déposer s'annonce par `data-lit` (§ 5). Bord plein et discret
+     depuis ST-138 I1 : le moteur de la fenêtre cassait les pointillés en pixels isolés aux coins. */
+  .btn--dashed {
+    --v-border-style: solid;
+    --v-bg: transparent;
+    --v-fg: var(--text-muted);
+    --v-fg-h: var(--text);
+    --v-bd: var(--border-light);
+    --v-bd-h: var(--glow);
+    --v-hi: transparent;
+    --v-lo: transparent;
+    --v-drop: var(--m-drop-none);
+    --v-drop-h: var(--m-drop-none);
+    --v-shade: transparent;
+    --v-lens-o: 0;
+    --v-spot: var(--m-spot-ghost);
+  }
+  /* Libellé en capitales (`caps` de Button) : la casse et la graisse des intitulés (`--m-caps-*`,
+     recette `caps.css`), un peu plus espacé qu'un petit titre. */
+  .btn--caps {
+    --v-weight: var(--m-caps-weight);
+    --v-tracking: calc(var(--m-caps-tracking) + 0.02em);
+    --v-case: var(--m-caps-case);
+  }
+  /* Pilule (composer, accueil, sélecteur de projet) : enfoncement avec un léger tassement et le
+     rebond de l'interrupteur — réservé à ces quelques boutons. */
+  .btn--pill {
+    --v-radius: var(--m-radius-pill);
+    --v-press-scale: var(--m-press-scale-pill);
+    --v-release: var(--m-dur-release-pill);
+    --v-release-ease: var(--m-spring);
+  }
+  .btn--pill.btn--xl:not(.btn--link, .btn--link-danger) { --v-press-scale: var(--m-press-scale-pill-xl); }
+  /* Icône seule : carré, côté = hauteur de la taille — la hauteur aussi est fixée, sans quoi une
+     rangée flex étirée (`align-items: stretch`, le défaut) en ferait un rectangle. Un signe
+     typographique (×, ⚙, B) à la place de l'icône se lit en 14 px, 12 en sm. */
+  .btn--icon {
+    --v-width: var(--v-min-h);
+    --v-height: var(--v-min-h);
+    --v-pad-x: 0px;
+    --v-font: var(--text-sm, 0.875rem);
+    --v-leading: var(--text-sm--line-height, 1.25rem);
+  }
+  .btn--icon.btn--sm {
+    --v-font: var(--text-xs, 0.75rem);
+    --v-leading: var(--text-xs--line-height, 1rem);
+  }
+  .btn--icon.btn--lg {
+    --v-min-h: 2rem;
+    --v-icon: 1.125rem;
+  }
+  /* Tuiles : le carré d'une étape de parcours (Stepper), son côté lu sur le jeton `--step-btn`,
+     que partagent le logo de l'accueil et les gestes du bandeau. Le contenu (numéro, libellé) se
+     range en colonne dans le bouton. `tile-sm` : le parcours long (onze étapes) dans le bandeau. */
+  .btn--tile {
+    --v-min-h: var(--step-btn);
+    --v-min-w: var(--step-btn);
+    /* Carré, sauf pour un mot plus long que lui : la tuile s'élargit à ce mot (`min-content`) au
+       lieu de le couper au milieu (« Présentati/on », « OpenDocu/ment » : parcours réels du
+       2026-11-05 ; la césure automatique n'a pas de dictionnaire dans la fenêtre). */
+    --v-width: min-content;
+    --v-height: var(--step-btn);
+    --v-pad-x: 0.25rem;
+    --v-radius: var(--m-radius-tile);
+    --v-lens: var(--m-lens-xl);
+  }
+  .btn--tile-sm {
+    --v-min-h: 2.75rem;
+    --v-min-w: 2.75rem;
+    --v-width: 2.75rem;
+    --v-height: 2.75rem;
+    --v-pad-x: 0px;
+    --v-radius: var(--m-radius-btn-lg);
+    --v-lens: var(--m-lens-xl);
+  }
+  /* Geste du bandeau : une demi-tuile (`--band-btn`), deux lignes de gestes à la hauteur d'une
+     étape. */
+  .btn--icon.btn--tile-half {
+    --v-min-h: var(--band-btn);
+    --v-radius: var(--m-radius-btn-lg);
+    --v-lens: var(--m-lens-lg);
+  }
+  /* Le geste principal du bandeau (ST-138 I17, densité) : un grand rond (`--band-btn-main`), les
+     autres gestes en demi-tuiles à côté. */
+  .btn--icon.btn--band-main {
+    --v-min-h: var(--band-btn-main);
+    --v-radius: var(--m-radius-round);
+    --v-lens: var(--m-lens-xl);
+    --v-icon: 1.375rem;
+  }
+  /* Poignées de repli (panneaux latéraux, barre de menus) : une pilule étroite, posée sur la
+     bordure ; x couchée (barre de menus), y debout (panneaux). */
+  .btn--icon:is(.btn--handle-x, .btn--handle-y) {
+    --v-lens: var(--m-lens-sm);
+    --v-icon: 0.6875rem;
+  }
+  .btn--icon.btn--handle-x {
+    --v-min-h: 1rem;
+    --v-width: 4rem;
+    --v-height: 1rem;
+  }
+  .btn--icon.btn--handle-y {
+    --v-min-h: 4rem;
+    --v-width: 1rem;
+    --v-height: 4rem;
+  }
+  /* Rond (avatar du menu utilisateur, gestes du bandeau) : la forme seule, sans le tassement de la
+     pilule. Deux classes, après les tailles : la forme l'emporte sur le rayon d'une taille
+     (`.btn--icon.btn--tile-half`), quel que soit le style. */
+  .btn--icon.btn--round {
+    --v-radius: var(--m-radius-round);
+  }
+
+  /* ── 5. États durables : des variables (l'emportent sur toute variante) ────────────────── */
+  /* Bouton à bascule enfoncé (IconButton pressed, Lire, Dictée, segments) : creusé, lentille
+     retournée, indigo — l'état qui reste. Le survol se lit au cadre et à la lueur, pas au fond
+     (plus dense, `--accent` passerait sous 4,5:1). Un segment de rôle radio ou switch coché
+     (`aria-checked`) est le même bouton enfoncé. */
+  :is(.btn, .acc-head):is([aria-pressed="true"], [aria-checked="true"]) {
+    /* Le texte en retrait d'une carte choisie (sa ligne d'aide, classe `text-muted`) suit le creux :
+       `--selected-fg-muted`, l'encre inverse en Noir et blanc, le texte en retrait ailleurs. */
+    --text-muted: var(--selected-fg-muted);
+    --v-bg: var(--pressed-bg);
+    --v-bg-h: var(--pressed-bg);
+    --v-fg: var(--pressed-fg);
+    --v-fg-h: var(--pressed-fg);
+    --v-bd: var(--pressed-border);
+    --v-bd-h: var(--pressed-border-hover);
+    --v-hi: transparent;
+    --v-hi-h: transparent;
+    --v-lo: var(--m-hi);
+    --v-well: var(--m-well);
+    --v-drop: var(--m-drop-none);
+    --v-drop-h: var(--m-drop-none);
+    --v-lens-o: var(--m-lens-o-pressed);
+    --v-lens-o-h: var(--m-lens-o-pressed);
+    --v-lens-flip: -1;
+    --v-sheen: var(--accent);
+  }
+  /* Danger enfoncé (la Dictée qui enregistre) : le même creux, en rouge, fixe. */
+  :is(.btn, .acc-head):is([aria-pressed="true"], [aria-checked="true"]):is(.btn--danger, .btn--ghost-danger, .btn--outline-danger) {
+    --v-bg: var(--danger-soft-bg);
+    --v-bg-h: var(--danger-soft-bg);
+    --v-fg: var(--danger);
+    --v-fg-h: var(--danger);
+    --v-bd: var(--danger-edge);
+    --v-bd-h: var(--danger-edge);
+    --v-sheen: var(--danger);
+  }
+  /* Étape en cours (Stepper) : allumée durablement, sans halo diffus. */
+  .btn[aria-current="step"] {
+    --v-bg: var(--step-current-bg);
+    --v-bg-h: var(--step-current-bg);
+    --v-fg: var(--step-current-fg);
+    --v-fg-h: var(--step-current-fg);
+    --v-bd: var(--glow-bright);
+    --v-bd-h: var(--glow-bright);
+    --v-drop: 0 0 0 1px var(--step-current-ring), var(--m-drop-step);
+    --v-drop-h: 0 0 0 1px var(--step-current-ring), var(--m-drop-step);
+  }
+  /* Repère allumé (`data-lit`) : un bouton qui doit se trouver de loin sans être enfoncé — poignée
+     d'un panneau replié, avatar d'un compte connecté. Cadre et icône roses (`--ring`, lisible sur
+     toutes les surfaces). */
+  .btn[data-lit="true"] {
+    --v-fg: var(--ring);
+    --v-fg-h: var(--ring);
+    --v-bd: var(--glow);
+    --v-bd-h: var(--glow-bright);
+  }
+  /* Le compte connecté (ST-317 ; « l'icône du personnage n'est pas verte comme cela devrait être le
+     cas si j'étais connecté ») : l'avatar du menu utilisateur en vert succès, cadre et icône —
+     distinct du rose d'un repère allumé, qui se confondait avec l'accent du thème. */
+  .btn[data-account="connected"] {
+    --v-fg: var(--success);
+    --v-fg-h: var(--success);
+    --v-bd: color-mix(in oklab, var(--success) 70%, transparent);
+    --v-bd-h: var(--success);
+  }
+  /* Carte, vignette ou place vide allumée (la carte active, le survol d'un dépôt) : le cadre
+     seulement — un titre et sa ligne d'aide en rose ne se liraient plus. La place vide prend en
+     plus la plaque du survol : on voit où l'image tombera. */
+  .btn:is(.btn--card, .btn--thumb, .btn--dashed)[data-lit="true"] {
+    --v-fg: var(--text);
+    --v-fg-h: var(--text);
+    --v-bd: var(--glow-bright);
+    --v-bd-h: var(--glow-bright);
+  }
+  .btn.btn--dashed[data-lit="true"] { --v-bg: var(--elevated); }
+  /* Puits survolé par un glisser-déposer : le cadre s'allume, l'encre reste claire. */
+  .btn.btn--well[data-lit="true"] {
+    --v-fg: var(--well-ink);
+    --v-fg-h: var(--well-ink);
+    --v-bd: var(--glow-bright);
+    --v-bd-h: var(--glow-bright);
+  }
+  /* Vignette choisie : l'image couvre le creux ; le choix se lit au cadre indigo doublé d'un
+     liseré extérieur (deux ombres, comme toute ombre portée de la recette). */
+  .btn.btn--thumb:is([aria-pressed="true"], [aria-checked="true"]) {
+    --v-bd: var(--accent);
+    --v-bd-h: var(--accent);
+    --v-drop: 0 0 0 1px var(--accent), 0 0 0 transparent;
+    --v-drop-h: 0 0 0 1px var(--accent), 0 0 0 transparent;
+  }
+
+  /* ── 6. ÉTATS, écrits une fois et dans cet ordre : survol → focus → appui → désactivé ──── */
+  @media (hover: hover) {
+    :is(.btn, .acc-head):where(:not(:disabled, [aria-disabled="true"])):hover {
+      --s-hi: var(--v-hi-h);
+      --s-drop: var(--v-drop-h);
+      --s-lens-o: var(--v-lens-o-h);
+      --s-glow-o: 1;
+      --s-ul: 100%;
+      background-color: var(--v-bg-h);
+      border-color: color-mix(in srgb, var(--v-bd-h) var(--v-edge), var(--v-bg-h));
+      color: var(--v-fg-h);
+      transform: translateY(var(--v-hover-y));
+    }
+  }
+
+  /* Focus clavier : l'anneau global (2 px `--ring`, couche base), seul ; le soulignement d'un
+     lien se dessine comme au survol. */
+  :is(.btn, .acc-head):where(:not(:disabled, [aria-disabled="true"])):focus-visible {
+    --s-ul: 100%;
+  }
+
+  /* Action attendue (propriété `attention` de Button et IconButton, décision G-184) : un halo
+     s'allume et pulse `--m-attention-count` fois, puis reste allumé, fixe, tant que l'attribut est
+     là. Il repulse chaque fois que l'attribut revient (nouvel état). Aucune animation infinie.
+     Jamais sur un bouton désactivé ou occupé. Le halo prend `--v-halo` : la couleur de la lueur
+     sur une plaque, le rose de l'aplat sur un primaire (Enregistrer de MODEL). Depuis ST-138 I10
+     (G-218), plus de reflet qui tourne avec lui : l'ombre portée seule. */
+  .btn[data-attention="true"]:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])) {
+    --s-halo: color-mix(in srgb, var(--v-halo) var(--m-attention-glow), transparent);
+    animation-name: attention-pulse;
+    animation-duration: var(--m-attention-pulse-dur);
+    animation-timing-function: var(--m-ease-soft);
+    animation-iteration-count: var(--m-attention-count);
+  }
+  /* Une fenêtre modale ouverte rend le fond inerte : un bouton attendu qui n'est pas dans cette
+     fenêtre s'éteint (halo et pulsation), seul celui de la fenêtre peut briller. À la fermeture, il
+     se rallume et repulse. */
+  :root:has(dialog:modal) .btn[data-attention="true"]:not(dialog:modal *) {
+    --s-halo: transparent;
+    animation-name: none;
+  }
+
+  /* Appui : APRÈS le survol. Un pixel entier vers le bas, l'ombre portée devient un creux, un voile
+     se pose (il assombrit, n'éclaircit jamais), la lentille se retourne. Retour par la transition
+     du socle (amorti, ou rebond sur une pilule).
+     [data-pressed] : équivalent pour un bouton dont le mousedown est annulé (barre de menus). */
+  :is(.btn, .acc-head):where(:not(:disabled, [aria-disabled="true"])):is(:active, [data-pressed="true"]) {
+    --s-hi: transparent;
+    --s-lo: var(--v-lo-press);
+    --s-well: var(--v-well-press);
+    --s-dim: var(--v-dim-press);
+    --s-drop: var(--m-drop-none);
+    --s-lens-o: var(--m-lens-o-press);
+    --s-lens-flip: -1;
+    --s-dur: var(--m-dur-press);
+    --s-ease: var(--m-ease-press);
+    --s-dur-move: var(--m-dur-press);
+    --s-ease-move: var(--m-ease-press);
+    background-color: var(--v-bg-h);
+    border-color: color-mix(in srgb, var(--v-bd-h) var(--v-edge), var(--v-bg-h));
+    opacity: var(--v-press-opacity);
+    transform: translateY(var(--v-press-y)) scale(var(--v-press-scale));
+  }
+
+  /* Désactivé : visible, à plat, inerte ; sa raison reste au survol (title de l'enveloppe).
+     Deux exceptions, qui disent un état et non une action : l'étape en cours, et le choix coché
+     d'un groupe radio verrouillé (ligne éditoriale imposée par le projet) — celui qui est en
+     vigueur doit rester lisible. */
+  :is(.btn, .acc-head):is(:disabled, [aria-disabled="true"]):not([aria-current="step"], [role="radio"][aria-checked="true"]) {
+    --v-drop: var(--m-drop-none);
+    --v-border-style: var(--m-disabled-border-style);
+    /* Aplati vers le fond (`--m-disabled-flatten` : 0 % partout ; 100 % en Noir et blanc, où
+       l'opacité ferait un gris) : la plaque devient le fond, le texte et le contour l'encre — un
+       primaire désactivé n'est plus qu'un cadre en tirets. */
+    background-color: color-mix(in srgb, var(--bg) var(--m-disabled-flatten), var(--v-bg));
+    border-color: color-mix(in srgb, var(--text) var(--m-disabled-flatten), color-mix(in srgb, var(--v-bd) var(--v-edge), var(--v-bg)));
+    color: color-mix(in srgb, var(--text) var(--m-disabled-flatten), var(--v-fg));
+    opacity: var(--m-disabled-opacity);
+    cursor: not-allowed;
+  }
+  /* L'étape en cours est inerte (on y est déjà) mais reste allumée : ni éteinte ni interdite. */
+  .btn[aria-current="step"]:is(:disabled, [aria-disabled="true"]) { cursor: default; }
+  .btn[role="radio"][aria-checked="true"]:is(:disabled, [aria-disabled="true"]) { cursor: not-allowed; }
+  /* Lecture seule : un état acquis (réglage appliqué), allumé mais inerte. */
+  .btn[aria-readonly="true"] { cursor: default; }
+
+  /* ── 7. Préférences du système ─────────────────────────────────────────────────────────── */
+  /* Mouvement réduit : les mêmes états, instantanés ; le pixel et le creux restent (ce sont des
+     états), la lueur s'allume sans fondu, rien ne se tasse ; le halo de l'action attendue est
+     allumé d'emblée, fixe, sans pulsation. */
+  @media (prefers-reduced-motion: reduce) {
+    :is(.btn, .acc-head),
+    :is(.btn, .acc-head)::before,
+    :is(.btn, .acc-head)::after {
+      animation: none !important;
+      transition: none !important;
+    }
+    :is(.btn, .acc-head) { --v-press-scale: 1 !important; }
+  }
+  /* Contraste renforcé : cadres pleins, y compris sur les fantômes, jamais fondus dans la plaque ;
+     ni brillance ni ombre basse. */
+  @media (prefers-contrast: more) {
+    :is(.btn, .acc-head):not(:is(.btn--link, .btn--link-danger)) {
+      --v-bd: var(--border-strong);
+      --v-edge: 100%;
+      --v-shade: transparent;
+      --v-gloss: transparent;
+    }
+  }
+
+  /* L'interrupteur de la voix sur le bouton LECTURE (recette 19, G-370) : coupée, la bordure est
+     rouge-orange ; allumée, verte ; pendant la lecture, le fond est vert. */
+  .voice-switch[data-voice="off"] {
+    --v-bd: color-mix(in srgb, var(--danger) 55%, var(--warning));
+    --v-bd-h: color-mix(in srgb, var(--danger) 55%, var(--warning));
+    --v-edge: 100%;
+  }
+  .voice-switch[data-voice="on"] {
+    --v-bd: var(--success);
+    --v-bd-h: var(--success);
+    --v-edge: 100%;
+  }
+  .voice-switch[data-voice="speaking"] {
+    --v-bg: var(--success);
+    --v-bg-h: var(--success);
+    --v-bd: var(--success);
+    --v-fg: var(--on-primary);
+    --v-edge: 100%;
+  }
+}
