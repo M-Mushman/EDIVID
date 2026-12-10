@@ -1006,7 +1006,7 @@ function construireLecteur() {
   n.video.addEventListener('timeupdate', suivreLecture);
   // Pendant la lecture, le suivi passe à ~12 fois par seconde : le mot surligné suit la voix.
   n.video.addEventListener('play', () => { clearInterval(E.suiviFin); E.suiviFin = setInterval(suivreLecture, 80); });
-  n.video.addEventListener('pause', () => clearInterval(E.suiviFin));
+  n.video.addEventListener('pause', () => { clearInterval(E.suiviFin); E.editeur?.marquer(0); });
   n.video.addEventListener('pause', () => { dessinerOutilsLecteur(); dessinerCalque(); });
   const enLecture = () => E.noeuds.phrases?.classList.toggle('en-lecture', !n.video.paused);
   n.video.addEventListener('play', enLecture);
@@ -2393,7 +2393,8 @@ function ouvrirEditeur(ph) {
 
   // Le mot prononcé se surligne pendant l'écoute.
   E.editeur = { cle, marquer: (srcT) => {
-    const i = etat.ph.mots.findIndex(([a, b]) => srcT >= a - 0.05 && srcT <= b + 0.12);
+    // Seulement pendant la lecture : à l'arrêt, aucun mot n'est marqué (le marquage cacherait son état).
+    const i = E.noeuds.video?.paused ? -1 : etat.ph.mots.findIndex(([a, b]) => srcT >= a - 0.05 && srcT <= b + 0.12);
     zone.querySelectorAll('.mot.joue').forEach((x) => x.classList.remove('joue'));
     if (i >= 0) zone.querySelector(`[data-i="${i}"]`)?.classList.add('joue');
   } };

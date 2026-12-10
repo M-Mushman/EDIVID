@@ -879,7 +879,11 @@ button.temps .horloge.rush { font-style: italic; opacity: .75; }
 .editeur-mots .mot.emphase { background: color-mix(in srgb, #ffe500 55%, transparent); }
 .editeur-mots .mot.choisi { background: color-mix(in oklch, var(--accent) 22%, transparent); box-shadow: 0 0 0 2px var(--accent); }
 .editeur-mots .mot.emphase.choisi { background: color-mix(in srgb, #ffe500 55%, color-mix(in oklch, var(--accent) 25%, transparent)); }
-.editeur-mots .mot.joue { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 3px; text-underline-offset: 5px; }
+.editeur-mots .mot.joue { background: none; color: inherit; box-shadow: none; text-decoration: underline; text-decoration-color: var(--accent);
+  text-decoration-thickness: 3px; text-underline-offset: 5px; }
+.editeur-mots .mot.joue.emphase { background: color-mix(in srgb, #ffe500 55%, transparent); }
+.editeur-mots .mot.joue.choisi { background: color-mix(in oklch, var(--accent) 22%, transparent); box-shadow: 0 0 0 2px var(--accent); }
+.editeur-mots .mot.joue.hors, .editeur-mots .mot.joue.masque { color: var(--texte-3); }
 .editeur-mots .mot.masque.joue { text-decoration: line-through underline; }
 .editeur-mots textarea { font-size: 16px; }
 .boutons-correction { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
