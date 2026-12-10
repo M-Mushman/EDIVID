@@ -793,25 +793,100 @@ button.temps .horloge.rush { font-style: italic; opacity: .75; }
 .segments button:disabled { opacity: .4; cursor: not-allowed; }
 
 /* ---------- panneau 3 : barre d'outils du texte, choix, menu, plein écran ---------- */
-.barre-texte { display: flex; flex-direction: column; gap: 5px; padding: 6px 8px; margin: 0 0 6px; border: 1px solid var(--bord);
-  border-radius: 10px; background: var(--surface-2); }
-.barre-texte .rangee { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
-.barre-texte .sep { width: 1px; align-self: stretch; background: var(--bord); margin: 2px 5px; }
-.barre-texte .groupe-titre { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--texte-3); margin-right: 2px; }
-.barre-texte .btn.petit { min-height: 28px; padding: 3px 7px; }
-.barre-texte .btn.petit.icone { width: 30px; padding: 0; justify-content: center; }
-.barre-texte .btn b, .barre-texte .btn s, .barre-texte .btn .emphase { font-size: 14px; min-width: 12px; text-align: center; }
-.barre-texte .btn.actif { color: var(--accent); background: var(--accent-doux); }
-.barre-texte .btn:disabled { opacity: .38; }
-.barre-texte .temps-barre { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--texte-2); min-width: 38px; }
-.barre-texte .reglage-barre { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--texte-3); margin-right: 4px; }
-.barre-texte .reglage-barre select { max-width: 150px; }
-.carte.maximise .barre-texte .reglage-barre select { max-width: 240px; }
-.barre-texte .info { font-size: 12px; color: var(--texte-2); gap: 8px; }
-.barre-texte .cible.choisie { color: var(--accent); font-weight: 650; }
-.barre-texte .legende { display: inline-flex; gap: 8px; font-size: 11.5px; color: var(--texte-2); }
-.barre-texte .legende .hors { color: var(--texte-3); }
-.barre-texte .legende s { color: var(--texte-3); }
+/* Barre d'outils du texte (panneau 3 et éditeur de phrase). Recettes du contrat de design KARAYAN en densité compacte :
+   bouton fantôme (kd-btn--ghost), champ (kd-input), surtitre (kd-eyebrow), anneau de focus (R-09).
+   Uniquement des jetons du contrat : couleurs (R-01), échelle (R-07). Trois zones séparées par un filet :
+   outils rangés en groupes titrés, réglages de la phrase, état de la sélection. */
+.barre-texte {
+  container: barre-texte / inline-size;
+  display: flex; flex-direction: column; margin: 0 0 var(--space-2);
+  border: 1px solid var(--border); border-radius: var(--radius-lg);
+  background: var(--card); color: var(--foreground); font-size: calc(var(--text-xs) * .93);
+  --bt-h: calc(var(--space-6) + var(--space-1));
+}
+.barre-texte > * + * { border-top: 1px solid var(--border); }
+.bt-outils { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-2); padding: var(--space-2) var(--space-3); }
+.bt-groupe { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.bt-titre {
+  padding-inline-start: var(--space-1); font-family: var(--font-mono), monospace; font-size: calc(var(--text-xs) * .72);
+  line-height: 1; letter-spacing: .12em; text-transform: uppercase; color: var(--muted-foreground); white-space: nowrap;
+}
+.bt-etiquette { color: var(--muted-foreground); font-weight: 500; white-space: nowrap; }
+.bt-boutons {
+  display: inline-flex; align-items: stretch; align-self: flex-start; overflow: hidden;
+  border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background);
+}
+.bt-boutons > :not(:first-child) { border-inline-start: 1px solid var(--border); }
+.bt-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1);
+  min-width: var(--bt-h); min-height: var(--bt-h); padding: 0 var(--space-1);
+  border: 0; border-radius: 0; background: transparent; color: var(--foreground);
+  font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer;
+  transition: background var(--transition-interactive), color var(--transition-interactive);
+}
+.bt-btn svg { width: var(--space-4); height: var(--space-4); flex: none; }
+.bt-btn .bt-libelle { display: none; }
+.barre-editeur .bt-btn { padding-inline: var(--space-2) var(--space-3); }
+.barre-editeur .bt-btn .bt-libelle { display: inline; }
+.bt-btn:hover:not(:disabled) { background: var(--muted); }
+.bt-btn:active:not(:disabled) { background: color-mix(in oklch, var(--primary) 18%, transparent); }
+.bt-btn:disabled { color: color-mix(in oklch, var(--muted-foreground) 50%, transparent); cursor: not-allowed; }
+.bt-btn:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+.bt-btn[aria-pressed="true"] { background: color-mix(in oklch, var(--primary) 16%, transparent); color: var(--primary); box-shadow: inset 0 -2px 0 var(--primary); }
+.bt-btn.principal:not(:disabled) { background: var(--primary); color: var(--primary-foreground); }
+.bt-btn.principal:hover:not(:disabled) { background: var(--primary); filter: brightness(1.08); }
+.bt-glyphe { display: inline-grid; place-items: center; min-width: var(--space-4); font-size: var(--text-sm); line-height: 1; }
+.bt-glyphe .emphase { padding: 0 var(--space-1); }
+.barre-texte .temps-barre {
+  display: inline-flex; align-items: center; justify-content: center; min-width: var(--space-10); padding: 0 var(--space-1);
+  font-family: var(--font-mono), monospace; font-variant-numeric: tabular-nums; color: var(--muted-foreground);
+}
+/* Réglages : une grille, étiquettes et listes alignées en colonnes (deux réglages par ligne, quatre si la barre est large). */
+.bt-reglages { display: grid; grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); }
+.bt-reglages .reglage-barre { display: contents; }
+.bt-liste { position: relative; display: block; min-width: 0; }
+.bt-liste::after {
+  content: ""; position: absolute; inset-inline-end: var(--space-2); top: 50%; width: var(--space-1); height: var(--space-1);
+  border: solid var(--muted-foreground); border-width: 0 2px 2px 0; transform: translateY(-70%) rotate(45deg); pointer-events: none;
+}
+.bt-select {
+  appearance: none; -webkit-appearance: none; width: 100%; min-height: var(--bt-h);
+  padding: 0 var(--space-6) 0 var(--space-2); border: 1px solid var(--border); border-radius: var(--radius-md);
+  background: var(--background); color: var(--foreground); font: inherit; font-weight: 550;
+  text-overflow: ellipsis; cursor: pointer; transition: border-color var(--transition-interactive);
+}
+.bt-select:hover:not(:disabled) { border-color: var(--muted-foreground); }
+.bt-select:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+.bt-select:disabled { color: color-mix(in oklch, var(--muted-foreground) 60%, transparent); cursor: not-allowed; }
+.bt-select.respiration { color: var(--respiration); }
+.bt-select.rafale { color: var(--alerte); }
+.bt-select.impact { color: var(--impact); }
+.bt-select option { color: var(--foreground); background: var(--card); }
+/* État : ce qui est choisi, et le rappel de la façon dont les mots s'affichent. */
+.bt-etat {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); min-height: var(--space-8);
+  padding: var(--space-1) var(--space-3); border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  background: color-mix(in oklch, var(--card) 55%, var(--background)); color: var(--muted-foreground);
+}
+.bt-etat .cible.choisie { display: inline-flex; align-items: center; gap: var(--space-1); padding: 0 var(--space-1) 0 var(--space-2); border-radius: var(--radius-full); background: color-mix(in oklch, var(--primary) 16%, transparent); color: var(--primary); font-weight: 650; }
+.bt-retirer { display: inline-grid; place-items: center; width: var(--space-4); height: var(--space-4); padding: 0; border: 0; border-radius: var(--radius-full); background: transparent; color: inherit; font: inherit; line-height: 1; cursor: pointer; }
+.bt-retirer:hover { background: var(--primary); color: var(--primary-foreground); }
+.bt-retirer:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+.bt-etat .legende { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin: 0; font-size: inherit; }
+.bt-etat .legende b { color: var(--foreground); }
+.bt-etat .legende .hors, .bt-etat .legende s { color: color-mix(in oklch, var(--muted-foreground) 70%, transparent); }
+/* Les libellés apparaissent dès que la barre a la place : d'abord ceux des deux actions principales, puis tous. */
+@container barre-texte (min-width: 30rem) {
+  .bt-btn.avec-texte { padding-inline: var(--space-2) var(--space-3); }
+  .bt-btn.avec-texte .bt-libelle { display: inline; }
+}
+@container barre-texte (min-width: 50rem) {
+  .bt-outils { gap: var(--space-2) var(--space-4); }
+  .bt-btn { padding-inline: var(--space-2) var(--space-3); }
+  .bt-btn .bt-libelle { display: inline; }
+  .bt-btn.bt-lecture, .bt-btn.bt-suivi { padding-inline: var(--space-1); }
+  .bt-reglages { grid-template-columns: repeat(4, auto minmax(0, calc(var(--space-24) * 2.5))); justify-content: start; gap: var(--space-2) var(--space-3); }
+}
 .bt-lecture .ic-pause, .bt-lecture .ic-lecture { display: inline-flex; }
 .bt-lecture .ic-pause { display: none; }
 .en-lecture .bt-lecture .ic-lecture { display: none; }
@@ -868,8 +943,7 @@ button.temps .horloge.rush { font-style: italic; opacity: .75; }
 /* Éditeur d'une phrase : barre d'outils fixe en haut de la fenêtre, mots en grand, choix visibles. */
 .fenetre:has(.editeur-phrase) { padding-top: 16px; }
 .editeur-phrase .barre-editeur { position: sticky; top: -16px; z-index: 2; margin: 0 0 14px; box-shadow: 0 6px 12px -8px rgba(0, 0, 0, .25); }
-.barre-texte .btn[aria-pressed="true"] { background: var(--accent-doux); color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
-.barre-editeur .statut-enregistrement { font-size: 11.5px; color: var(--texte-3); }
+.barre-editeur .statut-enregistrement { color: var(--muted-foreground); }
 .editeur-mots { font-size: 19px; line-height: 2.1; padding: 6px 4px 10px; user-select: none; cursor: text; }
 .editeur-mots .mot { padding: 2px 1px; border-radius: 4px; cursor: pointer; }
 .editeur-mots .mot:hover { box-shadow: 0 0 0 1px var(--bord); }

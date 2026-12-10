@@ -1771,7 +1771,7 @@ const NOMS_REGIME = { rafale: 'Rafale', impact: 'Impact', respiration: 'Respirat
 const NOMS_CADRE = { large: 'Plan large', moyen: 'Plan moyen', visage: 'Gros plan', yeux: 'Yeux' };
 const AIDE_REGIME = 'Style de coupe de la phrase, sans toucher au cadre — Rafale : coupes serrées, un plan sur deux resserré d’un cran. '
   + 'Impact : coupe sèche, l’image pousse vers le visage pendant le plan. Respiration : les silences sont gardés, le plan est tenu.';
-const NOMS_MOUVEMENT = { auto: 'Mouvement selon le style de coupe', fixe: 'Fixe', pousse: 'Zoom avant continu', punch: 'Punch à chaque coupe' };
+const NOMS_MOUVEMENT = { auto: 'Selon le style de coupe', fixe: 'Fixe', pousse: 'Zoom avant continu', punch: 'Punch à chaque coupe' };
 const AIDE_MOUVEMENT = 'Mouvement de l’image pendant la phrase — Selon le style de coupe : zoom avant continu pour un Impact, punch pour une Rafale (si les réglages Zoom qui avance et Recadrer à chaque coupe sont allumés). '
   + 'Fixe : aucun zoom. Zoom avant continu : un seul mouvement vers le visage sur toute la phrase. Punch : un plan sur deux resserré d’un cran.';
 const NOMS_TRANSITION = { auto: 'Auto', coupe: 'Aucune (coupe franche)', flash: 'Flash blanc', fondu: 'Fondu au noir', zoom: 'Zoom', glisse: 'Glissé flou', glitch: 'Glitch' };
@@ -2029,37 +2029,46 @@ function actionsTexte() {
   const aucune = 'Choisissez une phrase : clic sur son texte.';
   const une = 'Choisissez une seule phrase.';
   return [
-    { cle: 'editer', icone: 'crayon', libelle: 'Éditer le texte et les sous-titres…', titre: un ? 'Ouvrir l’éditeur de la phrase (ou double-clic sur son texte)' : une,
+    { cle: 'editer', icone: 'crayon', court: 'Éditer', libelle: 'Éditer le texte et les sous-titres…', titre: un ? 'Ouvrir l’éditeur de la phrase (ou double-clic sur son texte)' : une,
       actif: !!un, faire: () => ouvrirEditeur(un) },
     { cle: 'ecouter', icone: 'lecture', libelle: 'Écouter', titre: un ? 'Écouter cette phrase' : une, barre: false, actif: !!un, faire: () => allerALaPhrase(un.cle) },
     { cle: 'scinder', icone: 'trancher', court: 'Cut ici', libelle: 'Couper la phrase à la tête de lecture',
       titre: 'Faire un cut : la phrase qui joue est coupée en deux à la tête de lecture. Chaque moitié se règle ensuite à part.',
       menu: false, actif: monte && !!E.phraseJouee, faire: scinder },
-    { cle: 'souder', icone: 'lien', libelle: soudure.libelle, titre: soudure.raison || soudure.libelle, actif: monte && !!soudure.faire, faire: soudure.faire },
+    { cle: 'souder', icone: 'lien', court: 'Souder', libelle: soudure.libelle, titre: soudure.raison || soudure.libelle, actif: monte && !!soudure.faire, faire: soudure.faire },
     { cle: 'souderPrec', icone: 'haut', libelle: 'Souder à la phrase précédente', barre: false,
       actif: monte && !!prec && prec.rush === un?.rush, faire: () => enChaine(() => api('POST', `/api/projets/${E.projetId}/fusion`, { cle: un.cle, sens: 'precedente' })) },
-    { cle: 'separer', icone: 'separer', libelle: 'Séparer la phrase soudée', titre: soudees.length ? 'Défaire la soudure' : 'Aucune phrase soudée dans la cible',
+    { cle: 'separer', icone: 'separer', court: 'Séparer', libelle: 'Séparer la phrase soudée', titre: soudees.length ? 'Défaire la soudure' : 'Aucune phrase soudée dans la cible',
       actif: monte && soudees.length > 0, faire: () => enChaine(async () => { for (const ph of soudees) await api('POST', `/api/projets/${E.projetId}/fusion`, { cle: ph.cle, sens: 'separer' }); }) },
-    { cle: 'garder', icone: toutesCoupees ? 'plus' : 'ciseaux', libelle: toutesCoupees ? 'Rétablir dans le montage' : 'Retirer du montage',
+    { cle: 'garder', icone: toutesCoupees ? 'plus' : 'ciseaux', court: toutesCoupees ? 'Rétablir' : 'Retirer', libelle: toutesCoupees ? 'Rétablir dans le montage' : 'Retirer du montage',
       titre: cibles.length ? (toutesCoupees ? 'Remettre ces phrases dans le montage' : 'Retirer ces phrases du montage (elles restent dans la liste, barrées)') : aucune,
       actif: monte && cibles.length > 0, faire: () => appliquerAuxPhrases(cibles, { garder: toutesCoupees }) },
-    { cle: 'accroche', icone: 'etoile', libelle: toutesAccroche ? 'Retirer de l’accroche' : 'Ajouter à l’accroche',
+    { cle: 'accroche', icone: 'etoile', court: 'Accroche', libelle: toutesAccroche ? 'Retirer de l’accroche' : 'Ajouter à l’accroche',
       titre: gardees.length ? 'L’accroche reprend ces phrases en ouverture de la vidéo' : aucune, actif: monte && gardees.length > 0,
       faire: () => enChaine(() => api('POST', `/api/projets/${E.projetId}/accroche`, { cles: toutesAccroche
         ? accroche.filter((c) => !gardees.some((ph) => ph.cle === c))
         : [...accroche, ...gardees.map((ph) => ph.cle).filter((c) => !accroche.includes(c))] })) },
-    { cle: 'partie', icone: 'signet', libelle: 'Commencer une partie ici', titre: un ? (partie ? 'Une partie commence déjà à cette phrase' : 'Une partie titrée commence à cette phrase') : une,
+    { cle: 'partie', icone: 'signet', court: 'Partie', libelle: 'Commencer une partie ici', titre: un ? (partie ? 'Une partie commence déjà à cette phrase' : 'Une partie titrée commence à cette phrase') : une,
       actif: monte && !!un && !partie, faire: () => enChaine(() => api('POST', `/api/projets/${E.projetId}/chapitre`, { cle: un.cle, titre: 'Nouvelle partie' })) },
-    { cle: 'incrustation', icone: 'baguette', libelle: 'Ajouter une incrustation…', titre: un ? 'Image, GIF, vidéo ou effet posé sur cette phrase' : une,
+    { cle: 'incrustation', icone: 'baguette', court: 'Incruster', libelle: 'Ajouter une incrustation…', titre: un ? 'Image, GIF, vidéo ou effet posé sur cette phrase' : une,
       actif: monte && !!un, faire: () => dialogueIncrustation(un) },
   ];
 }
 
-function boutonAction(a, { texte = false } = {}) {
-  const avecTexte = texte || !a.icone;
-  return h('button', { class: `btn petit fantome${avecTexte ? '' : ' icone'}`, type: 'button', disabled: !a.actif || E.occupeTexte,
+/** Bouton de la barre d'outils. Sans « texte », le libellé court n'apparaît que si la barre est assez large. */
+function boutonAction(a, { texte = false, principal = false } = {}) {
+  return h('button', { class: `bt-btn${texte ? ' avec-texte' : ''}${principal ? ' principal' : ''}`, type: 'button', disabled: !a.actif || E.occupeTexte,
     title: a.titre || a.libelle, 'aria-label': a.libelle, onclick: () => a.faire() },
-  a.icone ? icone(a.icone) : null, avecTexte ? (a.court || a.libelle) : null);
+  a.icone ? icone(a.icone) : null, h('span', { class: 'bt-libelle' }, a.court || a.libelle));
+}
+
+/** Groupe titré de la barre d'outils : un cadre commun, des boutons séparés par un filet. */
+function groupeBarre(titre, ...contenu) {
+  const enfants = contenu.flat(Infinity).filter(Boolean);
+  if (!enfants.length) return null;
+  return h('div', { class: 'bt-groupe', role: 'group', 'aria-label': titre },
+    h('span', { class: 'bt-titre', 'aria-hidden': 'true' }, titre),
+    h('div', { class: 'bt-boutons' }, enfants));
 }
 
 /** Menus déroulants des réglages d'une phrase (rythme, cadre, mouvement, transition) pour des phrases gardées. */
@@ -2070,11 +2079,12 @@ function selectsReglages(gardees, changer) {
     const noms = r.champ === 'transition' && gardees.length === 1
       ? { ...r.noms, auto: `Entrée auto : ${jouee ? NOMS_TRANSITION[jouee] || jouee : 'coupe franche'}` } : r.noms;
     return h('label', { class: 'reglage-barre', title: `${r.libelle} — ${r.aide}` },
-      h('span', {}, r.libelle),
-      h('select', { class: `puce ${r.champ === 'regime' && val ? val : ''}`, disabled: !gardees.length || E.occupeTexte,
-        onchange: (e) => changer({ [r.champ]: e.target.value }) },
-      val === null ? h('option', { value: '', selected: true, disabled: true }, gardees.length ? 'mixte' : '—') : null,
-      Object.entries(noms).map(([k, l]) => h('option', { value: k, selected: k === val }, l))));
+      h('span', { class: 'bt-etiquette' }, r.libelle),
+      h('span', { class: 'bt-liste' },
+        h('select', { class: `bt-select ${r.champ === 'regime' && val ? val : ''}`, disabled: !gardees.length || E.occupeTexte,
+          onchange: (e) => changer({ [r.champ]: e.target.value }) },
+        val === null ? h('option', { value: '', selected: true, disabled: true }, gardees.length ? 'mixte' : '—') : null,
+        Object.entries(noms).map(([k, l]) => h('option', { value: k, selected: k === val }, l)))));
   });
 }
 
@@ -2088,35 +2098,35 @@ function barreTexte() {
   const a = Object.fromEntries(actionsTexte().map((x) => [x.cle, x]));
   const cibles = phrasesCibles();
   const gardees = cibles.filter((ph) => ph.decision?.garder);
-  const sep = () => h('span', { class: 'sep', 'aria-hidden': 'true' });
   E.noeuds.tempsBarre = h('span', { class: 'temps-barre', title: 'Position de la tête de lecture' }, minutes(v?.currentTime || 0));
-  const lecture = h('button', { class: 'btn petit icone bt-lecture', type: 'button', title: 'Lecture ou pause', 'aria-label': 'Lecture ou pause',
+  const lecture = h('button', { class: 'bt-btn bt-lecture', type: 'button', title: 'Lecture ou pause', 'aria-label': 'Lecture ou pause',
     onclick: () => { if (!v) return; if (v.paused) v.play()?.catch(() => {}); else v.pause(); } },
   h('span', { class: 'ic-lecture' }, icone('lecture')), h('span', { class: 'ic-pause' }, icone('pause')));
-  const suivi = h('button', { class: `btn petit icone fantome${E.suiviAuto ? ' actif' : ''}`, type: 'button', 'aria-pressed': E.suiviAuto ? 'true' : 'false',
+  const suivi = h('button', { class: 'bt-btn bt-suivi', type: 'button', 'aria-label': 'Le texte suit la lecture', 'aria-pressed': E.suiviAuto ? 'true' : 'false',
     title: E.suiviAuto ? 'Le texte suit la lecture. Il s’arrête quelques secondes quand vous le faites défiler, et tant que des phrases sont choisies. Cliquer : texte immobile.'
       : 'Le texte reste immobile pendant la lecture. Cliquer : il suit la lecture.',
     onclick: () => { E.suiviAuto = !E.suiviAuto; stocker('edivid_suivi', E.suiviAuto ? '1' : '0'); E.defileManuel = 0; majBarreTexte(); } }, icone('cible'));
   const nb = E.selPhrases.size;
   const jouee = E.vue.phrases.find((x) => x.cle === E.phraseJouee);
   const cible = nb ? `${nb} phrase${nb > 1 ? 's' : ''} choisie${nb > 1 ? 's' : ''}`
-    : jouee ? `Phrase en cours (${minutes(jouee.t0)})` : 'Cliquez une phrase pour la choisir, double-cliquez pour l’éditer';
+    : jouee ? `Phrase en cours (${minutes(jouee.t0)})` : 'Clic : choisir une phrase · double-clic : l’éditer';
   return h('div', { class: 'barre-texte', role: 'toolbar', 'aria-label': 'Outils des phrases' },
-    h('div', { class: 'rangee' },
-      lecture, E.noeuds.tempsBarre, monte ? boutonAction(a.scinder, { texte: true }) : null, suivi, sep(),
-      boutonAction(a.editer, { texte: true }),
-      monte ? [sep(), ['souder', 'separer', 'garder', 'accroche', 'partie', 'incrustation'].map((k) => boutonAction(a[k]))] : null),
-    monte ? h('div', { class: 'rangee' }, selectsReglages(gardees, (c) => appliquerAuxPhrases(gardees, c))) : null,
-    h('div', { class: 'rangee info' },
-      h('span', { class: `cible${nb ? ' choisie' : ''}`, title: AIDE_BARRE }, cible),
-      nb ? h('button', { class: 'btn petit fantome', type: 'button', title: 'Tout désélectionner (Échap)', onclick: viderSelection }, 'Désélectionner') : null,
+    h('div', { class: 'bt-outils' },
+      groupeBarre('Lecture', lecture, E.noeuds.tempsBarre, suivi),
+      groupeBarre('Texte', boutonAction(a.editer, { texte: true, principal: true })),
+      monte ? groupeBarre('Découpe', boutonAction(a.scinder, { texte: true }), ['souder', 'separer', 'garder'].map((k) => boutonAction(a[k]))) : null,
+      monte ? groupeBarre('Repères', ['accroche', 'partie', 'incrustation'].map((k) => boutonAction(a[k]))) : null),
+    monte ? h('div', { class: 'bt-reglages' }, selectsReglages(gardees, (c) => appliquerAuxPhrases(gardees, c))) : null,
+    h('div', { class: 'bt-etat' },
+      h('span', { class: `cible${nb ? ' choisie' : ''}`, title: AIDE_BARRE }, cible,
+        nb ? h('button', { class: 'bt-retirer', type: 'button', title: 'Tout désélectionner (Échap)', 'aria-label': 'Tout désélectionner', onclick: viderSelection }, '×') : null),
       h('span', { class: 'espace' }),
       monte ? legendeMots() : null));
 }
 
 function legendeMots() {
   return h('span', { class: 'legende', title: `Les mots s’affichent partout de la même façon.${texte_style_sous_titres()}` },
-    h('b', {}, 'à l’écran'), h('span', { class: 'emphase' }, 'emphase'), h('s', {}, 'retiré'), h('span', { class: 'hors' }, 'coupé au montage'));
+    h('b', {}, 'à l’écran'), h('span', { class: 'emphase' }, 'emphase'), h('s', {}, 'retiré'), h('span', { class: 'hors', title: 'Coupé au montage (silence, hésitation)' }, 'coupé'));
 }
 
 function majBarreTexte() {
@@ -2276,35 +2286,37 @@ function ouvrirEditeur(ph) {
     const n = c.length;
     const g = monte && etat.gardee;
     const presse = (test) => (n && c.every(test) ? 'true' : 'false');
-    const bouton = (contenu, libelle, titre, faire, actif, pressed) => h('button', { class: `btn petit${typeof contenu === 'string' ? '' : ' icone'} fantome`, type: 'button',
-      disabled: !actif, title: titre, 'aria-label': libelle, 'aria-pressed': pressed, onclick: faire }, contenu);
+    const bouton = (contenu, libelle, titre, faire, actif, pressed, court) => h('button', { class: 'bt-btn avec-texte', type: 'button',
+      disabled: !actif, title: titre, 'aria-label': libelle, 'aria-pressed': pressed, onclick: faire },
+    typeof contenu === 'string' ? null : contenu, h('span', { class: 'bt-libelle' }, typeof contenu === 'string' ? contenu : (court || libelle)));
+    const glyphe = (noeud) => h('span', { class: 'bt-glyphe', 'aria-hidden': 'true' }, noeud);
     remplir(infoChoix, n ? `${n} mot${n > 1 ? 's' : ''} choisi${n > 1 ? 's' : ''}` : 'Clic sur un mot pour le choisir — glisser, ou Maj+clic, pour plusieurs');
     remplir(barre,
-      h('div', { class: 'rangee' },
-        bouton(icone('lecture'), 'Écouter la phrase', 'Écouter la phrase (le mot prononcé se surligne)', () => allerALaPhrase(cle), true),
-        h('span', { class: 'sep' }),
-        h('span', { class: 'groupe-titre' }, 'Sous-titres'),
-        bouton(h('b', {}, 'G'), 'Afficher', 'G : mettre les mots choisis à l’écran (gras)', () => appliquer('afficher'), g && n > 0, presse((i) => etatMot(i) === 'affiche')),
-        bouton(h('s', {}, 'S'), 'Barrer', 'S : retirer les mots choisis des sous-titres (barré) ; s’ils sont déjà tous barrés, les remettre', () => appliquer('retirer'), g && n > 0, presse((i) => etat.masques.has(i))),
-        bouton(h('span', { class: 'emphase' }, 'E'), 'Emphase', 'E : donner ou retirer l’emphase (surligné)', () => appliquer('emphase'), g && n > 0, presse((i) => etat.emphase.has(i))),
-        bouton(icone('relancer'), 'Tout remettre', 'Remettre à l’écran tous les mots barrés de la phrase', () => appliquer('tout'), g && etat.masques.size > 0),
-        etat.emphaseMain ? bouton('Emphase du LLM', 'Emphase du LLM', 'Revenir aux mots forts choisis par le LLM', async () => {
-          enregistrer({ emphase_auto: true });
-          await etat.enregistrement; await rafraichir(); charger(); dessiner();
-        }, g) : null,
-        h('span', { class: 'sep' }),
+      h('div', { class: 'bt-outils' },
+        groupeBarre('Écoute',
+          bouton(icone('lecture'), 'Écouter la phrase', 'Écouter la phrase (le mot prononcé se surligne)', () => allerALaPhrase(cle), true, undefined, 'Écouter')),
+        groupeBarre('Sous-titres',
+          bouton(glyphe(h('b', {}, 'G')), 'Afficher', 'G : mettre les mots choisis à l’écran (gras)', () => appliquer('afficher'), g && n > 0, presse((i) => etatMot(i) === 'affiche'), 'À l’écran'),
+          bouton(glyphe(h('s', {}, 'S')), 'Barrer', 'S : retirer les mots choisis des sous-titres (barré) ; s’ils sont déjà tous barrés, les remettre', () => appliquer('retirer'), g && n > 0, presse((i) => etat.masques.has(i)), 'Retirer'),
+          bouton(glyphe(h('span', { class: 'emphase' }, 'E')), 'Emphase', 'E : donner ou retirer l’emphase (surligné)', () => appliquer('emphase'), g && n > 0, presse((i) => etat.emphase.has(i))),
+          bouton(icone('relancer'), 'Tout remettre', 'Remettre à l’écran tous les mots barrés de la phrase', () => appliquer('tout'), g && etat.masques.size > 0),
+          etat.emphaseMain ? bouton('Emphase du LLM', 'Emphase du LLM', 'Revenir aux mots forts choisis par le LLM', async () => {
+            enregistrer({ emphase_auto: true });
+            await etat.enregistrement; await rafraichir(); charger(); dessiner();
+          }, g) : null),
+        groupeBarre('Phrase',
         bouton(icone('trancher'), 'Couper avant ce mot', 'Couper la phrase en deux avant le premier mot choisi', async () => {
           const k = c[0];
           await etat.enregistrement;
           fermer();
           couperAvant(etat.ph, k);
-        }, monte && n > 0 && c[0] > 0),
-        bouton(icone('crayon'), 'Corriger le texte', 'Corriger le texte (orthographe, mot mal transcrit)', () => { etat.correction = true; dessiner(); }, !etat.correction)),
-      monte && etat.gardee ? h('div', { class: 'rangee' }, selectsReglages([etat.ph], async (ch) => {
+        }, monte && n > 0 && c[0] > 0, undefined, 'Couper avant'),
+        bouton(icone('crayon'), 'Corriger le texte', 'Corriger le texte (orthographe, mot mal transcrit)', () => { etat.correction = true; dessiner(); }, !etat.correction, undefined, 'Corriger'))),
+      monte && etat.gardee ? h('div', { class: 'bt-reglages' }, selectsReglages([etat.ph], async (ch) => {
         enregistrer(ch);
         await etat.enregistrement; await rafraichir(); charger(); dessiner();
       })) : null,
-      h('div', { class: 'rangee info' }, infoChoix, h('span', { class: 'espace' }), statut, legendeMots()));
+      h('div', { class: 'bt-etat' }, infoChoix, h('span', { class: 'espace' }), statut, legendeMots()));
   };
 
   const dessinerCorrection = () => {
@@ -2400,7 +2412,7 @@ function ouvrirEditeur(ph) {
   } };
 
   dessiner();
-  const largeur = `${Math.round(Math.min(980, Math.max(560, 380 + etat.ph.texte.length * 2.2)))}px`;
+  const largeur = `${Math.round(Math.min(980, Math.max(840, 380 + etat.ph.texte.length * 2.2)))}px`;
   const titre = `Phrase à ${minutes(plansAffiches().find((x) => x.phrase === cle && !x.accroche)?.t ?? ph.t0)}`;
   const fermerFenetre = fenetre(titre, corps, { largeur, quandFerme: async () => {
     document.removeEventListener('keydown', touches);
