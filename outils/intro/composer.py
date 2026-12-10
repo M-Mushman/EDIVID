@@ -16,6 +16,7 @@ son AAC 48 kHz. Titre en Nimbus Sans Bold (reprise libre d'Helvetica, URW), « c
 Le logo est là dès la première image ; le titre apparaît en montant légèrement (0,25 → 0,8 s) ; tout part au blanc
 dans la dernière demi-seconde.
 """
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -62,19 +63,39 @@ def cadrage(w: int, h: int, haut: int | None) -> str:
 
 
 def haut_carre(video: Path, w: int) -> int:
-    """Carré tiré de la verticale : bord supérieur de la fenêtre, d'après le visage repéré sur la première image."""
-    brut = subprocess.run(["ffmpeg", "-v", "error", "-i", str(video), "-frames:v", "1", "-vf", f"scale={w}:-2",
-                           "-f", "rawvideo", "-pix_fmt", "bgr24", "-"], capture_output=True, check=True).stdout
-    hv = len(brut) // (3 * w)
-    img = np.frombuffer(brut, np.uint8)[:hv * w * 3].reshape(hv, w, 3)
+    """Carré tiré de la verticale : bord supérieur de la fenêtre, d'après le visage repéré sur la première image et
+    suivi sur toute l'animation (une image sur trois) : sur un saut, la tête monte de 300 px et entrait dans le titre
+    quand la fenêtre ne regardait que la première image (2026-12-10)."""
+    brut = subprocess.run(["ffmpeg", "-v", "error", "-i", str(video), "-vf", f"select='not(mod(n\\,3))',scale={w}:-2",
+                           "-vsync", "0", "-f", "rawvideo", "-pix_fmt", "bgr24", "-"], capture_output=True, check=True).stdout
+    # Hauteur de l'image réduite : celle du flux, à la largeur w.
+    info = json.loads(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                                      "stream=width,height", "-of", "json", str(video)], capture_output=True, check=True).stdout)
+    hv = round(info["streams"][0]["height"] * w / info["streams"][0]["width"] / 2) * 2
+    images = np.frombuffer(brut, np.uint8).reshape(-1, hv, w, 3)
     d = cv2.FaceDetectorYN.create(str(YUNET), "", (w, hv), 0.6)
-    _, f = d.detect(img)
+    _, f = d.detect(np.ascontiguousarray(images[0]))
     if f is None:
         return (hv - w) // 2
     x, y, l, t = f[np.argmax(f[:, 14])][:4]
-    # Visage aux deux tiers ; un gros plan descend davantage, pour que le haut de la tête (cheveux compris, 0,4 de
-    # la hauteur du visage) reste sous le titre, qui finit vers 0,47 de la hauteur ; sans jamais couper le menton.
-    haut = max(min(y + t / 2 - 0.68 * w, y - 0.4 * t - 0.48 * w), y + 1.15 * t - 0.97 * w)
+    # Le même visage sur les autres images : le plus proche du précédent, à moins de deux fois sa hauteur.
+    c = np.float64([x + l / 2, y + t / 2])
+    haut_tete, bas_menton = y - 0.4 * t, y + 1.15 * t
+    for im in images[1:]:
+        _, g = d.detect(np.ascontiguousarray(im))
+        if g is None:
+            continue
+        cg = g[:, :2] + g[:, 2:4] / 2
+        k = int(np.argmin(np.linalg.norm(cg - c, axis=1)))
+        if np.linalg.norm(cg[k] - c) > 2 * t:
+            continue
+        c = cg[k]
+        haut_tete = min(haut_tete, g[k, 1] - 0.4 * g[k, 3])
+        bas_menton = max(bas_menton, g[k, 1] + 1.15 * g[k, 3])
+    # Visage de la première image aux deux tiers ; le haut de la tête (cheveux compris, 0,4 de la hauteur du visage),
+    # au plus haut de l'animation, reste sous le titre, qui finit vers 0,47 de la hauteur ; sans jamais couper le
+    # menton, au plus bas de l'animation. Quand tout ne tient pas, le menton l'emporte.
+    haut = max(min(y + t / 2 - 0.68 * w, haut_tete - 0.48 * w), bas_menton - 0.97 * w)
     return int(np.clip(haut, 0, hv - w))
 
 
