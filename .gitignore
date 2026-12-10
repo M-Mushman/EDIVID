@@ -24,3 +24,4 @@ __pycache__/
 /modeles/yunet
 # Poids MossFormer2 téléchargés par ClearVoice dans le dossier courant.
 /checkpoints
+/modeles/insightface
