@@ -1617,6 +1617,10 @@ pub fn empreinte_finale(p: &Projet) -> String {
     if !p.coupures.is_empty() {
         json!(p.coupures).to_string().hash(&mut h);
     }
+    // Minutage des textes corrigés refait (2026-12-10) : les coupes de ces phrases changent, l'aperçu doit être refait.
+    if !p.corrections.is_empty() {
+        "minutage-corrections-2".hash(&mut h);
+    }
     format!("{:016x}", h.finish())
 }
 
@@ -1643,6 +1647,10 @@ pub fn empreinte(p: &Projet) -> String {
     // Les coupures à la main ne comptent que s'il y en a : l'empreinte des projets sans coupure ne change pas.
     if !p.coupures.is_empty() {
         json!(p.coupures).to_string().hash(&mut h);
+    }
+    // Minutage des textes corrigés refait (2026-12-10) : les coupes de ces phrases changent, l'aperçu doit être refait.
+    if !p.corrections.is_empty() {
+        "minutage-corrections-2".hash(&mut h);
     }
     format!("{:016x}", h.finish())
 }

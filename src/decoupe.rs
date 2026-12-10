@@ -289,20 +289,91 @@ fn corriger(ph: &mut Phrase, texte: &str) {
             m.mot = n.to_string();
         }
     } else {
-        let (t0, t1) = (ph.mots[0].t0, ph.mots[ph.mots.len() - 1].t1);
-        let total: usize = nouveaux.iter().map(|n| n.chars().count() + 1).sum();
-        let mut t = t0;
-        ph.mots = nouveaux
-            .iter()
-            .map(|n| {
-                let d = (t1 - t0) * (n.chars().count() + 1) as f64 / total as f64;
-                let m = Mot { t0: t, t1: t + d * 0.92, mot: n.to_string(), db };
-                t += d;
-                m
-            })
-            .collect();
+        ph.mots = realigner(&ph.mots, &nouveaux, db);
     }
     ph.texte = texte.trim().to_string();
+}
+
+/// Minutage d'un texte corrigé dont le nombre de mots change : chaque mot retrouvé dans la transcription garde ses
+/// instants ; les mots changés se répartissent sur les instants des mots qu'ils remplacent, les mots ajoutés se
+/// placent juste après le mot retrouvé qui les précède. Avant, tout le texte était réparti régulièrement sur la
+/// phrase : dans une phrase soudée, des mots tombaient dans la pause entre ses morceaux, que le montage coupe, et
+/// disparaissaient des sous-titres.
+fn realigner(anciens: &[Mot], nouveaux: &[&str], db: f64) -> Vec<Mot> {
+    // Les morceaux que Whisper détache (« 'est », « -être ») rejoignent le mot d'avant, comme dans le texte.
+    let mut vieux: Vec<(String, f64, f64)> = Vec::new();
+    for m in anciens {
+        match vieux.last_mut() {
+            Some(v) if m.mot.starts_with(['\'', '’', '-']) => {
+                v.0.push_str(&m.mot);
+                v.2 = m.t1;
+            }
+            _ => vieux.push((m.mot.clone(), m.t0, m.t1)),
+        }
+    }
+    let cle = |s: &str| s.chars().filter(|c| c.is_alphanumeric()).flat_map(|c| c.to_lowercase()).collect::<String>();
+    let a: Vec<String> = vieux.iter().map(|v| cle(&v.0)).collect();
+    let b: Vec<String> = nouveaux.iter().map(|s| cle(s)).collect();
+    let (n, m) = (a.len(), b.len());
+    // Plus longue suite commune de mots.
+    let mut lcs = vec![vec![0u32; m + 1]; n + 1];
+    for i in (0..n).rev() {
+        for j in (0..m).rev() {
+            lcs[i][j] = if !a[i].is_empty() && a[i] == b[j] { lcs[i + 1][j + 1] + 1 } else { lcs[i + 1][j].max(lcs[i][j + 1]) };
+        }
+    }
+    let mut paires = Vec::new();
+    let (mut i, mut j) = (0, 0);
+    while i < n && j < m {
+        if !a[i].is_empty() && a[i] == b[j] {
+            paires.push((i, j));
+            i += 1;
+            j += 1;
+        } else if lcs[i + 1][j] >= lcs[i][j + 1] {
+            i += 1;
+        } else {
+            j += 1;
+        }
+    }
+    let mut temps: Vec<(f64, f64)> = vec![(0.0, 0.0); m];
+    for &(i, j) in &paires {
+        temps[j] = (vieux[i].1, vieux[i].2);
+    }
+    // Entre deux mots retrouvés : les mots nouveaux prennent la place des anciens non retrouvés.
+    let mut bornes: Vec<(isize, isize)> = vec![(-1, -1)];
+    bornes.extend(paires.iter().map(|&(i, j)| (i as isize, j as isize)));
+    bornes.push((n as isize, m as isize));
+    for w in bornes.windows(2) {
+        let ((pi, pj), (ni, nj)) = (w[0], w[1]);
+        let (j0, j1) = ((pj + 1) as usize, nj as usize);
+        if j0 >= j1 {
+            continue;
+        }
+        let (i0, i1) = ((pi + 1) as usize, ni as usize);
+        let largeur = 0.3 * (j1 - j0) as f64;
+        let (debut, fin) = if i0 < i1 {
+            (vieux[i0].1, vieux[i1 - 1].2)
+        } else {
+            let apres = (pi >= 0).then(|| vieux[pi as usize].2);
+            let avant = (i1 < n).then(|| vieux[i1].1);
+            match (apres, avant) {
+                (Some(x), Some(y)) => (x, y.min(x + largeur)),
+                (Some(x), None) => (x, x + largeur),
+                (None, Some(y)) => ((y - largeur).max(0.0), y),
+                (None, None) => (anciens[0].t0, anciens[anciens.len() - 1].t1),
+            }
+        };
+        // Chaque mot garde au moins une durée audible.
+        let fin = fin.max(debut + 0.12 * (j1 - j0) as f64);
+        let total: usize = (j0..j1).map(|k| nouveaux[k].chars().count() + 1).sum();
+        let mut t = debut;
+        for k in j0..j1 {
+            let d = (fin - debut) * (nouveaux[k].chars().count() + 1) as f64 / total as f64;
+            temps[k] = (t, t + d * 0.92);
+            t += d;
+        }
+    }
+    nouveaux.iter().zip(temps).map(|(mot, (t0, t1))| Mot { t0, t1, mot: mot.to_string(), db }).collect()
 }
 
 /// Whisper découpe « c'est » en « c » + « 'est » et « bien-être » en « bien » + « -être ».
@@ -1366,6 +1437,24 @@ mod tests {
         assert_eq!(e(&["moment-là"]), vec![9, 10]);
         assert_eq!(e(&["Pluie"]), vec![8]);
         assert!(e(&["sous la neige"]).is_empty());
+    }
+
+    #[test]
+    fn correction_garde_le_minutage() {
+        // Phrase soudée : deux morceaux séparés par 10 s de pause ; Whisper a détaché « 'est ».
+        let m = |t0: f64, mot: &str| Mot { t0, t1: t0 + 0.3, mot: mot.into(), db: -20.0 };
+        let anciens = vec![m(0.0, "mais"), m(0.4, "c"), m(0.6, "'est"), m(1.0, "beau"), m(11.0, "et"), m(11.4, "dur"), m(11.8, "encore")];
+        let nouveaux = ["mais", "c'est", "très", "beau", "et", "dur", "encore."];
+        let r = realigner(&anciens, &nouveaux, -20.0);
+        assert_eq!(r.len(), 7);
+        assert!((r[1].t0 - 0.4).abs() < 1e-9 && (r[1].t1 - 0.9).abs() < 1e-9);
+        assert_eq!(r[3].t0, 1.0);
+        assert_eq!(r[4].t0, 11.0);
+        assert_eq!(r[6].t0, 11.8);
+        // Le mot ajouté se place juste après « c'est », pas dans la pause.
+        assert!(r[2].t0 >= 0.9 - 1e-9 && r[2].t1 <= 1.05, "{:?}", (r[2].t0, r[2].t1));
+        // Aucun mot dans la pause entre les deux morceaux.
+        assert!(r.iter().all(|x| x.t1 <= 1.31 || x.t0 >= 11.0));
     }
 
     #[test]
