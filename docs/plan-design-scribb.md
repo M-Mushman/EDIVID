@@ -178,7 +178,7 @@ en dernier.
   mesure à la tranche 4, et plaque opaque si nécessaire.
 - **Densité.** Les boutons de SCRIBB sont plus bas (32 px contre 34 à 42) et son texte plus petit
   (14 px contre 15). L'atelier y gagne de la place ; à vérifier sur les grands boutons du bas.
-- **Dérive.** SCRIBB évolue chaque semaine. Les feuilles copiées portent leur version ; une mise à
+- **Dérive.** SCRIBB continue d'évoluer. Les feuilles copiées portent leur version ; une mise à
   jour est un nouvel envoi de laptop, comparé fichier par fichier avant d'être adopté.
 - **Palette Nuit**, non entretenue par SCRIBB (arbitrage 1).
 
