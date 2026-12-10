@@ -2593,7 +2593,9 @@ function brancherListe(liste) {
     if (!E.selPhrases.has(b.dataset.cle)) { E.selPhrases = new Set([b.dataset.cle]); E.ancrePh = b.dataset.cle; montrerSelection(); }
     ouvrirMenuPhrases(e.clientX, e.clientY);
   });
-  liste.addEventListener('scroll', fermerMenuPhrases, { passive: true });
+  // Le menu de la liste suit la liste ; celui de l'éditeur de phrase n'y est pas accroché : un défilement de la
+  // liste derrière l'éditeur (rafraîchissement qui rétablit la position) ne doit pas le fermer.
+  liste.addEventListener('scroll', () => { if (!E.editeur) fermerMenuPhrases(); }, { passive: true });
 }
 
 // Échap : ferme le menu, puis vide la sélection, puis sort du plein écran. Posé une seule fois.
