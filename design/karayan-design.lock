@@ -28,5 +28,11 @@
   "mirrors": {
     "web/design/karayan.css": "brands/karayan.css"
   },
-  "scan": {}
+  "scan": {
+    "exclude": [
+      "web/design/scribb/*",
+      "web/maquettes/*",
+      "design/maquettes/*"
+    ]
+  }
 }

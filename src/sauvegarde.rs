@@ -136,6 +136,7 @@ pub async fn importer(etat: &EtatPartage, archive: &Path) -> Result<String> {
     let lu = async {
         let mut p: Projet = serde_json::from_slice(&tokio::fs::read(dossier.join("projet.json")).await?)?;
         p.id = id.clone();
+        verifier_noms(&mut p)?;
         p.apercu = None;
         p.exports.clear();
         p.sauvegarde = None;
@@ -168,4 +169,47 @@ pub async fn importer(etat: &EtatPartage, archive: &Path) -> Result<String> {
         etat.file.ajouter(etat, &id, Genre::Restaurer(r));
     }
     Ok(id)
+}
+
+/// Un nom de fichier posé tel quel dans un dossier du projet : ni chemin, ni nom caché, ni remontée.
+fn nom_simple(n: &str) -> bool {
+    !n.is_empty() && n.len() <= 255 && !n.starts_with('.') && !n.contains(['/', '\\', '\0']) && n != ".."
+}
+
+/// Le projet.json d'une sauvegarde vient de l'extérieur : ses identifiants et ses noms de fichier servent ensuite à
+/// lire, écrire et effacer dans le dossier du projet. Tout nom qui sortirait de ce dossier fait refuser le zip ;
+/// une vignette ou une vidéo finale au nom douteux est seulement oubliée.
+fn verifier_noms(p: &mut Projet) -> Result<()> {
+    use crate::fichiers::identifiant_sur;
+    for r in &p.rushs {
+        if !identifiant_sur(&r.id) || !nom_simple(&r.fichier) {
+            bail!("sauvegarde refusée : rush au nom de fichier invalide");
+        }
+    }
+    for m in &p.medias {
+        if !identifiant_sur(&m.id) || !nom_simple(&m.fichier) {
+            bail!("sauvegarde refusée : média au nom de fichier invalide");
+        }
+    }
+    if p.rendu.as_ref().is_some_and(|r| !nom_simple(&r.fichier)) {
+        p.rendu = None;
+    }
+    if !p.fiche.vignette.is_empty() && !nom_simple(&p.fiche.vignette) {
+        p.fiche.vignette.clear();
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests_noms {
+    use super::nom_simple;
+
+    #[test]
+    fn noms_de_fichier_de_sauvegarde() {
+        assert!(nom_simple("abc123.mov"));
+        assert!(nom_simple("IMG 8867.MOV"));
+        for n in ["", ".", "..", "../x", "a/b", "a\\b", ".cache", "x\0y"] {
+            assert!(!nom_simple(n), "{n:?}");
+        }
+    }
 }

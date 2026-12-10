@@ -131,14 +131,24 @@ impl Etat {
     pub async fn enregistrer(&self, p: &Projet) -> Result<()> {
         let dossier = self.dossier_projet(&p.id);
         tokio::fs::create_dir_all(&dossier).await?;
-        let tmp = dossier.join("projet.json.tmp");
-        tokio::fs::write(&tmp, serde_json::to_vec_pretty(p)?).await?;
+        // Un fichier temporaire par écriture : deux écritures simultanées ne se volent plus le leur.
+        static NUMERO: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+        let n = NUMERO.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let tmp = dossier.join(format!("projet.json.{n}.tmp"));
+        if let Err(e) = tokio::fs::write(&tmp, serde_json::to_vec_pretty(p)?).await {
+            let _ = tokio::fs::remove_file(&tmp).await;
+            return Err(e.into());
+        }
         tokio::fs::rename(&tmp, dossier.join("projet.json")).await?;
         Ok(())
     }
 
     /// Modifie un projet, l'enregistre et prévient les navigateurs ouverts dessus.
     pub async fn modifier<R>(&self, id: &str, f: impl FnOnce(&mut Projet) -> R) -> Result<R> {
+        // Les modifications s'enregistrent l'une après l'autre, dans l'ordre où elles ont été faites : une copie
+        // plus ancienne n'écrase jamais une plus récente sur le disque.
+        static ECRITURES: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+        let _tour = ECRITURES.lock().await;
         let (resultat, copie) = {
             let mut projets = self.projets.lock().await;
             let p = projets.get_mut(id).ok_or_else(|| anyhow!("projet introuvable"))?;

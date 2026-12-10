@@ -459,8 +459,36 @@ async fn changer_fiche_rush(State(etat): State<EtatPartage>, Path((id, rid)): Pa
             return Err(refus("la fin doit venir après le début"));
         }
     }
+    let p0 = etat.projet(&id).await?;
+    let analyses = etat.analyses_du_projet(&p0).await?;
+    if let Some((_, a)) = analyses.iter().find(|(r, _)| r == &rid) {
+        if f.debut.is_some_and(|d| d >= a.duree - 0.5) {
+            return Err(refus("le début dépasse la durée du rush"));
+        }
+    }
     let trouve = etat.modifier(&id, |p| {
-        p.rushs.iter_mut().find(|r| r.id == rid).map(|r| r.fiche = f).is_some()
+        let avant = decoupe::phrases_projet(p, &analyses);
+        if !p.rushs.iter_mut().find(|r| r.id == rid).map(|r| r.fiche = f).is_some() {
+            return false;
+        }
+        // La plage change les mots en tête ou en queue des phrases du bord : les choix notés par rang (mots
+        // retirés, forcés, en emphase) suivent leur mot, retrouvé par son instant.
+        let apres = decoupe::phrases_projet(p, &analyses);
+        if let Some(m) = p.montage.as_mut() {
+            for d in m.phrases.iter_mut() {
+                let (Some(x), Some(y)) = (avant.iter().find(|ph| ph.cle == d.cle), apres.iter().find(|ph| ph.cle == d.cle)) else { continue };
+                if x.mots.len() == y.mots.len() && x.mots.first().map(|m| m.t0) == y.mots.first().map(|m| m.t0) {
+                    continue;
+                }
+                let suivre = |v: &Vec<usize>| v.iter().filter_map(|&i| x.mots.get(i))
+                    .filter_map(|mx| y.mots.iter().position(|my| (my.t0 - mx.t0).abs() < 0.001 && my.mot == mx.mot))
+                    .collect::<Vec<_>>();
+                d.masques = suivre(&d.masques);
+                d.forces = suivre(&d.forces);
+                d.emphase = d.emphase.as_ref().map(suivre);
+            }
+        }
+        true
     }).await?;
     if !trouve {
         return Err(refus("rush introuvable"));
@@ -809,7 +837,8 @@ struct Fusion {
 /// Soude une phrase à sa voisine (la transcription l'avait coupée en deux), ou sépare une phrase soudée.
 async fn fusionner(State(etat): State<EtatPartage>, Path(id): Path<String>, Json(f): Json<Fusion>) -> Reponse {
     let p = etat.projet(&id).await?;
-    let ps = decoupe::phrases_projet(&p, &etat.analyses_du_projet(&p).await?);
+    let analyses = etat.analyses_du_projet(&p).await?;
+    let ps = decoupe::phrases_projet(&p, &analyses);
     let i = ps.iter().position(|ph| ph.cle == f.cle).ok_or_else(|| refus("phrase introuvable"))?;
     if f.sens == "separer" {
         let ph = ps[i].clone();
@@ -818,15 +847,68 @@ async fn fusionner(State(etat): State<EtatPartage>, Path(id): Path<String>, Json
         }
         let mut chaine = vec![ph.cle.clone()];
         chaine.extend(ph.fusionnees[..ph.fusionnees.len() - 1].iter().cloned());
-        etat.modifier(&id, |p| {
+        // Les morceaux d'origine, dans l'ordre, avec leur nombre de mots dans la phrase soudée.
+        let brutes = decoupe::phrases_coupees(&p, &analyses);
+        let membres: Vec<(String, f64, usize)> = std::iter::once(&ph.cle).chain(&ph.fusionnees)
+            .map(|c| brutes.iter().find(|b| &b.cle == c).map(|b| (c.clone(), b.t0, b.mots.len())).unwrap_or((c.clone(), ph.t0, 0)))
+            .collect();
+        // Le texte corrigé de la phrase soudée se répartit entre les morceaux : selon leurs propres corrections
+        // d'avant la soudure si le compte de mots tombe juste, sinon au prorata de leurs mots d'origine.
+        let corrige: Option<Vec<String>> = p.corrections.get(&ph.cle).map(|t| t.split_whitespace().map(String::from).collect());
+        let comptes: Vec<usize> = match &corrige {
+            None => membres.iter().map(|m| m.2).collect(),
+            Some(mots) => {
+                // Les morceaux suivants : leur correction gardée sous leur clé, ou leurs mots d'origine ; le premier
+                // (dont la clé porte le texte soudé) prend le reste.
+                let suivants: Vec<usize> = membres[1..].iter()
+                    .map(|m| p.corrections.get(&m.0).map(|t| t.split_whitespace().count()).unwrap_or(m.2))
+                    .collect();
+                let reste = mots.len() as isize - suivants.iter().sum::<usize>() as isize;
+                if reste > 0 { std::iter::once(reste as usize).chain(suivants).collect() } else { repartir(mots.len(), &membres.iter().map(|m| m.2).collect::<Vec<_>>()) }
+            }
+        };
+        let mut debuts = Vec::with_capacity(comptes.len());
+        let mut cumul = 0;
+        for c in &comptes {
+            debuts.push(cumul);
+            cumul += c;
+        }
+        let t0_soudee = ph.t0;
+        etat.modifier(&id, move |p| {
             p.fusions.retain(|c| !chaine.contains(c));
-            // Le texte corrigé couvrait toute la phrase soudée : il ne vaut plus pour ses morceaux.
-            p.corrections.remove(&ph.cle);
+            for (k, (cle, _, _)) in membres.iter().enumerate() {
+                match &corrige {
+                    Some(mots) => {
+                        let fin = (debuts[k] + comptes[k]).min(mots.len());
+                        let morceau = mots[debuts[k].min(fin)..fin].join(" ");
+                        if morceau.is_empty() { p.corrections.remove(cle); } else { p.corrections.insert(cle.clone(), morceau); }
+                    }
+                    None => { p.corrections.remove(cle); }
+                }
+            }
+            // Chaque incrustation rejoint le morceau où elle tombe.
+            for inc in p.incrustations.iter_mut().filter(|inc| inc.phrase == ph.cle) {
+                let t = t0_soudee + inc.decalage;
+                if let Some((cle, t0, _)) = membres.iter().rev().find(|m| m.1 <= t + 0.01).or(membres.first()) {
+                    inc.phrase = cle.clone();
+                    inc.decalage = (t - t0).max(0.0);
+                }
+            }
             if let Some(m) = p.montage.as_mut() {
                 if let Some(d) = m.phrases.iter().find(|d| d.cle == ph.cle).cloned() {
-                    for c in &ph.fusionnees {
-                        m.phrases.retain(|x| &x.cle != c);
-                        m.phrases.push(Decision { cle: c.clone(), ..d.clone() });
+                    // Mots retirés, forcés et en emphase : chacun revient au morceau qui le porte, renuméroté.
+                    let part = |v: &Vec<usize>, k: usize| v.iter().filter(|&&i| i >= debuts[k] && i < debuts[k] + comptes[k]).map(|i| i - debuts[k]).collect::<Vec<_>>();
+                    for (k, (cle, _, _)) in membres.iter().enumerate() {
+                        m.phrases.retain(|x| &x.cle != cle);
+                        m.phrases.push(Decision {
+                            cle: cle.clone(),
+                            masques: part(&d.masques, k),
+                            forces: part(&d.forces, k),
+                            emphase: d.emphase.as_ref().map(|e| part(e, k)),
+                            transition: if k == 0 { d.transition.clone() } else { None },
+                            transition_choisie: if k == 0 { d.transition_choisie.clone() } else { None },
+                            ..d.clone()
+                        });
                     }
                 }
             }
@@ -842,30 +924,57 @@ async fn fusionner(State(etat): State<EtatPartage>, Path(id): Path<String>, Json
     if a.rush != b.rush {
         return Err(refus("les deux phrases viennent de rushs différents"));
     }
+    // Les rangs des mots de B continuent ceux de A dans la phrase soudée.
+    let na = a.mots.len();
     etat.modifier(&id, |p| {
         p.fusions.push(a.fusionnees.last().unwrap_or(&a.cle).clone());
         if p.corrections.contains_key(&a.cle) || p.corrections.contains_key(&b.cle) {
+            // La correction de B reste aussi sous sa clé (ignorée tant que B est soudée) : la séparation la retrouve.
             p.corrections.insert(a.cle.clone(), format!("{} {}", a.texte, b.texte));
-            p.corrections.remove(&b.cle);
         }
         for inc in p.incrustations.iter_mut().filter(|inc| inc.phrase == b.cle) {
             inc.phrase = a.cle.clone();
             inc.decalage += b.t0 - a.t0;
         }
         if let Some(m) = p.montage.as_mut() {
-            // La phrase soudée est gardée si l'une des deux l'était, avec les choix de celle-là.
+            // La phrase soudée est gardée si l'une des deux l'était, avec les choix de celle-là ; les mots retirés,
+            // forcés et en emphase des deux sont réunis.
             let da = m.phrases.iter().find(|d| d.cle == a.cle).cloned();
             let db = m.phrases.iter().find(|d| d.cle == b.cle).cloned();
-            if let (Some(da), Some(db)) = (da, db) {
-                if !da.garder && db.garder {
-                    m.phrases.retain(|x| x.cle != a.cle);
-                    m.phrases.push(Decision { cle: a.cle.clone(), ..db });
-                }
+            let base = match (&da, &db) {
+                (Some(x), Some(y)) if !x.garder && y.garder => Some(y.clone()),
+                (Some(x), _) => Some(x.clone()),
+                (None, Some(y)) => Some(y.clone()),
+                (None, None) => None,
+            };
+            if let Some(base) = base {
+                let reunir = |va: Option<&Vec<usize>>, vb: Option<&Vec<usize>>| {
+                    let mut v: Vec<usize> = va.cloned().unwrap_or_default();
+                    v.extend(vb.into_iter().flatten().map(|i| i + na));
+                    v.sort_unstable();
+                    v.dedup();
+                    v
+                };
+                let ea = da.as_ref().and_then(|d| d.emphase.as_ref());
+                let eb = db.as_ref().and_then(|d| d.emphase.as_ref());
+                let n = Decision {
+                    cle: a.cle.clone(),
+                    masques: reunir(da.as_ref().map(|d| &d.masques), db.as_ref().map(|d| &d.masques)),
+                    forces: reunir(da.as_ref().map(|d| &d.forces), db.as_ref().map(|d| &d.forces)),
+                    emphase: if ea.is_none() && eb.is_none() { None } else { Some(reunir(ea, eb)) },
+                    transition: da.as_ref().map(|d| d.transition.clone()).unwrap_or(base.transition.clone()),
+                    transition_choisie: da.as_ref().map(|d| d.transition_choisie.clone()).unwrap_or(base.transition_choisie.clone()),
+                    ..base
+                };
+                m.phrases.retain(|x| x.cle != a.cle);
+                m.phrases.push(n);
             }
             for c in m.accroche.iter_mut().filter(|c| **c == b.cle) {
                 *c = a.cle.clone();
             }
-            m.accroche.dedup();
+            // Une même phrase ne joue qu'une fois dans l'accroche.
+            let mut vues = std::collections::HashSet::new();
+            m.accroche.retain(|c| vues.insert(c.clone()));
             let a_chapitre = m.chapitres.iter().any(|c| c.cle == a.cle);
             m.chapitres.retain(|c| c.cle != b.cle || !a_chapitre);
             for c in m.chapitres.iter_mut().filter(|c| c.cle == b.cle) {
@@ -875,6 +984,19 @@ async fn fusionner(State(etat): State<EtatPartage>, Path(id): Path<String>, Json
     })
     .await?;
     Ok(Json(json!({"fait": true})))
+}
+
+/// Répartit `total` mots entre des morceaux au prorata de leurs `poids` (au moins un mot par morceau quand c'est possible).
+fn repartir(total: usize, poids: &[usize]) -> Vec<usize> {
+    let somme: usize = poids.iter().sum::<usize>().max(1);
+    let mut res: Vec<usize> = poids.iter().map(|w| total * w / somme).collect();
+    let mut reste = total - res.iter().sum::<usize>();
+    for r in res.iter_mut() {
+        if reste == 0 { break; }
+        if *r == 0 { *r = 1; reste -= 1; }
+    }
+    if let Some(dernier) = res.last_mut() { *dernier += reste; }
+    res
 }
 
 #[derive(Deserialize)]
@@ -1013,6 +1135,9 @@ const ENTREES: &[&str] = &["", "aucune", "fondu", "splash", "zoom", "secousse", 
                             "glisse_bas", "machine"];
 const POSITIONS: &[&str] = &["plein", "centre", "haut", "bas", "haut_gauche", "haut_droite", "bas_gauche", "bas_droite"];
 
+/// Une incrustation commence au plus tard dix minutes après le début de sa phrase.
+const DECALAGE_MAX: f64 = 600.0;
+
 fn valider_incrustation(p: &Projet, n: NouvelleIncrustation) -> Result<Incrustation, String> {
     let texte: String = n.texte.trim().chars().take(300).collect();
     if texte.is_empty() && n.effet.is_empty() && !p.medias.iter().any(|m| m.id == n.media && m.genre != "son") {
@@ -1027,7 +1152,7 @@ fn valider_incrustation(p: &Projet, n: NouvelleIncrustation) -> Result<Incrustat
         media: if est_texte || !n.effet.is_empty() { String::new() } else { n.media },
         effet: if est_texte { String::new() } else { n.effet },
         phrase: n.phrase,
-        decalage: n.decalage.max(0.0),
+        decalage: if n.decalage.is_finite() { n.decalage.clamp(0.0, DECALAGE_MAX) } else { 0.0 },
         duree: n.duree.clamp(0.2, 30.0),
         position: if POSITIONS.contains(&n.position.as_str()) { n.position } else { "centre".into() },
         taille: n.taille.clamp(0.1, 1.0),
@@ -1056,8 +1181,8 @@ async fn modifier_incrustation(State(etat): State<EtatPartage>, Path((id, iid)):
             if let Some(d) = v["duree"].as_f64() {
                 i.duree = d.clamp(0.2, 30.0);
             }
-            if let Some(d) = v["decalage"].as_f64() {
-                i.decalage = d.max(0.0);
+            if let Some(d) = v["decalage"].as_f64().filter(|d| d.is_finite()) {
+                i.decalage = d.clamp(0.0, DECALAGE_MAX);
             }
             if let Some(t) = v["taille"].as_f64() {
                 i.taille = t.clamp(0.1, 1.0);
@@ -1075,7 +1200,7 @@ async fn modifier_incrustation(State(etat): State<EtatPartage>, Path((id, iid)):
                 i.fond = f.to_string();
             }
             // Une place nommée remplace la position libre posée à la main sur la vidéo.
-            if let Some(pos) = v["position"].as_str().filter(|s| !s.is_empty()) {
+            if let Some(pos) = v["position"].as_str().filter(|s| POSITIONS.contains(s)) {
                 i.position = pos.to_string();
                 i.x = None;
                 i.y = None;
@@ -1101,6 +1226,9 @@ async fn modifier_incrustation(State(etat): State<EtatPartage>, Path((id, iid)):
 async fn ajouter_incrustation(State(etat): State<EtatPartage>, Path(id): Path<String>, Json(n): Json<NouvelleIncrustation>)
                               -> Reponse {
     let p = etat.projet(&id).await?;
+    if !decoupe::phrases_projet(&p, &etat.analyses_du_projet(&p).await?).iter().any(|ph| ph.cle == n.phrase) {
+        return Err(refus("phrase introuvable"));
+    }
     let inc = valider_incrustation(&p, n).map_err(refus)?;
     let iid = inc.id.clone();
     etat.modifier(&id, |p| p.incrustations.push(inc)).await?;
@@ -1859,6 +1987,8 @@ async fn retirer_jeu(State(etat): State<EtatPartage>, Path(jid): Path<String>) -
 /// Recharge un jeu sur le projet : chaque réglage passe par la même validation qu'à la main.
 async fn appliquer_jeu(State(etat): State<EtatPartage>, Path((id, jid)): Path<(String, String)>) -> Reponse {
     let jeu = jeux::trouver(&etat.cfg.donnees, &jid).ok_or_else(|| refus("ce jeu de réglages n'existe plus"))?;
+    // Le projet d'abord : sinon la copie des médias créerait le dossier d'un projet qui n'existe pas.
+    etat.projet(&id).await?;
     // Logos et vidéos du jeu : copiés dans la médiathèque du projet avant d'y faire référence.
     jeux::copier_medias(&jeu.medias, &jeux::dossier(&etat.cfg.donnees, &jid), &etat.dossier_projet(&id).join("medias")).await?;
     let changements: serde_json::Map<String, Value> = jeu.reglages.clone().into_iter().collect();
@@ -2106,10 +2236,15 @@ struct Correction {
 async fn corriger_phrase(State(etat): State<EtatPartage>, Path(id): Path<String>, Json(c): Json<Correction>) -> Reponse {
     let p = etat.projet(&id).await?;
     let analyses = etat.analyses_du_projet(&p).await?;
-    let origine = decoupe::phrases_coupees(&p, &analyses).into_iter().find(|ph| ph.cle == c.cle).ok_or_else(|| anyhow!("phrase introuvable"))?;
+    let affichee = decoupe::phrases_projet(&p, &analyses).into_iter().find(|ph| ph.cle == c.cle).ok_or_else(|| anyhow!("phrase introuvable"))?;
+    // Le texte d'origine de la phrase affichée : celui de tous ses morceaux quand elle est soudée.
+    let brutes = decoupe::phrases_coupees(&p, &analyses);
+    let origine_texte = std::iter::once(&affichee.cle).chain(&affichee.fusionnees)
+        .filter_map(|c| brutes.iter().find(|b| &b.cle == c).map(|b| b.texte.as_str()))
+        .collect::<Vec<_>>().join(" ");
     let texte: String = c.texte.split_whitespace().collect::<Vec<_>>().join(" ");
     let cle = c.cle.clone();
-    let avant = decoupe::phrases_projet(&p, &analyses).into_iter().find(|ph| ph.cle == c.cle).map(|ph| ph.mots.len()).unwrap_or(0);
+    let avant = affichee.mots.len();
     let apres = if texte.is_empty() { 0 } else { texte.split(' ').count() };
     etat.modifier(&id, move |p| {
         // Le nombre de mots change : les mots retirés des sous-titres et l'emphase, notés par rang, ne valent plus.
@@ -2120,7 +2255,7 @@ async fn corriger_phrase(State(etat): State<EtatPartage>, Path(id): Path<String>
                 d.forces.clear();
             }
         }
-        if texte.is_empty() || texte == origine.texte {
+        if texte.is_empty() || texte == origine_texte {
             p.corrections.remove(&cle);
         } else {
             p.corrections.insert(cle, texte);
@@ -2144,22 +2279,31 @@ async fn remplacer_partout(State(etat): State<EtatPartage>, Path(id): Path<Strin
     if cherche.is_empty() {
         return Err(refus("indiquez le texte à chercher"));
     }
+    let remplace: String = r.remplace.split_whitespace().collect::<Vec<_>>().join(" ");
+    if remplace.is_empty() {
+        return Err(refus("indiquez le texte qui remplace ; pour retirer un mot, barrez-le dans l’éditeur de la phrase"));
+    }
     let p = etat.projet(&id).await?;
     let ps = decoupe::phrases_projet(&p, &etat.analyses_du_projet(&p).await?);
     let mut changements = Vec::new();
     for ph in &ps {
-        let nouveau = if r.casse {
-            ph.texte.replace(&cherche, r.remplace.trim())
-        } else {
-            remplacer_sans_casse(&ph.texte, &cherche, r.remplace.trim())
-        };
+        let nouveau = remplacer_mots(&ph.texte, &cherche, &remplace, r.casse);
         if nouveau != ph.texte {
-            changements.push((ph.cle.clone(), nouveau));
+            let renumerote = nouveau.split_whitespace().count() != ph.mots.len();
+            changements.push((ph.cle.clone(), nouveau, renumerote));
         }
     }
     let n = changements.len();
     etat.modifier(&id, move |p| {
-        for (cle, texte) in changements {
+        for (cle, texte, renumerote) in changements {
+            // Comme une correction à la main : si le nombre de mots change, les choix notés par rang ne valent plus.
+            if renumerote {
+                if let Some(d) = p.montage.as_mut().and_then(|m| m.phrases.iter_mut().find(|d| d.cle == cle)) {
+                    d.masques.clear();
+                    d.emphase = None;
+                    d.forces.clear();
+                }
+            }
             p.corrections.insert(cle, texte);
         }
     })
@@ -2167,23 +2311,50 @@ async fn remplacer_partout(State(etat): State<EtatPartage>, Path(id): Path<Strin
     Ok(Json(json!({"phrases": n})))
 }
 
-fn remplacer_sans_casse(texte: &str, cherche: &str, remplace: &str) -> String {
-    let bas = texte.to_lowercase();
-    let cible = cherche.to_lowercase();
+/// Remplace `cherche` par `remplace`, seulement là où il forme des mots entiers (« on » ne touche ni « ton » ni
+/// « donc »), en tenant compte ou non de la casse.
+fn remplacer_mots(texte: &str, cherche: &str, remplace: &str, casse: bool) -> String {
+    let (bas, cible) = if casse { (texte.to_string(), cherche.to_string()) } else { (texte.to_lowercase(), cherche.to_lowercase()) };
+    // Les minuscules doivent garder la longueur en octets (cas du français courant) ; sinon on ne touche à rien.
+    if bas.len() != texte.len() || cible.is_empty() {
+        return texte.to_string();
+    }
+    let lettre = |c: Option<char>| c.is_some_and(|c| c.is_alphanumeric());
     let mut sortie = String::new();
     let mut i = 0;
-    while let Some(pos) = bas[i..].find(&cible) {
-        let debut = i + pos;
-        // Les minuscules gardent ici la même longueur en octets (cas du français courant).
-        if !texte.is_char_boundary(debut) || !texte.is_char_boundary(debut + cible.len()) {
+    let mut depuis = 0;
+    while let Some(pos) = bas[depuis..].find(&cible) {
+        let debut = depuis + pos;
+        let fin = debut + cible.len();
+        if !texte.is_char_boundary(debut) || !texte.is_char_boundary(fin) {
             return texte.to_string();
         }
-        sortie.push_str(&texte[i..debut]);
-        sortie.push_str(remplace);
-        i = debut + cible.len();
+        let isole = !lettre(texte[..debut].chars().next_back()) && !lettre(texte[fin..].chars().next());
+        if isole {
+            sortie.push_str(&texte[i..debut]);
+            sortie.push_str(remplace);
+            i = fin;
+            depuis = fin;
+        } else {
+            depuis = debut + texte[debut..].chars().next().map_or(1, char::len_utf8);
+        }
     }
     sortie.push_str(&texte[i..]);
     sortie
+}
+
+#[cfg(test)]
+mod tests_remplacer {
+    use super::remplacer_mots;
+
+    #[test]
+    fn mots_entiers_seulement() {
+        assert_eq!(remplacer_mots("on dit donc ton nom, On", "on", "ON", false), "ON dit donc ton nom, ON");
+        assert_eq!(remplacer_mots("on dit On", "on", "X", true), "X dit On");
+        assert_eq!(remplacer_mots("l'autre côté, autrement", "autre", "même", false), "l'même côté, autrement");
+        assert_eq!(remplacer_mots("Dans le bon choix", "dans le", "Pour", false), "Pour bon choix");
+        assert_eq!(remplacer_mots("élan élancé", "élan", "envol", false), "envol élancé");
+    }
 }
 
 // ---------------------------------------------------------------- export et YouTube
