@@ -113,6 +113,18 @@ pub fn consigne_monteur(p: &Projet, plusieurs_rushs: bool) -> String {
     } else {
         "accroche : liste vide (désactivée)."
     };
+    // La répartition des styles de coupe suit les réglages Autocut : on ne monte pas en rafales une vidéo où la personne a
+    // choisi de garder les silences ou un rythme ample.
+    let regimes = if crate::reglages::regime_par_defaut(r) == "respiration" {
+        "Les réglages demandent un montage posé (silences gardés ou rythme ample) : \"respiration\" par défaut, pour la grande \
+         majorité des phrases. \"rafale\" seulement pour une vraie énumération dite d'un trait (moins de 10 % des phrases), \
+         \"impact\" rare (une phrase choc de temps en temps, moins de 10 %)."
+    } else if texte(r, "rythme") == "nerveux" {
+        "La majorité en \"rafale\" ; \"respiration\" et \"impact\" sont des événements (chacun environ 10 à 20 % des phrases)."
+    } else {
+        "Répartis selon le contenu : \"respiration\" pour le récit et les explications posées, \"rafale\" pour les passages \
+         informatifs serrés, à parts proches ; \"impact\" environ 10 % des phrases."
+    };
     let maison = consignes_maison(p);
     let rushs = if plusieurs_rushs {
         "\nLes phrases viennent de plusieurs rushs (numéro indiqué). Une même idée dite dans plusieurs prises : garde la meilleure, coupe les autres."
@@ -140,8 +152,7 @@ creuses. Si la même idée est dite deux fois de suite, garde la meilleure prise
 l'émotion, la personnalité. {redites}
 - regime : \"respiration\" (récit, émotion, confidence, idée centrale : plan plus large, on laisse vivre les silences), \
 \"rafale\" (informatif, énumérations, listes : coupes serrées, rythme soutenu), \"impact\" (phrase choc, formule qui \
-résume, chute, chiffre marquant : zoom serré, coupe sèche). La majorité en \"rafale\" ; \"respiration\" et \"impact\" sont des \
-événements (chacun environ 10 à 20 % des phrases).
+résume, chute, chiffre marquant : zoom serré, coupe sèche). {regimes}
 - {cadres}
 - {transitions}
 - mots_forts : un à trois mots de la phrase à mettre en couleur dans les sous-titres (mots porteurs de sens), ou liste vide.
@@ -173,7 +184,7 @@ Vérifie :
 - y a-t-il des tunnels : plus de 4 phrases de suite au même régime, ou plus de 25 secondes sans changement de cadre ?
 - y a-t-il de l'agitation : un cadre qui change presque à chaque phrase, sans idée nouvelle pour le justifier ?
 - les \"impact\" sont-ils de vraies formules choc ? Les \"yeux\" sont-ils rares (trois au plus) et mérités ?
-- les \"respiration\" tombent-elles sur les vrais moments d'émotion ou de récit ?
+- les \"respiration\" tombent-elles sur les vrais moments d'émotion ou de récit ? (Si les réglages demandent un montage posé, \"respiration\" est la norme : ne la remplace pas par \"rafale\".)
 - a-t-on coupé une idée essentielle, un souvenir personnel, une phrase forte ? A-t-on gardé des répétitions ou faux départs ?
 - les chapitres découpent-ils bien la vidéo ?
 Respecte les mêmes règles que le monteur (valeurs permises, réglages, phrases de séance). Si les réglages se terminent \
@@ -194,7 +205,7 @@ fn transcription(ps: &[Phrase], rangs: &HashMap<String, usize>, seances: &std::c
         .join("\n")
 }
 
-fn vers_montage(v: &Value, ps: &[Phrase]) -> Montage {
+fn vers_montage(v: &Value, ps: &[Phrase], regime_defaut: &str) -> Montage {
     let cle = |i: &Value| i.as_u64().and_then(|i| ps.get(i as usize)).map(|p| p.cle.clone());
     let mut decisions: HashMap<String, Decision> = HashMap::new();
     for d in v["phrases"].as_array().into_iter().flatten() {
@@ -205,7 +216,7 @@ fn vers_montage(v: &Value, ps: &[Phrase]) -> Montage {
         decisions.insert(c.clone(), Decision {
             cle: c,
             garder: d["garder"].as_bool().unwrap_or(true),
-            regime: choisir("regime", REGIMES, "rafale"),
+            regime: choisir("regime", REGIMES, regime_defaut),
             cadre: choisir("cadre", CADRES, "moyen"),
             transition: d["transition"].as_str().filter(|s| TRANSITIONS.contains(s)).map(String::from),
             mots_forts: d["mots_forts"].as_array().into_iter().flatten().filter_map(|m| m.as_str().map(String::from)).collect(),
@@ -219,7 +230,7 @@ fn vers_montage(v: &Value, ps: &[Phrase]) -> Montage {
         .map(|p| decisions.remove(&p.cle).unwrap_or(Decision {
             cle: p.cle.clone(),
             garder: true,
-            regime: "rafale".into(),
+            regime: regime_defaut.into(),
             cadre: "moyen".into(),
             transition: None,
             mots_forts: vec![],
@@ -261,12 +272,12 @@ pub async fn monter(etat: &EtatPartage, p: &Projet, ps: &[Phrase]) -> Result<Mon
     let consigne = consigne_monteur(p, rangs.len() > 1);
     let schema = schema_montage();
     etat.signaler(&p.id, "Le LLM monte la vidéo", 10.0);
-    let premier = vers_montage(&appeler(etat, &p.id, &consigne, &texte_ps, &schema, true).await?, ps);
+    let premier = vers_montage(&appeler(etat, &p.id, &consigne, &texte_ps, &schema, true).await?, ps, crate::reglages::regime_par_defaut(&p.reglages));
     etat.signaler(&p.id, "Le LLM relit son montage", 55.0);
     let contenu = format!("RÉGLAGES ET RÈGLES DU MONTEUR :\n{consigne}\n\nTRANSCRIPTION :\n{texte_ps}\n\nMONTAGE PROPOSÉ :\n{}",
                           vers_json(&premier, ps));
     match appeler(etat, &p.id, CONSIGNE_CRITIQUE, &contenu, &schema, true).await {
-        Ok(v) => Ok(vers_montage(&v, ps)),
+        Ok(v) => Ok(vers_montage(&v, ps, crate::reglages::regime_par_defaut(&p.reglages))),
         Err(e) => {
             tracing::warn!("critique en échec, montage d'origine gardé : {e}");
             Ok(premier)

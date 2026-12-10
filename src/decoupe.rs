@@ -913,10 +913,11 @@ pub fn programme(p: &Projet, analyses: &[(String, Arc<Analyse>)], ps: &[Phrase],
     };
     let mut avertissements = Vec::new();
 
+    let regime_defaut = crate::reglages::regime_par_defaut(r);
     let defaut = |cle: &str| Decision {
         cle: cle.into(),
         garder: true,
-        regime: "rafale".into(),
+        regime: regime_defaut.into(),
         cadre: "moyen".into(),
         transition: None,
         mots_forts: vec![],
@@ -1078,7 +1079,7 @@ pub fn programme(p: &Projet, analyses: &[(String, Arc<Analyse>)], ps: &[Phrase],
             let mut debut = son.debut(s[0].t0) - 0.03;
             let fin = son.fin(s[s.len() - 1].t1) + traine;
             if k == 0 && (respiration || !vrai(r, "coupe_silences")) {
-                debut -= ph.silence_avant.min(if respiration { 0.4 } else { 1.5 });
+                debut -= ph.silence_avant.min(if vrai(r, "coupe_silences") { 0.4 } else { 1.5 });
             }
             let mut courant = debut.max(0.0);
             if vrai(r, "coupe_silences") {

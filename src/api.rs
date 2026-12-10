@@ -654,10 +654,10 @@ struct ChangementPhrase {
     forces: Option<Vec<usize>>,
 }
 
-fn montage_par_defaut(ps: &[crate::modele::Phrase]) -> Montage {
+fn montage_par_defaut(ps: &[crate::modele::Phrase], regime: &str) -> Montage {
     Montage {
         cree: maintenant(),
-        phrases: ps.iter().map(|p| Decision { cle: p.cle.clone(), garder: true, regime: "rafale".into(), cadre: "moyen".into(),
+        phrases: ps.iter().map(|p| Decision { cle: p.cle.clone(), garder: true, regime: regime.into(), cadre: "moyen".into(),
                                                transition: None, mots_forts: vec![], transition_choisie: None, mouvement: None, masques: vec![], emphase: None, forces: vec![] }).collect(),
         accroche: vec![],
         accroche_choisie: false,
@@ -667,9 +667,10 @@ fn montage_par_defaut(ps: &[crate::modele::Phrase]) -> Montage {
 }
 
 fn changer(p: &mut Projet, ps: &[crate::modele::Phrase], c: &ChangementPhrase) -> Option<String> {
-    let m = p.montage.get_or_insert_with(|| montage_par_defaut(ps));
+    let regime = crate::reglages::regime_par_defaut(&p.reglages);
+    let m = p.montage.get_or_insert_with(|| montage_par_defaut(ps, regime));
     if !m.phrases.iter().any(|d| d.cle == c.cle) {
-        m.phrases.push(Decision { cle: c.cle.clone(), garder: true, regime: "rafale".into(), cadre: "moyen".into(),
+        m.phrases.push(Decision { cle: c.cle.clone(), garder: true, regime: regime.into(), cadre: "moyen".into(),
                                   transition: None, mots_forts: vec![], transition_choisie: None, mouvement: None, masques: vec![], emphase: None, forces: vec![] });
     }
     let d = m.phrases.iter_mut().find(|d| d.cle == c.cle)?;
@@ -760,7 +761,8 @@ async fn changer_accroche(State(etat): State<EtatPartage>, Path(id): Path<String
         if !cles.is_empty() {
             p.reglages.insert("accroche".into(), json!(true));
         }
-        let m = p.montage.get_or_insert_with(|| montage_par_defaut(&ps));
+        let regime = crate::reglages::regime_par_defaut(&p.reglages);
+        let m = p.montage.get_or_insert_with(|| montage_par_defaut(&ps, regime));
         m.accroche = cles;
         m.accroche_choisie = true;
     })
@@ -783,7 +785,8 @@ async fn changer_chapitre(State(etat): State<EtatPartage>, Path(id): Path<String
     }
     let titre = c.titre.trim().chars().take(80).collect::<String>();
     etat.modifier(&id, |p| {
-        let m = p.montage.get_or_insert_with(|| montage_par_defaut(&ps));
+        let regime = crate::reglages::regime_par_defaut(&p.reglages);
+        let m = p.montage.get_or_insert_with(|| montage_par_defaut(&ps, regime));
         m.chapitres.retain(|x| x.cle != c.cle);
         if !titre.is_empty() {
             m.chapitres.push(crate::modele::Chapitre { cle: c.cle.clone(), titre: titre.clone() });

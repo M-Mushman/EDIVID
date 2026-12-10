@@ -492,6 +492,12 @@ pub fn texte(r: &Reglages, cle: &str) -> String {
     r.get(cle).and_then(Value::as_str).unwrap_or_default().to_string()
 }
 
+/// Style de coupe d'une phrase quand rien d'autre ne le fixe : il suit les réglages Autocut. Silences gardés ou
+/// rythme ample : « respiration » ; sinon « rafale ».
+pub fn regime_par_defaut(r: &Reglages) -> &'static str {
+    if !vrai(r, "coupe_silences") || texte(r, "rythme") == "ample" { "respiration" } else { "rafale" }
+}
+
 pub fn vrai(r: &Reglages, cle: &str) -> bool {
     r.get(cle).and_then(Value::as_bool).unwrap_or(false)
 }
