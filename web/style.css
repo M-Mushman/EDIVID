@@ -961,3 +961,35 @@ button.temps .horloge.rush { font-style: italic; opacity: .75; }
 .editeur-mots .mot.masque.joue { text-decoration: line-through underline; }
 .editeur-mots textarea { font-size: 16px; }
 .boutons-correction { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+
+/* ---------- lecteur : bouton plein écran sur l'image, vitesse de lecture ---------- */
+.bouton-plein-ecran {
+  position: absolute; top: var(--space-2); right: var(--space-2); z-index: 6; display: grid; place-items: center;
+  width: var(--space-8); height: var(--space-8); padding: 0; border: 1px solid color-mix(in oklch, var(--brand-neutral-50) 35%, transparent);
+  border-radius: var(--radius-md); background: color-mix(in oklch, var(--brand-neutral-950) 62%, transparent); color: var(--brand-neutral-50);
+  cursor: pointer; opacity: 0; transition: opacity var(--transition-interactive), background var(--transition-interactive);
+}
+.bouton-plein-ecran svg { width: var(--space-4); height: var(--space-4); }
+.lecteur:hover .bouton-plein-ecran, .lecteur.en-pause .bouton-plein-ecran, .bouton-plein-ecran:focus-visible { opacity: 1; }
+.bouton-plein-ecran:hover { background: var(--primary); color: var(--primary-foreground); }
+.bouton-plein-ecran:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.vitesse-lecture select.champ { width: auto; margin-top: 0; padding: var(--space-1) var(--space-2); }
+
+/* ---------- panneau 3 : recherche dans le texte ---------- */
+.rangee-recherche { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-2); }
+.rangee-recherche .remplacer { flex: 1 1 100%; margin: 0; }
+.recherche-texte {
+  flex: 1 1 14rem; display: flex; align-items: center; gap: var(--space-1); min-width: 0; padding: 0 var(--space-1) 0 var(--space-2);
+  border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background);
+}
+.recherche-texte:focus-within { border-color: var(--ring); box-shadow: 0 0 0 1px var(--ring); }
+.recherche-texte > svg { width: var(--space-4); height: var(--space-4); flex: none; color: var(--muted-foreground); }
+.recherche-texte input.champ { flex: 1; min-width: 0; margin: 0; padding: var(--space-1); border: 0; background: transparent; box-shadow: none; outline: none; font-size: calc(var(--text-xs) * .93); }
+.recherche-texte input.champ::-webkit-search-cancel-button { display: none; }
+.recherche-texte .btn.icone { width: var(--space-6); height: var(--space-6); padding: 0; font-size: var(--text-sm); }
+.recherche-texte .btn.icone svg { width: var(--space-3); height: var(--space-3); }
+.compte-recherche { font-size: calc(var(--text-xs) * .86); color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.compte-recherche.vide { color: var(--erreur); }
+.phrases .mot.trouve { background: color-mix(in oklch, var(--primary) 26%, transparent); border-radius: 0; box-shadow: 0 2px 0 var(--primary); color: var(--foreground); }
+.phrases .mot.trouve-courant { background: var(--primary); color: var(--primary-foreground); text-decoration: none; }
+.phrases .phrase.trouvee { box-shadow: inset 3px 0 0 var(--primary); }

@@ -39,6 +39,7 @@ const TRACES = {
   etincelles: '<path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8zM19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2-2.2-.8 2.2-.8z"/>',
   corbeille: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
   haut: '<path d="M12 19V5M6 11l6-6 6 6"/>',
+  loupe: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
   bas: '<path d="M12 5v14M6 13l6 6 6-6"/>',
   telecharger: '<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>',
   relancer: '<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>',
@@ -301,6 +302,8 @@ const E = {
   filtre: 'toutes',
   ppDirect: lire('edivid_ppDirect') !== '0',
   sonDirect: lire('edivid_sonDirect') !== '0',
+  vitesse: Number(lire('edivid_vitesse')) || 1,
+  recherche: { terme: '', resultats: [], courant: 0 },
   // Panneau 3 : phrases choisies, mots choisis (par phrase), texte en plein écran, texte qui suit la lecture.
   selPhrases: new Set(),
   ancrePh: null,
@@ -1016,13 +1019,37 @@ function construireLecteur() {
   n.video.addEventListener('loadedmetadata', dessinerCalque);
   n.calque = h('div', { class: 'calque' });
   n.indicateurDepot = h('div', { class: 'indicateur-depot cache' }, 'Déposez ici : la position et l’instant de la vidéo seront retenus');
-  n.ecran = h('div', { class: 'lecteur' }, n.video, n.calque, n.indicateurDepot);
-  n.ecran.addEventListener('dblclick', (e) => { if (e.target === n.video) basculerPleinEcran(); });
-  // Un double-clic sur la vidéo (Firefox) peut encore la mettre seule en plein écran : on y met le cadre à la place.
+  // Bouton plein écran posé sur l'image, visible au survol : le même partout, quel que soit le navigateur.
+  n.boutonPleinEcran = h('button', { class: 'bouton-plein-ecran', type: 'button', onclick: (e) => { e.stopPropagation(); basculerPleinEcran(); } });
+  n.ecran = h('div', { class: 'lecteur' }, n.video, n.calque, n.indicateurDepot, n.boutonPleinEcran);
+  // Le double-clic est pris avant la vidéo : sinon le navigateur la met seule en plein écran, sans les calques.
+  n.ecran.addEventListener('dblclick', (e) => {
+    if (e.target !== n.video) return;
+    e.preventDefault(); e.stopPropagation();
+    basculerPleinEcran();
+  }, true);
+  // Firefox ne sait pas retirer le bouton plein écran de la barre de la vidéo (controlslist) : un clic dessus mettait
+  // la vidéo seule en plein écran, que la page quittait aussitôt sans pouvoir y remettre le cadre (il faut un geste de
+  // la personne). On prend donc ce clic, dans le coin bas droit de la vidéo, avant la barre.
+  if (!('controlsList' in HTMLMediaElement.prototype)) {
+    n.ecran.addEventListener('click', (e) => {
+      if (e.target !== n.video) return;
+      const r = n.video.getBoundingClientRect();
+      if (r.right - e.clientX > 44 || r.bottom - e.clientY > 40) return;
+      e.preventDefault(); e.stopPropagation();
+      basculerPleinEcran();
+    }, true);
+  }
+  // Filet : si la vidéo se retrouve quand même seule en plein écran (raccourci du navigateur), on en sort et on le dit.
   document.addEventListener('fullscreenchange', () => {
-    if (document.fullscreenElement === n.video) document.exitFullscreen().then(() => n.ecran.requestFullscreen?.()).catch(() => {});
+    if (document.fullscreenElement === n.video) {
+      document.exitFullscreen().then(() => n.ecran.requestFullscreen())
+        .catch(() => toast('Pour le plein écran avec sous-titres et habillage : bouton en haut à droite de la vidéo, ou « Plein écran » dessous.'));
+    }
     dessinerOutilsLecteur();
   });
+  // La vitesse choisie tient d'une vidéo à l'autre (aperçu, origine, vidéo finale).
+  n.video.addEventListener('loadedmetadata', () => { n.video.defaultPlaybackRate = E.vitesse; n.video.playbackRate = E.vitesse; });
   // PostProd en direct (WebGL) : null si le navigateur ne le permet pas, l'aperçu reste alors sans PostProd.
   n.direct = creerApercuDirect(n.video, n.ecran);
   // Son en direct (Web Audio) : null si le navigateur n'a pas les processeurs audio.
@@ -1218,6 +1245,8 @@ function changerLecteur(mode, rush) {
   dessinerPhrases();
 }
 
+const VITESSES = [0.75, 1, 1.25, 1.5, 2, 3];
+
 function dessinerOutilsLecteur() {
   const n = E.noeuds;
   if (!n.outilsLecteur || !E.vue) return;
@@ -1243,7 +1272,19 @@ function dessinerOutilsLecteur() {
       : 'Mettez la vidéo en pause sur le plan voulu',
     onclick: voirQualiteFinale,
   }, icone('zoom'), E.qualiteEnCours ? 'Calcul du plan…' : 'Ce plan en qualité finale') : null;
-  remplir(n.outilsLecteur, commenter, qualite, pleinEcran, choixRush, h('span', { class: 'espace' }),
+  const plein = document.fullscreenElement === n.ecran;
+  remplir(n.boutonPleinEcran, icone(plein ? 'reduire' : 'agrandir'));
+  n.boutonPleinEcran.title = plein ? 'Quitter le plein écran (Échap)' : 'Plein écran, avec sous-titres, habillage et PostProd';
+  n.boutonPleinEcran.setAttribute('aria-label', n.boutonPleinEcran.title);
+  n.boutonPleinEcran.classList.toggle('cache', !n.ecran.requestFullscreen || !n.video.dataset.url);
+  const vitesse = h('label', { class: 'bascule vitesse-lecture', title: 'Vitesse de lecture, pour revoir la vidéo plus vite. Le son suit, sans changer de hauteur.' },
+    h('span', {}, 'Vitesse'),
+    h('select', { class: 'champ', onchange: (e) => {
+      E.vitesse = Number(e.target.value) || 1;
+      stocker('edivid_vitesse', String(E.vitesse));
+      n.video.defaultPlaybackRate = E.vitesse; n.video.playbackRate = E.vitesse;
+    } }, VITESSES.map((v) => h('option', { value: v, selected: v === E.vitesse }, `× ${String(v).replace('.', ',')}`))));
+  remplir(n.outilsLecteur, commenter, qualite, pleinEcran, vitesse, choixRush, h('span', { class: 'espace' }),
     bascule('voirTlOrigine', 'Timeline d’origine', E.voirTlOrigine),
     bascule('voirTlMontage', 'Timeline du montage', E.voirTlMontage),
     E.lecteur !== 'rendu' && n.direct ? h('label', { class: 'bascule', title: 'Voir la PostProd (couleur, teint, grain…) en direct sur la vidéo ; décochez pour comparer avec l’image brute' },
@@ -2581,6 +2622,13 @@ function dessinerPhrases() {
         h('button', { class: 'btn icone fantome', title: 'Corriger le texte', onclick: () => ouvrirEditeur(ph) }, icone('crayon'))));
   }
   const carte = E.noeuds.phrases;
+  // La recherche suit le texte tel qu'il est maintenant ; le champ garde sa saisie et son curseur.
+  const saisie = E.noeuds.saisieRecherche;
+  const curseur = saisie && document.activeElement === saisie ? [saisie.selectionStart, saisie.selectionEnd] : null;
+  if (E.recherche.terme) {
+    E.recherche.resultats = chercherDansTexte(E.recherche.terme);
+    E.recherche.courant = Math.min(E.recherche.courant, Math.max(0, E.recherche.resultats.length - 1));
+  }
   appliquerReplie(carte, 'phrases');
   carte.classList.toggle('maximise', !!E.maximise);
   carte.classList.toggle('en-lecture', !E.noeuds.video.paused);
@@ -2597,9 +2645,11 @@ function dessinerPhrases() {
         : !monte ? h('div', { class: 'aide', style: { marginBottom: '10px' } }, icone('info'), h('span', {}, 'Voici ce qui est dit dans vos rushs. Proposez un montage : le LLM décidera, phrase par phrase, ce qu’il garde, le style de coupe et le cadre.'))
           : null,
       E.noeuds.barreTexte,
-      phrases.length ? zoneRemplacer() : null,
+      phrases.length ? h('div', { class: 'rangee-recherche' }, champRecherche(), zoneRemplacer()) : null,
       E.noeuds.listePhrases));
   E.noeuds.listePhrases.scrollTop = debut;
+  marquerRecherche();
+  if (curseur) { saisie.focus({ preventScroll: true }); try { saisie.setSelectionRange(curseur[0], curseur[1]); } catch (e) { /* champ de recherche sans sélection */ } }
   // La phrase qui joue est remarquée sans faire défiler : redessiner ne déplace pas le texte.
   E.phraseJouee = null;
   E.sansDefiler = true;
@@ -4289,12 +4339,112 @@ function carteActivationGoogle(P) {
       h('div', { class: 'guide-item' }, h('div', { class: 'num' }, i + 1), h('div', {}, h('h3', {}, titre), x)))));
 }
 
+// ------------------------------------------------------------------ recherche dans le texte
+
+/** Texte ramené à ce qui se compare : minuscules, sans accents ni ponctuation. */
+function sansAccents(t) {
+  return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, ' ').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+/** Occurrences du terme dans les phrases affichées : pour chacune, la phrase et les rangs des mots touchés. */
+function chercherDansTexte(terme) {
+  const q = sansAccents(terme);
+  if (q.length < 2) return [];
+  const res = [];
+  for (const ph of phrasesVisibles()) {
+    // Les mots mis bout à bout, séparés d'une espace, avec le rang du mot à chaque position.
+    let texte = '';
+    const rangs = [];
+    ph.mots.forEach(([, , m], i) => {
+      const propre = sansAccents(m);
+      if (!propre) return;
+      if (texte) { texte += ' '; rangs.push(i); }
+      for (let k = 0; k < propre.length; k++) rangs.push(i);
+      texte += propre;
+    });
+    let depuis = 0;
+    for (;;) {
+      const a = texte.indexOf(q, depuis);
+      if (a < 0) break;
+      res.push({ cle: ph.cle, i0: rangs[a], i1: rangs[a + q.length - 1] });
+      depuis = a + q.length;
+    }
+  }
+  return res;
+}
+
+/** Surligne les occurrences dans la liste ; « aller » amène l'occurrence courante au milieu de la liste. */
+function marquerRecherche(aller = false) {
+  const liste = E.noeuds.listePhrases;
+  if (!liste) return;
+  const r = E.recherche;
+  liste.querySelectorAll('.trouve, .trouve-courant, .trouvee').forEach((x) => x.classList.remove('trouve', 'trouve-courant', 'trouvee'));
+  r.resultats.forEach((x, k) => {
+    const bloc = liste.querySelector(`.phrase[data-cle="${CSS.escape(x.cle)}"]`);
+    if (!bloc) return;
+    const mots = bloc.querySelectorAll('.texte .mot');
+    // Une phrase sans mots séparés (retirée du montage, montage pas encore proposé) est marquée en entier.
+    if (!mots.length) bloc.classList.add('trouvee');
+    for (let i = x.i0; i <= x.i1; i++) mots[i]?.classList.add('trouve', ...(k === r.courant ? ['trouve-courant'] : []));
+    if (k === r.courant && aller) {
+      const cible = mots[x.i0] || bloc;
+      const boiteListe = liste.getBoundingClientRect();
+      const boite = cible.getBoundingClientRect();
+      E.defileManuel = Date.now();
+      if (liste.scrollHeight > liste.clientHeight + 4) liste.scrollTop += boite.top - boiteListe.top - liste.clientHeight / 2;
+      else cible.scrollIntoView({ block: 'center' });
+    }
+  });
+  const n = r.resultats.length;
+  if (E.noeuds.compteRecherche) {
+    E.noeuds.compteRecherche.textContent = !r.terme.trim() ? '' : sansAccents(r.terme).length < 2 ? '2 lettres au moins' : n ? `${r.courant + 1} / ${n}` : 'Introuvable';
+    E.noeuds.compteRecherche.classList.toggle('vide', !!r.terme.trim() && !n);
+  }
+  for (const b of E.noeuds.boutonsRecherche || []) b.disabled = n < 2;
+  if (E.noeuds.effacerRecherche) E.noeuds.effacerRecherche.classList.toggle('cache', !r.terme);
+}
+
+function allerRecherche(pas) {
+  const r = E.recherche;
+  if (!r.resultats.length) return;
+  r.courant = (r.courant + pas + r.resultats.length) % r.resultats.length;
+  marquerRecherche(true);
+}
+
+/** Champ de recherche du panneau 3 : le même nœud d'un dessin à l'autre, pour ne perdre ni la saisie ni le curseur. */
+function champRecherche() {
+  const n = E.noeuds;
+  if (n.recherche) return n.recherche;
+  const lancer = () => {
+    E.recherche.terme = n.saisieRecherche.value;
+    E.recherche.resultats = chercherDansTexte(E.recherche.terme);
+    E.recherche.courant = 0;
+    marquerRecherche(true);
+  };
+  n.saisieRecherche = h('input', { type: 'search', class: 'champ', placeholder: 'Chercher dans le texte…', 'aria-label': 'Chercher un mot ou une expression dans le texte',
+    title: 'Entrée : occurrence suivante — Maj+Entrée : précédente — Échap : effacer',
+    oninput: lancer,
+    onkeydown: (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); allerRecherche(e.shiftKey ? -1 : 1); }
+      if (e.key === 'Escape' && n.saisieRecherche.value) { e.preventDefault(); e.stopPropagation(); n.saisieRecherche.value = ''; lancer(); }
+    } });
+  n.compteRecherche = h('span', { class: 'compte-recherche', 'aria-live': 'polite' });
+  n.boutonsRecherche = [
+    h('button', { class: 'btn icone fantome', type: 'button', title: 'Occurrence précédente (Maj+Entrée)', 'aria-label': 'Occurrence précédente', disabled: true, onclick: () => allerRecherche(-1) }, icone('haut')),
+    h('button', { class: 'btn icone fantome', type: 'button', title: 'Occurrence suivante (Entrée)', 'aria-label': 'Occurrence suivante', disabled: true, onclick: () => allerRecherche(1) }, icone('bas')),
+  ];
+  n.effacerRecherche = h('button', { class: 'btn icone fantome cache', type: 'button', title: 'Effacer la recherche (Échap)', 'aria-label': 'Effacer la recherche',
+    onclick: () => { n.saisieRecherche.value = ''; lancer(); n.saisieRecherche.focus(); } }, '×');
+  n.recherche = h('div', { class: 'recherche-texte', role: 'search' }, icone('loupe'), n.saisieRecherche, n.compteRecherche, ...n.boutonsRecherche, n.effacerRecherche);
+  return n.recherche;
+}
+
 // ------------------------------------------------------------------ transcription modifiable
 
 function zoneRemplacer() {
   if (!E.voirRemplacer) {
-    return h('button', { class: 'btn petit fantome', style: { marginBottom: '6px' }, onclick: () => { E.voirRemplacer = true; dessinerPhrases(); } },
-      icone('crayon'), 'Rechercher et remplacer dans tout le texte');
+    return h('button', { class: 'btn petit fantome', title: 'Corriger un mot mal transcrit dans tout le texte', onclick: () => { E.voirRemplacer = true; dessinerPhrases(); } },
+      icone('crayon'), 'Remplacer partout…');
   }
   const cherche = h('input', { class: 'champ', placeholder: 'Mot mal transcrit (ex. : mon moyenne)' });
   const remplace = h('input', { class: 'champ', placeholder: 'Remplacer par (ex. : mon moyen)' });
