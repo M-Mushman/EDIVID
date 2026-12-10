@@ -1,0 +1,190 @@
+/* ═══ Recette — accordéons et voyants ═══════════════════════════════════════════════════════════
+   L'en-tête d'accordéon (`.acc-head`) est fait de la matière des boutons (`buttons.css` : plaque,
+   lentille, appui, lueur) ; ce fichier n'en pose que les variables et la mise en forme. La barre
+   de couleur à gauche devient un voyant (`.led`) : indigo, allumé quand la rubrique est ouverte —
+   « rose = lumière qui passe, indigo = état qui reste ». Le bord ne devient jamais rose au survol
+   (décision du 2026-10-08). Une seule source d'état : aria-expanded.
+
+   Le voyant sert aussi les paliers d'offre (`.led[data-tier="0..3"]`) : une catégorie, pas un état
+   — toujours allumé à la couleur de son palier — et un réglage qui est en place (`.led[data-on]` :
+   la rubrique d'un pack installé). Le bouton d'un palier (`TierButton`, ST-138 I18 : il remplace la
+   pastille `.tier-chip`) porte sa perle, à la couleur de son palier, sans style en ligne.
+
+   Le chevron (`.acc-chev`) sert aussi les rubriques repliables sans plaque (`ui/Collapsible`) :
+   il tourne sur l'aria-expanded de son bouton, quel qu'il soit. Ces divulgations en ligne
+   (`Collapsible`, « N sources mobilisées ») sont des `.acc-disclosure` : du texte muet, sans plaque,
+   qui passe en `--text` au survol au rythme de la matière.
+
+   Le contenu se déplie (`.acc-fold`) : une grille dont la ligne passe de 0fr à 1fr depuis
+   `@starting-style`, sans mesurer la hauteur ; la fermeture démonte le contenu. */
+
+/* Hors couche : règle de départ, jouée une fois au montage (comme l'entrée d'un menu). */
+@starting-style {
+  .acc-fold { grid-template-rows: 0fr; }
+}
+
+@layer components {
+  /* ── Accordéon ─────────────────────────────────────────────────────────────────────────── */
+  .acc + .acc { margin-top: 0.375rem; }
+  .acc-bar { position: relative; }
+  .acc-head {
+    --v-bg: var(--block-soft-bg);
+    --v-bg-h: var(--elevated);
+    /* La bordure fine prend la cinquième couleur de la palette (`--block-soft-border`). */
+    --v-bd: var(--block-soft-border);
+    --v-bd-h: var(--border-light);
+    --v-sheen: var(--acc-sheen);
+    --v-justify: flex-start;
+    --v-align: left;
+    --v-width: 100%;
+    --v-pad-x: 0.5rem;
+    --v-gap: 0.5rem;
+    --v-font: var(--text-2xs, 0.6875rem);
+    --v-leading: var(--text-2xs--line-height, 1rem);
+    /* La casse des intitulés (`--m-caps-*`, recette `caps.css`). */
+    --v-weight: var(--m-caps-weight);
+    --v-tracking: var(--m-caps-tracking);
+    --v-case: var(--m-caps-case);
+    /* Le chevron est le seul dessin de l'en-tête : à la proportion du texte, pas d'une icône. */
+    --v-icon: 0.75rem;
+  }
+  /* Place pour le bouton d'action posé à droite de l'en-tête. */
+  .acc-head--action { --v-pad-end: 2.25rem; }
+  /* Rubrique qui se déplie AU-DESSUS de son en-tête (l'historique, en bas de la colonne) : ouvert,
+     le chevron pointe vers le haut, vers ce qu'il a ouvert. */
+  .acc-head--up { --v-chev-turn: -90deg; }
+  .acc-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* Le compte en retrait par sa couleur, pas par une opacité : 0,6 du texte tombait sous 4,5:1 sur
+     les fonds clairs (néon, mer, dessin). `--text-muted` est testé sur `--block-soft-bg` et
+     `--elevated`. */
+  .acc-count { color: var(--text-muted); }
+  /* Un état de la rubrique dit en clair (« 3 sélectionnées ») : dans l'en-tête, après le titre,
+     en casse et graisse de phrase — ce n'est pas un intitulé. */
+  .acc-status {
+    flex: none;
+    color: var(--accent);
+    font-size: var(--text-xs, 0.75rem);
+    font-weight: 500;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  .acc-chev {
+    flex: none;
+    width: 0.75rem;
+    height: 0.75rem;
+    color: var(--text-muted);
+    transition-property: transform, color;
+    transition-duration: var(--m-dur-chev), var(--m-dur-hover);
+    transition-timing-function: var(--m-spring), var(--m-ease);
+  }
+  /* Le quart de tour se lit sur `--v-chev-turn` (vers le bas par défaut, `Collapsible` compris).
+     Le chevron d'une rangée de liste qui se déplie (`MenuItem row`, dossier d'un arbre) est dans sa
+     colonne de tête (`.menu-lead`) : il tourne sur l'aria-expanded de la rangée. */
+  [aria-expanded="true"] > .acc-chev,
+  [aria-expanded="true"] > .menu-lead > .acc-chev {
+    transform: rotate(var(--v-chev-turn, 90deg));
+    color: var(--text);
+  }
+  @media (hover: hover) {
+    [aria-expanded]:where(:not(:disabled, [aria-disabled="true"])):hover > .acc-chev,
+    [aria-expanded]:where(:not(:disabled, [aria-disabled="true"])):hover > .menu-lead > .acc-chev {
+      color: var(--text);
+    }
+  }
+  /* Divulgation en ligne : ni plaque ni lueur, le texte et le chevron seuls. */
+  .acc-disclosure {
+    color: var(--text-muted);
+    transition: color var(--m-dur-hover) var(--m-ease);
+  }
+  @media (hover: hover) {
+    .acc-disclosure:where(:not(:disabled, [aria-disabled="true"])):hover {
+      color: var(--text);
+    }
+  }
+  .acc-action {
+    position: absolute;
+    top: 50%;
+    right: 0.25rem;
+    translate: 0 -50%;
+    display: flex;
+  }
+  .acc-fold {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows var(--m-dur-fold) var(--m-ease-fold);
+  }
+  .acc-fold > * {
+    min-height: 0;
+    overflow: hidden;
+  }
+  .acc-body {
+    display: grid;
+    /* Une colonne à la largeur du panneau, de minimum nul : sans elle, la colonne implicite (`auto`)
+       prend la largeur min-content du contenu — une ligne `truncate` (requête, titre de sortie)
+       l'élargirait au-delà du panneau, et l'enveloppe de dépliage couperait le texte au lieu de
+       l'ellipse, avec ce qui suit à droite. */
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1px;
+    /* À droite comme en haut, la place d'un anneau de focus : l'enveloppe qui déplie le contenu
+       rogne ce qui dépasse. */
+    padding: 0.25rem 0.25rem 0.375rem 0.75rem;
+  }
+
+  /* ── Voyant ────────────────────────────────────────────────────────────────────────────── */
+  .led {
+    --led: var(--led-off);
+    --led-halo: transparent;
+    --led-halo-blur: 0px;
+    flex: none;
+    width: 0.1875rem;
+    height: 0.75rem;
+    border-radius: var(--m-radius-round);
+    background-color: var(--led);
+    background-image: linear-gradient(to bottom, var(--m-led-gloss), transparent 55%);
+    box-shadow: 0 0 0 var(--m-led-ring) var(--m-led-edge), 0 0 var(--led-halo-blur) var(--led-halo);
+    transition-property: background-color, box-shadow;
+    transition-duration: var(--m-dur-hover);
+    transition-timing-function: var(--m-ease);
+  }
+  .acc-head[aria-expanded="true"] .led,
+  .led[data-on="true"] {
+    --led: var(--accent);
+    --led-halo: var(--led-on-halo);
+    --led-halo-blur: var(--m-led-halo-blur);
+  }
+  @media (hover: hover) {
+    .acc-head:not([aria-expanded="true"]):where(:not(:disabled, [aria-disabled="true"])):hover .led {
+      --led: var(--led-hover);
+    }
+  }
+  /* Perle de palier : ronde, un point spéculaire, son halo à sa couleur. */
+  .led[data-tier] {
+    --led-halo: color-mix(in srgb, var(--led) var(--m-tier-halo), transparent);
+    --led-halo-blur: var(--m-tier-halo-blur);
+    width: 0.5rem;
+    height: 0.5rem;
+    background-image: radial-gradient(circle at 35% 30%, var(--m-led-spec) 0 0.06rem, transparent 0.18rem);
+    box-shadow: 0 0 0 var(--m-led-ring) var(--m-tier-edge), 0 0 var(--led-halo-blur) var(--led-halo);
+  }
+  /* La couleur d'un palier, par son rang : lue par la perle et par la pastille. */
+  [data-tier="0"] { --tier-c: var(--tier-0); }
+  [data-tier="1"] { --tier-c: var(--tier-1); }
+  [data-tier="2"] { --tier-c: var(--tier-2); }
+  [data-tier="3"] { --tier-c: var(--tier-3); }
+  .led[data-tier] { --led: var(--tier-c); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .acc-chev,
+    .acc-fold,
+    .acc-disclosure,
+    .led {
+      transition: none !important;
+    }
+  }
+}

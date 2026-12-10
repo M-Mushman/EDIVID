@@ -1,0 +1,57 @@
+/* Typographie de SCRIBB (décision produit du 2026-10-28, E-120 ; VPS, nexus `7853c4f3`) :
+   Overused Grotesk pour le texte, Fragment Mono pour le code, toutes deux sous OFL 1.1 (licences à
+   côté, dans `fonts/`). Overused Grotesk 0.5 n'a pas encore ș ni ț : Inter, servie par
+   `styles/documents/polices.css`, prend les glyphes qui lui manquent. Chargée après
+   `styles/global.css` et le contrat de design, à spécificité égale ou supérieure.
+
+   Les titres et les boutons passent en Nunito (ST-138 I17, décision G-219 du 2026-10-29, qui
+   revient sur E-120 pour les titres) : la police ronde de toutes les marques, OFL 1.1
+   (`fonts/OFL-Nunito.txt`), mêmes fichiers que la marque de développement. `styles/global.css` la
+   pose par `--font-round` ; Overused Grotesk garde le corps du texte (G-255, ST-146).
+
+   Aucune couleur ici (ST-146, NB3) : les couleurs du kit de marque SCRIBB sont l'identité de toutes
+   les marques (G-248) et vivent dans `styles/global.css` (`--scribb-*`, roses d'action selon
+   G-268). Cette feuille ne garde que ce qui est propre à SCRIBB, sa typographie ;
+   `src/test/contrast.test.ts` refuse qu'une feuille de marque déclare un autre jeton qu'une
+   police, ou une couleur. */
+@font-face {
+  font-family: "Overused Grotesk";
+  src: url("./fonts/overused-grotesk-wght.woff2") format("woff2-variations"), url("./fonts/overused-grotesk-wght.woff2") format("woff2");
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Nunito Variable";
+  src: url("./fonts/Nunito-latin-ext-Variable.woff2") format("woff2-variations"), url("./fonts/Nunito-latin-ext-Variable.woff2") format("woff2");
+  font-weight: 200 1000;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: "Nunito Variable";
+  src: url("./fonts/Nunito-latin-Variable.woff2") format("woff2-variations"), url("./fonts/Nunito-latin-Variable.woff2") format("woff2");
+  font-weight: 200 1000;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+:root,
+[data-brand="karayan"],
+[data-brand="karayan"].strada-splash {
+  --font-display: "Overused Grotesk", "Inter Variable";
+  --font-body: "Overused Grotesk", "Inter Variable";
+  --font-mono: "Fira Code Variable", "JetBrains Mono", monospace; /* EDIVID : Fira Code, déjà servie (/polices-ui), au lieu de Fragment Mono */
+  /* Nunito d'abord ; un glyphe qu'elle n'a pas vient d'Overused Grotesk, puis d'Inter. */
+  --font-round: "Nunito Variable", "Overused Grotesk", "Inter Variable", system-ui, sans-serif;
+}
+
+body {
+  font-family: "Overused Grotesk", "Inter Variable", system-ui, sans-serif;
+}
+
+.message-content code {
+  font-family: var(--font-mono);
+}

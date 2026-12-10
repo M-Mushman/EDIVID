@@ -1,0 +1,372 @@
+/* ═══ Skin « strada » — la matière tactile par défaut (2026-10-20 ; nouveau style, ST-138 I16) ════
+   Direction « Matière tactile », retenue par le porteur du projet : chaque bouton est une plaque
+   posée sur la page, éclairée par le haut ; au survol, son cadre s'allume et une lueur douce s'y
+   pose sous le pointeur ; au clic, il descend d'un pixel et sa brillance se retourne. Le reflet
+   qui faisait le tour de la bordure est retiré (ST-138 I10, décision G-218).
+   Depuis la direction « kawaï » (ST-138 I16, décision G-217) : des galets doux, ronds et
+   brillants (nom de travail « mochi ») — boutons en pilule, bord fondu dans la plaque, léger
+   tassement et rebond à l'appui, soulèvement d'un pixel au survol, intitulés en casse de phrase,
+   boutons et rangées plus hauts, coins plus ronds, filets de structure éteints. L'ancienne
+   matière est gardée en réserve dans `skins/classique.css` (jamais posée avant le lot D-11).
+
+   Le design system tient en TROIS niveaux de jetons, et rien d'autre :
+   1. PALETTE — les couleurs (`--bg`, `--surface`, `--accent`…, et leurs dérivés `--surface-raised`,
+      `--pressed-bg`…), dans `src/styles/global.css`, redéfinies par `data-theme` (clair/sombre) et
+      `data-theme-id` (neon, mer, foret, computer, automne, bonbon). Contrastes : `src/test/contrast.test.ts`.
+   2. MATIÈRE — ce fichier : tout ce qui fait la sensation, préfixé `--m-` — vernis, liserés et
+      ombres (blanc ou noir translucides, jamais une couleur de la palette), profondeur d'appui,
+      tassement, rayons, durées, courbes, pulsations de l'action attendue, projecteur.
+   3. RECETTES — `src/styles/components/*.css` : `.btn`, `.menu*`, `.acc-*`, `.led`, interrupteur.
+      Elles ne contiennent aucune couleur, ombre, rayon, durée ni courbe littérale : seulement des
+      `var()` de palette ou de matière. `src/test/designSystemTokens.test.ts` le vérifie.
+
+   Règles de ce fichier :
+   - une valeur de matière ne lit JAMAIS un jeton de palette : un `var()` se résout là où il est
+     déclaré (ici, sur <html>), et une zone qui redéfinit la palette (l'écran d'accueil,
+     `data-brand="karayan"`) ne serait pas suivie ;
+   - spécificité nulle (`:where`) : n'importe quel autre skin l'emporte, quel que soit l'ordre de
+     chargement.
+
+   UN AUTRE SKIN = un fichier `src/styles/skins/<nom>.css`, importé par `global.css` après celui-ci,
+   qui ne contient que :
+     :root[data-skin="<nom>"] { --m-…: …; }
+     :root[data-skin="<nom>"][data-theme="light"] { --m-…: …; }
+   Il ne redéfinit que ce qui change ; le reste vient d'ici. Piège de cascade : son bloc sombre
+   l'emporte sur le clair d'ici (spécificité nulle) — un jeton que ce fichier fait varier entre
+   sombre et clair (vernis, liserés, ombres), s'il est redéfini, l'est donc dans les DEUX blocs,
+   sinon le thème clair prendrait sa valeur sombre. `designSystemTokens.test.ts` le vérifie sur
+   tout fichier de `skins/`. Aucun composant ni aucune recette n'est
+   touché. L'attribut `data-skin` se pose sur <html> ; absent, c'est ce skin. */
+
+/* ── Thème sombre (et valeurs communes aux deux thèmes) ─────────────────────────────────────── */
+:where(:root) {
+  /* Courbes. */
+  --m-ease: cubic-bezier(0.16, 1, 0.3, 1);         /* `--transition-interactive` du contrat KARAYAN */
+  --m-spring: cubic-bezier(0.34, 1.8, 0.5, 1);     /* le rebond : interrupteur, remontée d'un bouton */
+  --m-ease-press: cubic-bezier(0, 0, 0.58, 1);     /* ease-out : l'aller de l'appui */
+  --m-ease-soft: cubic-bezier(0.25, 0.1, 0.25, 1); /* ease : teintes de l'interrupteur */
+  --m-ease-fold: cubic-bezier(0.2, 0.9, 0.3, 1.04); /* une rubrique d'accordéon se déplie, un rien au-delà */
+
+  /* Durées. */
+  --m-dur-hover: 220ms;         /* fond, bord, couleur, ombre, lueur au survol et au retour */
+  --m-dur-press: 80ms;          /* l'aller de l'appui */
+  --m-dur-release: 300ms;       /* la remontée d'un bouton rectangulaire, amortie */
+  --m-dur-release-pill: 360ms;  /* la remontée d'une pilule, avec rebond */
+  --m-dur-row: 140ms;           /* une rangée de menu */
+  --m-dur-link: 220ms;          /* le soulignement d'un lien se dessine */
+  --m-dur-menu-fade: 160ms;     /* entrée d'un panneau de menu : opacité */
+  --m-dur-menu-move: 240ms;     /* entrée d'un panneau de menu : déplacement */
+  --m-dur-chev: 300ms;          /* le chevron d'un accordéon tourne */
+  --m-dur-fold: 240ms;          /* le contenu d'un accordéon se déplie */
+  --m-dur-switch-slide: 420ms;  /* le bouton de l'interrupteur glisse */
+  --m-dur-switch-track: 300ms;  /* la piste change de teinte */
+  --m-dur-switch-stretch: 160ms;/* le bouton s'étire à l'appui */
+  /* L'ASTROLAB qui s'ouvre en astrolabe (recette 20, maquette choisie par le porteur du projet) : la
+     poignée pivote (`--m-dur-menu-move`), puis, séparés par une pose, le moyeu, chaque couronne, les
+     libellés ; au repli, chaque couronne puis le moyeu rentrent en `--m-dur-astro-out`. Les anneaux
+     gradués s'allument en `--m-dur-astro-dial`. */
+  --m-dur-astro-pause: 100ms;
+  --m-dur-astro-hub: 260ms;
+  --m-dur-astro-ring: 340ms;
+  --m-dur-astro-labels: 180ms;
+  --m-dur-astro-out: 200ms;
+  --m-dur-astro-dial: 560ms;
+  --m-ease-astro-in: cubic-bezier(0.5, 0, 0.75, 0); /* une couronne qui rentre : elle part lentement, puis file */
+  /* L'opacité des anneaux gradués : au survol de la poignée, au plus fort de l'ouverture, ouverts. */
+  --m-astro-dial-hover: 0.3;
+  --m-astro-dial-peak: 0.45;
+  --m-astro-dial-rest: 0.22;
+  /* Le moyeu grandit depuis 0,4 de sa taille ; une couronne jaillit depuis la moitié de la sienne et
+     dépasse un rien avant de se caler. */
+  --m-astro-hub-scale: 0.4;
+  --m-astro-ring-scale: 0.5;
+  --m-astro-ring-over-scale: 1.03;
+  /* Le spot de l'ASTROLAB (recette 20) : une ellipse de lumière froide et douce, intensité 0,30 au
+     centre (choix du porteur du projet), presque éteinte à 55 %, nulle à 78 % ; il s'allume et
+     s'éteint en `--m-dur-astro-spot`. L'ombre portée de l'éventail tombe en bas à droite. */
+  --m-dur-astro-spot: 420ms;
+  --m-astro-spot-a: 0.3;
+  --m-astro-spot-0: rgb(205 228 255 / var(--m-astro-spot-a));
+  --m-astro-spot-1: rgb(205 228 255 / 0.06);
+  --m-astro-spot-2: transparent;
+  --m-astro-shadow: drop-shadow(8px 12px 14px rgb(2 6 11 / 0.55));
+
+  /* Le halo de l'action attendue (`attention` de Button) : il pulse `--m-attention-count` fois,
+     puis reste allumé, fixe. */
+  --m-attention-count: 3;       /* trois pulsations, puis posé */
+  --m-attention-pulse-dur: 1600ms; /* une pulsation */
+  --m-attention-glow: 45%;      /* force de la couleur du halo posé */
+  --m-attention-blur: 1rem;   /* flou du halo posé */
+  --m-attention-spread: 2px;    /* portée du halo posé */
+  --m-attention-pulse-blur: 1rem; /* ce que la pulsation ajoute au flou, à son sommet */
+  --m-attention-pulse-spread: 4px;   /* et à la portée */
+  /* La lueur intérieure du survol (`sheen.css`) : le projecteur qui suit le pointeur, sa taille
+     et sa force dans la plaque — douce, le texte reste sur un fond de palette testé. */
+  --m-spot-size: 7rem;
+  --m-spot: 25%;
+  --m-spot-ghost: 30%;
+  --m-spot-row: 25%;
+
+  /* Rayons. Pilule pour tout bouton (un bouton à icône seule devient un rond). Panneau 20 − marge 4
+     = rangée 16 : coins concentriques. */
+  --m-radius-btn: 9999px;
+  --m-radius-btn-lg: 9999px;
+  --m-radius-btn-xl: 9999px;
+  --m-radius-pill: 9999px;
+  --m-radius-link: 0.5rem;
+  --m-radius-menu: 1.25rem;
+  --m-radius-row: 1rem;
+  --m-radius-round: 9999px;
+  --m-radius-tile: 1.25rem;     /* tuile d'étape (Stepper) */
+  --m-radius-card: 1.75rem;     /* carte posée sur un fond (écran d'accueil) */
+  --m-card-pad: 1.5rem;        /* sa marge intérieure */
+  /* La respiration (2026-12-02, `breath.css`, DESIGN_SYSTEM §7 quinquies) : le porteur du projet, en
+     regardant iCloud, « les éléments laissent beaucoup de vide en eux, ce qui donne un sentiment de
+     respiration et de calme ». Deux blocs distincts ne se touchent jamais ; l'écart et la marge
+     intérieure sont des jetons, jamais une valeur au cas par cas. Avant : fil 1 rem, bulles
+     0,5 × 1 rem, fiches 0,75 × 1 rem, entre deux messages 1 rem, zone de saisie 0,75 rem et collée
+     au fil, gestes 0,5 rem, fenêtres de la bande de droite 0,5 × 0,75 rem. */
+  --m-space-block: 1.25rem;     /* l'écart minimal entre deux blocs distincts (le fil et la zone de saisie) */
+  --m-space-flow: 1.5rem;       /* entre deux messages, deux fiches du fil */
+  --m-space-inner: 0.875rem;    /* entre les parties d'un même bloc (titre, corps, pied d'une fiche) */
+  --m-space-edge: 1rem;         /* entre un bloc et le bord du cadre qui le porte (alignée sur le fil) */
+  --m-space-gesture: 0.625rem;  /* entre deux gestes voisins (les boutons de la zone de saisie) */
+  --m-pad-thread: 1.25rem 1rem; /* la marge intérieure du fil : en haut et en bas, `--m-space-block` au moins */
+  --m-pad-bubble: 0.875rem 1.25rem; /* d'une bulle de message */
+  --m-pad-card: 1.25rem 1.375rem;   /* d'une fiche de SAFO au bout du fil */
+  --m-pad-composer: 1rem;       /* de la zone de saisie */
+  --m-pad-window: 1rem 1.25rem 1.25rem; /* d'une fenêtre de la bande de droite */
+  --m-fade-edge: 1rem;          /* le fondu du fil sous la zone de saisie et sous son bord haut */
+  --m-fade-ink: rgb(0 0 0);     /* l'encre du masque de ce fondu (seule son opacité compte) */
+
+  /* Profondeur et tassement. */
+  --m-press-y: 1px;             /* un pixel entier : le texte ne se repixelise pas */
+  --m-press-scale-pill: 0.94;
+  --m-press-scale-pill-xl: 0.94;
+  --m-switch-stretch: 1.28;     /* le bouton de l'interrupteur s'étire vers sa destination */
+  --m-menu-enter-y: -8px;
+  --m-disabled-opacity: 0.45;
+  --m-link-press-opacity: 0.7;
+  --m-dim-opacity: 0.38;        /* une carte de la Une qui ne parle pas du mot choisi s'efface (ST-254) */
+
+  /* La lentille de brillance : hauteur fixée par taille, toujours au-dessus des lettres — le texte
+     reste sur un fond de palette testé. Réglée sur les hauteurs du nouveau style (28, 32, 40 px) ;
+     que le haut des glyphes reste dessous est à vérifier en fenêtre (R-107). */
+  --m-lens-sm: 0.4375rem;
+  --m-lens-md: 0.5625rem;
+  --m-lens-lg: 0.8125rem;
+  --m-lens-xl: 1rem;
+  --m-lens-mid: 0.6;           /* point de la lentille où elle tombe à `--m-lens-fade` */
+  --m-lens-fade: 30%;
+  --m-lens-o: 0.9;             /* opacité au repos */
+  --m-lens-o-hover: 1;
+  --m-lens-o-press: 0.45;        /* retournée au clic */
+  --m-lens-o-pressed: 0.4;     /* bouton à bascule enfoncé */
+  --m-well-blur: 3px;           /* le creux de l'appui */
+
+  /* Vernis, liserés, ombres — sombre. Liserés intérieurs éteints (ST-138 I1) : un filet de 1 px
+     posé contre la bordure, lissé par un autre chemin de rendu, doublait le contour en escalier
+     aux coins ; la bordure seule dessine le bord, l'ombre floue le volume. Les couches restent
+     (même nombre, même ordre) pour qu'un skin puisse les rallumer. */
+  --m-gloss: rgb(255 255 255 / 0.14);
+  --m-shade: rgb(0 0 0 / 0.18);
+  --m-hi: transparent;
+  --m-lo: transparent;
+  --m-well: rgb(0 0 0 / 0.4);
+  --m-dim: rgb(0 0 0 / 0.1);
+  --m-drop: 0 1px 2px rgb(0 0 0 / 0.3), 0 6px 14px -6px rgb(0 0 0 / 0.55);
+  --m-drop-hover: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 22px -8px rgb(0 0 0 / 0.6);
+  --m-drop-ghost: 0 1px 2px rgb(0 0 0 / 0.18), 0 0 0 transparent;
+  --m-drop-none: 0 0 0 transparent, 0 0 0 transparent;
+  --m-drop-step: 0 4px 10px -4px rgb(0 0 0 / 0.45);
+  /* Sur un aplat plein (primaire, danger plein) : le bord fonce la couleur sans en écrire une. */
+  --m-fill-edge: rgb(0 0 0 / 0.12);
+  --m-fill-edge-hover: rgb(0 0 0 / 0.16);
+  --m-fill-hi: transparent;
+  --m-fill-hi-hover: transparent;
+  --m-fill-lo: transparent;
+  --m-fill-gloss: rgb(255 255 255 / 0.32);
+  --m-fill-shade: rgb(0 0 0 / 0.08);
+  /* Panneau de menu : vernis sur les premiers pixels, ombre flottante statique. */
+  --m-varnish: rgb(255 255 255 / 0.05);
+  --m-varnish-depth: 3rem;
+  --m-float: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 2px 4px rgb(0 0 0 / 0.25), 0 24px 48px -18px rgb(0 0 0 / 0.7);
+  /* La feuille d'un document posée sur le fond de la page (ST-143, A2 ; `.strada-page`) : un contact
+     net, puis une ombre longue et douce qui la décolle ; jamais imprimée. */
+  --m-sheet-shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 14px 36px -14px rgb(0 0 0 / 0.65);
+  /* Voyants et perles de palier. */
+  --m-led-gloss: rgb(255 255 255 / 0.5);
+  --m-led-edge: rgb(0 0 0 / 0.2);
+  --m-led-spec: rgb(255 255 255 / 0.85);
+  --m-led-halo-blur: 8px;
+  --m-tier-edge: rgb(0 0 0 / 0.25);
+  --m-tier-halo: 60%;
+  --m-tier-halo-blur: 6px;
+  /* Interrupteur : piste creusée, bouton bombé. */
+  --m-track-shadow: inset 0 2px 5px rgb(0 0 0 / 0.4), inset 0 -1px 1px rgb(255 255 255 / 0.05);
+  --m-knob-gloss: linear-gradient(160deg, rgb(255 255 255 / 1), rgb(255 255 255 / 0.78));
+  --m-knob-shadow: 0 2px 6px rgb(0 0 0 / 0.4), inset 0 1px 1px rgb(255 255 255 / 0.9);
+  --m-knob-shadow-press: 0 1px 3px rgb(0 0 0 / 0.4), inset 0 1px 1px rgb(255 255 255 / 0.9);
+  /* Fenêtres flottantes et fond liquide (ST-127, I3 ; recette `floating.css`). Le voile d'une
+     fenêtre modale, léger, teinte et flou : le fond liquide d'une vue flottante se voit derrière ;
+     sur une conversation, c'est tout le voile, sans animation, et la conversation se devine sous
+     lui (G-183) ; la plaque d'une fenêtre (rayon, marge autour d'une vue flottante) ; le fondu du
+     fond pendant la compilation du shader. Valeurs de départ, à régler en recette (R-60). */
+  --m-veil: rgb(0 0 0 / 0.28);
+  --m-veil-blur: 6px;
+  /* Les fenêtres de verre de la bande de droite (ST-284 ; recette `book.css`) : la part du fond élevé
+     et celle de `--paint-3` dans leur verre (translucide et flouté comme le veut le livre ouvert ; flou fort pour que le fil ne se lise pas dessous, 2026-11-25), le flou et la saturation de ce qu'on
+     voit à travers, la part du texte dans leur bord, leur reflet, leur ombre portée, et celle des
+     onglets « gel ». */
+  --m-glass-fill: 52%;
+  --m-glass-tint: 12%;
+  --m-glass-blur: 22px;
+  --m-glass-saturate: 1.6;
+  /* Le grain du verre sablé : un bruit fin, presque invisible, posé sur tout le verre (fenêtres et
+     onglets de droite) ; il fait lire la surface comme dépolie plutôt que comme une vitre lisse. */
+  --m-glass-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+  --m-glass-edge: 20%;
+  --m-glass-sheen: rgb(255 255 255 / 0.18);
+  --m-glass-shadow: 0 24px 48px -22px rgb(0 0 0 / 0.6);
+  --m-glass-tab-shadow: 0 6px 16px -8px rgb(0 0 0 / 0.5);
+  /* L'intercalaire en retrait, derrière la page : l'ombre de la page sur son bord (recette du livre
+     ouvert, 2026-11-25). */
+  --m-tab-recess: inset -0.5rem 0 0.5rem -0.375rem var(--m-veil);
+  /* La forme d'un intercalaire (recette du livre ouvert, seconde, 2026-11-25 ; référence du porteur
+     du projet) : une feuille dont l'onglet dépasse du bord. À la jonction avec la feuille, un congé
+     concave ; puis une épaule à peine en biais ; au bout, un coin largement arrondi. Trois couches de masque : le
+     chapeau du haut, le corps, le chapeau du bas (10 px chacun, à la largeur de l'onglet). `-r` :
+     la feuille est à gauche (les fenêtres, à droite du chat) ; `-l` : la feuille est à droite (les
+     modes, à gauche de la page Document). Des masques, sans couleur : seule leur opacité compte. */
+  --m-tab-cap: 10px;
+  /* Le titre du projet dans le bandeau (ST-296) : en capitales, comme un titre de presse. */
+  --m-title-case: uppercase;
+  --m-tab-mask-r:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 10' preserveAspectRatio='none'%3E%3Cpath d='M0 0C3 0 4 .4 6 1L30 2.6C36 3 40 5 40 10H0Z'/%3E%3C/svg%3E") top / 100% var(--m-tab-cap) no-repeat,
+    linear-gradient(#000, #000) center / 100% calc(100% - 2 * var(--m-tab-cap) + 2px) no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 10' preserveAspectRatio='none'%3E%3Cpath d='M0 10C3 10 4 9.6 6 9L30 7.4C36 7 40 5 40 0H0Z'/%3E%3C/svg%3E") bottom / 100% var(--m-tab-cap) no-repeat;
+  --m-tab-mask-l:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 10' preserveAspectRatio='none'%3E%3Cpath d='M40 0C37 0 36 0.4 34 1L10 2.6C4 3 0 5 0 10H40Z'/%3E%3C/svg%3E") top / 100% var(--m-tab-cap) no-repeat,
+    linear-gradient(#000, #000) center / 100% calc(100% - 2 * var(--m-tab-cap) + 2px) no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 10' preserveAspectRatio='none'%3E%3Cpath d='M40 10C37 10 36 9.6 34 9L10 7.4C4 7 0 5 0 0H40Z'/%3E%3C/svg%3E") bottom / 100% var(--m-tab-cap) no-repeat;
+  /* La bulle de mise en forme sur une sélection (ST-143, A3 ; recette `bubble-toolbar.css`) : la
+     part du fond élevé dans son voile, le texte se devinant dessous ; floutée de `--m-veil-blur`. */
+  --m-bubble-alpha: 82%;
+  --m-radius-window: 1.5rem;
+  --m-window-gap: 1.5rem;
+  --m-dur-liquid-fade: 240ms;
+  /* Les choix d'une fiche de précision (ST-135 ; recette `choices.css`) : taille du rond et de la
+     case, épaisseur de leur bord, point d'un rond coché, teinte d'accent d'une rangée survolée. */
+  --m-choice-size: 1.125rem;
+  --m-choice-border: 2px;
+  --m-choice-dot: 0.5625rem;
+  --m-choice-hover: 10%;
+  /* Le graphe empilé (ST-140 ; lu par son canevas, `drawStack.ts`) : le vernis des colonnes, une
+     lumière qui descend du sommet du graphe. */
+  --m-bar-gloss: rgb(255 255 255 / 0.3);
+  /* La colonne du robot, à gauche du bandeau (ST-140 ; NABU depuis ST-146, NB11) : la grille du
+     bandeau la garde (`Band.test.tsx`), NABU s'y pose (recette `nabu.css`). La matière de l'ancienne
+     tête (coque, laque, flottement, yeux) a été retirée avec elle (NB16). */
+  --m-robot-col: 96px;
+  /* NABU dans le bandeau (ST-146, NB11 ; décision G-263, à trancher sur capture) : deux cadrages du
+     visage du kit (cadre de 9,4 unités) dans la colonne du robot (`--m-robot-col`, 76 px de haut
+     utiles) — recette `nabu.css`.
+     - (a) « tout » : le cadre entier dans la hauteur de la colonne (l'écran fait environ 48 × 32 px) ;
+     - (c) « écran », par défaut : l'écran et l'antenne remplissent la colonne (environ 73 × 49 px),
+       le stylet et l'ombre débordent vers le bas, où le bandeau les coupe ; le haut du cadre est
+       remonté de ce que l'antenne laisse vide. */
+  --m-nabu-full: 76px;
+  --m-nabu-screen: 115px;
+  --m-nabu-screen-top: -10px;
+
+  /* Ce que les recettes écrivaient encore en dur (ST-138 I15, étape 1 de la direction « kawaï »),
+     mis en jetons, puis réglé par le nouveau style (I16) ; `skins/classique.css` garde l'ancien.
+     - le contour d'une plaque : la part de la couleur du bord, le reste pris à la plaque (100 % :
+       le bord tel quel ; en deçà, il se fond dans la plaque) ; */
+  --m-edge: 55%;
+  /* - l'appui de tout bouton : son tassement (la pilule garde le sien, `--m-press-scale-pill`) et
+       la courbe de sa remontée ; le soulèvement au survol (un pixel entier, ou rien) ; */
+  --m-press-scale: 0.96;
+  --m-release-ease: var(--m-spring);
+  --m-hover-y: -1px;
+  /* - la casse des intitulés (`.caps`, en-têtes d'accordéon, titres de menu, `.btn--caps`,
+       pastille de palier) : capitales, interlettrage, graisse ; */
+  --m-caps-case: none;
+  --m-caps-tracking: 0.01em;
+  --m-caps-weight: 700;
+  /* - la hauteur d'un bouton par taille (sm, md, lg) et d'une rangée de menu ; */
+  --m-btn-h-sm: 1.75rem;
+  --m-btn-h-md: 2rem;
+  --m-btn-h-lg: 2.5rem;
+  --m-row-h: 2rem;
+  /* - les rayons des classes Tailwind `rounded-sm` à `rounded-xl` (`@theme`, `global.css`) ;
+       `rounded` seul, qui écrivait 0,25 rem en dur, est devenu `rounded-sm` ; */
+  --m-radius-sm: 0.5rem;
+  --m-radius-md: 0.75rem;
+  --m-radius-lg: 1rem;
+  --m-radius-xl: 1.25rem;
+  /* - les filets lumineux de structure (`.seam-*`, `.vivid-edge`) : 1 allumés, 0 éteints. */
+  --m-seam: 0;
+  /* La densité (ST-138 I17, étape 5) : le rayon du bandeau de travail (`rounded-band`), sans cadre. */
+  --m-radius-band: 1.5rem;
+
+  /* La matière hypergraphique (2026-10-30, Noir et blanc « Renaissance », seul thème qui les règle) :
+     des défauts neutres, qui laissent tout le reste à l'identique.
+     - l'épaisseur des contours d'un bouton, d'un en-tête d'accordéon, d'un panneau de menu et d'une
+       fenêtre ; le contour du voyant ; */
+  --m-border-w: 1px;
+  --m-led-ring: 0.5px;
+  /* - le désactivé : le style de son contour (tirets en 1-bit, où l'opacité ferait un gris) et la
+       part du fond qui remplace la plaque (100 % : un primaire désactivé devient un cadre vide) ; */
+  --m-disabled-border-style: solid;
+  --m-disabled-flatten: 0%;
+  /* - le soulignement d'un lien au repos (100 % : souligné en permanence) ; */
+  --m-link-ul-rest: 0%;
+  /* - les halos flous de la feuille globale (zone de saisie, champ, lueur de l'accueil, bulle de la
+       visite) et du fond liquide : 1 allumés, 0 éteints ; */
+  --m-halo: 1;
+  /* - le style de l'indication d'un champ (`::placeholder`) ; */
+  --m-placeholder-style: normal;
+  /* - la marque de la suggestion en grisé de l'écriture assistée, en plus de sa couleur : `none`
+       ici ; des tirets en Noir et blanc, où le texte en retrait est le texte (seconde relecture de
+       ST-143 : « des tirets, jamais un gris ») ; */
+  --m-ghost-decoration: none;
+  /* - la part de l'encre inverse (`--selected-fg`, `--selected-fg-muted`) dans le texte d'une rangée
+       de menu choisie : 0 % garde la couleur de sa variante (danger, barre…) ; 100 % en Noir et blanc,
+       où la rangée choisie est un bloc inversé. */
+  --m-ink-on-selection: 0%;
+}
+
+/* ── Thème clair : seulement ce qui change ─────────────────────────────────────────────────── */
+:where(:root[data-theme="light"]) {
+  --m-gloss: rgb(255 255 255 / 0.92);
+  --m-shade: rgb(0 0 0 / 0.04);
+  --m-well: rgb(0 0 0 / 0.12);
+  --m-dim: rgb(0 0 0 / 0.05);
+  --m-drop: 0 1px 2px rgb(0 0 0 / 0.05), 0 6px 14px -6px rgb(0 0 0 / 0.14);
+  --m-drop-hover: 0 1px 2px rgb(0 0 0 / 0.06), 0 10px 22px -8px rgb(0 0 0 / 0.18);
+  --m-drop-ghost: 0 1px 2px rgb(0 0 0 / 0.04), 0 0 0 transparent;
+  --m-drop-step: 0 4px 10px -4px rgb(0 0 0 / 0.12);
+  --m-varnish: rgb(255 255 255 / 0.75);
+  --m-float: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 2px 4px rgb(0 0 0 / 0.05), 0 20px 40px -16px rgb(0 0 0 / 0.2);
+  --m-sheet-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 12px 32px -14px rgb(0 0 0 / 0.24);
+  --m-track-shadow: inset 0 2px 5px rgb(0 0 0 / 0.14), inset 0 -1px 1px rgb(255 255 255 / 0.9);
+  --m-veil: rgb(0 0 0 / 0.14);
+  /* Le verre en clair : un peu plus de fond pour que le texte se lise, un reflet plus net, une ombre
+     plus légère. */
+  --m-glass-fill: 58%;
+  --m-glass-tint: 14%;
+  --m-glass-edge: 26%;
+  --m-glass-sheen: rgb(255 255 255 / 0.7);
+  --m-glass-shadow: 0 20px 40px -22px rgb(24 28 48 / 0.28);
+  --m-glass-tab-shadow: 0 6px 14px -8px rgb(24 28 48 / 0.22);
+  --m-tab-recess: inset -0.5rem 0 0.5rem -0.375rem var(--m-veil);
+  --m-bar-gloss: rgb(255 255 255 / 0.45);
+  /* Le spot en clair (recette du livre ouvert, 2026-11-25 : « une grosse tache grise qui salit la
+     page ») : une lueur blanche légère, qui s'éteint avant le bord, sans aucun voile gris — la
+     recette la teinte du thème (`astrolab.css`) ; l'ombre de l'éventail, courte et claire. */
+  --m-astro-spot-0: rgb(255 255 255 / 0.4);
+  --m-astro-spot-1: rgb(255 255 255 / 0.12);
+  --m-astro-spot-2: transparent;
+  --m-astro-shadow: drop-shadow(4px 6px 8px rgb(24 28 48 / 0.12));
+}

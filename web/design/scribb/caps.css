@@ -1,0 +1,27 @@
+/* ═══ Recette — la casse des intitulés (ST-138 I15) ════════════════════════════════════════════════
+   Un intitulé s'écrit en casse de phrase, dans le catalogue comme dans le code : ni capitales dans
+   la chaîne, ni `toUpperCase()`. C'est la matière qui décide s'il s'affiche en capitales
+   (`--m-caps-case`) : le style d'aujourd'hui, en capitales ; le nouveau style (ST-138 I16), en casse
+   de phrase. Sigles et noms de mode (DOCX, API, UE, MAGIC MODE) restent écrits tels quels.
+
+   - `.caps` : un intitulé — petit titre, étiquette de tuile, premier maillon du fil d'Ariane —,
+     avec la casse, l'interlettrage et la graisse de la matière (l'étiquette de tuile garde sa casse
+     de phrase, `ui/TileLabel.tsx` : en capitales, ses mots ne tiennent pas dans 68 px) ;
+   - `.caps-case` : la casse seule, pour un mot pris dans une ligne déjà composée (une zone, les
+     positions d'un interrupteur, la barre de menus, un bouton) : il garde la graisse et
+     l'interlettrage de sa ligne.
+
+   Couche `components` : un utilitaire posé à côté (`tracking-wide`, `font-medium`) l'emporte. Les
+   recettes qui écrivaient leurs capitales (`.acc-head`, `.menu-label`, `.btn--caps`)
+   lisent les mêmes jetons. */
+
+@layer components {
+  .caps {
+    text-transform: var(--m-caps-case);
+    letter-spacing: var(--m-caps-tracking);
+    font-weight: var(--m-caps-weight);
+  }
+  .caps-case {
+    text-transform: var(--m-caps-case);
+  }
+}

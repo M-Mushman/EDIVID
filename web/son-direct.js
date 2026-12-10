@@ -110,7 +110,7 @@ export function creerSonDirect(video) {
   };
   video.addEventListener('play', async () => { await demarrer(); await ctx.resume(); suivre(); });
   for (const ev of ['pause', 'seeked', 'ratechange', 'waiting', 'playing']) video.addEventListener(ev, suivre);
-  setInterval(() => { if (!video.paused) suivre(); }, 250);
+  const minuterie = setInterval(() => { if (!video.paused) suivre(); }, 250);
 
   // Gain des fondus (afade du rendu, linéaire), recalculé à chaque image tant que la vidéo joue.
   const gainFondu = () => {
@@ -129,6 +129,12 @@ export function creerSonDirect(video) {
   for (const ev of ['play', 'seeked', 'pause']) video.addEventListener(ev, () => requestAnimationFrame(suivreFondu));
 
   return {
+    /** Le lecteur est remplacé (autre projet) : minuterie arrêtée, pistes coupées, contexte audio fermé. */
+    detruire() {
+      clearInterval(minuterie);
+      for (const p of Object.values(pistes)) { p.pause(); p.removeAttribute('src'); }
+      ctx?.close().catch(() => {});
+    },
     /** Fondus d'ouverture et de fin : { ouverture, fin ('aucun' | 'noir' | 'blanc'), duree (s) }. */
     fondus(f) { fondus = { ...fondus, ...f }; suivreFondu(); },
     /** actif : l'aperçu a ses pistes à part et la personne veut le son en direct ; sinon la vidéo passe telle quelle. */

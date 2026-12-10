@@ -1,0 +1,300 @@
+/* ═══ Recette — les menus : une plaque flottante, des rangées de la même matière ═════════════════
+   Un seul panneau (`.menu`), une seule rangée (`.menu-item`), une seule marque de sélection (coche
+   dans une colonne fixe, graisse 600, galet indigo), pilotée par aria-checked, aria-selected ou
+   aria-current (sauf "false"). La colonne de tête (`.menu-lead` : icône ou voyant) est distincte
+   de la colonne de coche : un palier garde sa pastille ET sa coche.
+
+   Rangée : galet au survol et en surbrillance clavier (`data-active`), creux à l'appui sans
+   déplacement (une rangée qui bouge fait trembler la colonne), lueur douce sous le pointeur
+   (`sheen.css`). Mêmes règles que `buttons.css` : variables `--v-*` pour les variantes, créneaux
+   `--s-*` pour les états, aucune valeur littérale de couleur, d'ombre, de rayon, de durée ni de
+   courbe. */
+
+/* Entrée du panneau, jouée une fois au montage (hors couche : règle de départ). Pas d'échelle :
+   le texte resterait flou. Sans @starting-style, le menu apparaît simplement. Garder une clé React
+   stable sur le panneau, sinon l'entrée se rejoue à chaque frappe. */
+@starting-style {
+  .menu {
+    opacity: 0;
+    transform: translateY(var(--m-menu-enter-y));
+  }
+}
+
+@layer components {
+  /* Un menu posé en portail au-dessus de tout (le menu utilisateur, recette du livre ouvert,
+     2026-11-25 : il passait sous la page Chat, inaccessible) : au-dessus des fenêtres de verre (30)
+     et du voile des fenêtres flottantes (60). Sa place, mesurée sur son bouton, est en style. */
+  .menu-layer {
+    position: fixed;
+    z-index: 70;
+  }
+
+  /* ── Panneau ───────────────────────────────────────────────────────────────────────────── */
+  .menu {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 15rem;
+    /* Borné par la fenêtre, jamais en pourcentage : un panneau `absolute` résout `100 %` contre
+       l'enveloppe `relative` de son déclencheur (32 px pour l'avatar du menu utilisateur), et
+       `min-width` l'emportant, le `w-64` du panneau retombait à 15rem. */
+    max-width: calc(100vw - 1rem);
+    padding: 0.25rem;
+    border: var(--m-border-w) solid var(--border-light);
+    border-radius: var(--m-radius-menu);
+    background-color: var(--surface);
+    background-image: linear-gradient(to bottom, var(--m-varnish), transparent var(--m-varnish-depth));
+    /* Statique : peinte une fois. Pas de verre dépoli : trop coûteux sous WebKitGTK pendant qu'une
+       réponse s'écrit. */
+    box-shadow: var(--m-float);
+    color: var(--text);
+    transform-origin: top left;
+    transition-property: opacity, transform;
+    transition-duration: var(--m-dur-menu-fade), var(--m-dur-menu-move);
+    transition-timing-function: var(--m-ease-press), var(--m-ease);
+  }
+  .menu-label {
+    /* Aligné sur le texte des rangées, après la colonne de coche. */
+    padding: 0.375rem 0.5rem 0.25rem 1.9375rem;
+    color: var(--text-muted);
+    font-size: var(--text-2xs, 0.6875rem);
+    font-weight: var(--m-caps-weight);
+    letter-spacing: var(--m-caps-tracking);
+    text-transform: var(--m-caps-case);
+  }
+  .menu-sep {
+    height: 1px;
+    margin: 0.25rem 0.5rem;
+    background-color: var(--border);
+  }
+
+  /* ── Rangée ────────────────────────────────────────────────────────────────────────────── */
+  :where(.menu-item) {
+    --v-bg: transparent;
+    --v-bg-h: var(--elevated);
+    --v-fg: var(--text);
+    --v-hi: transparent;
+    --v-hi-h: var(--m-hi);
+    --v-sheen: var(--glow-bright);
+    --v-spot: var(--m-spot-row);
+    --v-width: 100%;
+    --v-min-h: var(--m-row-h);
+    --v-pad: 0.3125rem 0.5rem;
+    --v-gap: 0.5rem;
+    --v-weight: 400;
+  }
+  .menu-item {
+    --s-hi: var(--v-hi);
+    --s-well: transparent;
+    --s-dim: transparent;
+    --s-glow-o: 0;
+    --s-dur: var(--m-dur-row);
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    gap: var(--v-gap);
+    width: var(--v-width);
+    min-height: var(--v-min-h);
+    padding: var(--v-pad);
+    border: 1px solid transparent;
+    border-radius: var(--m-radius-row);
+    background-color: var(--v-bg);
+    color: var(--v-fg);
+    font: inherit;
+    font-size: var(--text-xs, 0.75rem);
+    line-height: var(--text-xs--line-height, 1rem);
+    font-weight: var(--v-weight);
+    text-align: left;
+    cursor: pointer;
+    box-shadow:
+      inset 0 1px 0 var(--s-hi),
+      inset 0 1px var(--m-well-blur) var(--s-well),
+      inset 0 0 0 999px var(--s-dim);
+    transition-property: background-color, box-shadow, color;
+    transition-duration: var(--s-dur);
+    transition-timing-function: var(--m-ease);
+  }
+  .menu-item svg {
+    flex: none;
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+  /* Colonne de coche fixe (14 px) sur TOUTES les rangées : libellés alignés, une seule marque. */
+  .menu-check {
+    display: inline-flex;
+    flex: none;
+    width: 0.875rem;
+    height: 0.875rem;
+    /* L'accent posé sur une sélection : `--pressed-fg` (l'accent ; l'encre inverse en Noir et blanc,
+       où la rangée choisie est un bloc inversé). */
+    color: var(--pressed-fg);
+    visibility: hidden;
+  }
+  /* Au moins la largeur d'une icône : un drapeau ou un sigle de langue, un peu plus large, ne
+     déborde pas sur le libellé. */
+  .menu-lead {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    min-width: 0.875rem;
+    color: var(--text-muted);
+  }
+  /* Un chevron d'accordéon en tête de rangée (dossier d'un arbre) : à la proportion du texte,
+     comme dans un en-tête d'accordéon, et non à celle d'une icône. */
+  .menu-lead > .acc-chev {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+  .menu-text {
+    flex: 1;
+    min-width: 0;
+  }
+  /* Une mention à lire (« Local », « UE », « actuelle ») : 12 px, comme tout texte à lire — le 11 px
+     est réservé aux pastilles et aux petits titres en capitales (ST-108). */
+  .menu-trail {
+    flex: none;
+    margin-left: auto;
+    padding-left: 1rem;
+    color: var(--text-muted);
+    font-size: var(--text-xs, 0.75rem);
+    /* Des chiffres de même largeur : les comptes d'un arbre s'alignent en colonne (recette de la
+       0.1.26), alignés à droite. */
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+  }
+  /* La place d'un geste au bout d'une rangée de liste, réservée même vide (`MenuRowAction`) : la
+     largeur d'un bouton-icône `sm`, pour que tous les comptes finissent au même bord. */
+  .menu-row-action {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--m-btn-h-sm);
+  }
+
+  /* Variantes : des variables. */
+  .menu-item--danger {
+    --v-fg: var(--danger);
+    --v-sheen: var(--danger);
+  }
+  /* Barre de menus (Fichier, Affichage…) : la même rangée, compacte ; ouverte = durable. */
+  .menu-item--bar {
+    --v-fg: var(--text-muted);
+    --v-width: auto;
+    --v-min-h: 1.5rem;
+    --v-pad: 0.125rem 0.5rem;
+    --v-gap: 0.25rem;
+    --v-weight: 500;
+  }
+  .menu-item--bar[aria-expanded="true"] {
+    --v-bg: var(--elevated);
+    --v-fg: var(--text);
+  }
+  /* Onglet ouvert (`role="tab"`, explorateur de fichiers) : le galet de la sélection, plus bas, et
+     le texte plein — un onglet ouvert ne reste pas en muet comme ses voisins. */
+  .menu-item--bar[aria-selected="true"] {
+    --v-fg: var(--text);
+  }
+  /* Rangée de liste (`row`) : un élément d'une liste posée dans un panneau — projets, arbre de
+     fichiers, notes —, pas une commande d'un menu flottant. Pleine largeur, sans colonne de coche
+     (rien ne s'y coche : on y va ou on l'ouvre) — sauf un choix exclusif (`role="radio"`, un style
+     d'image), où `MenuItem` rend la colonne : la coche de la recette, pas une pastille dessinée à
+     côté ; un chevron ou une icône en tête. La sélection se lit au même galet indigo, sur
+     aria-current, aria-selected ou aria-checked. Un peu plus dense qu'une commande : une liste se
+     parcourt d'un coup d'œil. */
+  .menu-item--row {
+    --v-min-h: 1.5rem;
+    --v-pad: 0.1875rem 0.5rem;
+    --v-gap: 0.375rem;
+  }
+
+  /* Arbre : des listes imbriquées, l'indentation vient de l'imbrication (un cran par niveau) et non
+     d'un `style` calculé sur la profondeur. */
+  .menu-tree {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .menu-tree .menu-tree {
+    padding-inline-start: 0.75rem;
+  }
+
+  /* Sélection : coche indigo, graisse 600, galet indigo. Variables seulement : le survol garde la
+     sélection (galet un cran plus dense).
+     Sauf la surbrillance clavier d'une liste filtrée (`data-active`, sélecteurs `/` et `[[`) : le
+     focus reste dans le champ et `aria-selected` suit la surbrillance (motif combobox) — ce n'est
+     pas un choix durable, la coche ne court pas sous les flèches. `:where` garde la spécificité. */
+  .menu-item:is([aria-checked="true"], [aria-selected="true"]:where(:not([data-active="true"])), [aria-current]:not([aria-current="false"])) {
+    --v-bg: var(--menu-selected-bg);
+    --v-bg-h: var(--menu-selected-hover-bg);
+    --v-weight: 600;
+    /* Le texte garde la couleur de sa variante (danger, barre…), sauf la part d'encre inverse de la
+       matière (`--m-ink-on-selection` : 0 % ; 100 % en Noir et blanc, bloc inversé). Écrit sur
+       `color`, pas sur `--v-fg`, que la variante pose sur le même élément. */
+    color: color-mix(in srgb, var(--selected-fg) var(--m-ink-on-selection), var(--v-fg));
+  }
+  /* La colonne de tête et la mention de fin d'une rangée choisie : le texte en retrait, ou l'encre
+     inverse en retrait (`--selected-fg-muted`) dans la même part. */
+  .menu-item:is([aria-checked="true"], [aria-selected="true"]:where(:not([data-active="true"])), [aria-current]:not([aria-current="false"])) :is(.menu-lead, .menu-trail) {
+    color: color-mix(in srgb, var(--selected-fg-muted) var(--m-ink-on-selection), var(--text-muted));
+  }
+  .menu-item:is([aria-checked="true"], [aria-selected="true"]:where(:not([data-active="true"])), [aria-current]:not([aria-current="false"])) .menu-check {
+    visibility: visible;
+  }
+
+  /* ── États : survol → surbrillance clavier et focus → appui → désactivé ────────────────── */
+  @media (hover: hover) {
+    .menu-item:where(:not(:disabled, [aria-disabled="true"])):hover {
+      --s-hi: var(--v-hi-h);
+      --s-glow-o: 1;
+      background-color: var(--v-bg-h);
+    }
+  }
+  /* Surbrillance clavier (liste filtrée) : même galet. Avec le focus, la lueur entre par la
+     gauche. */
+  .menu-item[data-active="true"] {
+    --s-hi: var(--v-hi-h);
+    background-color: var(--v-bg-h);
+  }
+  .menu-item:is([data-active="true"], :focus-visible) {
+    --s-glow-o: 1;
+  }
+  .menu-item:is([data-active="true"], :focus-visible)::before {
+    --x: 0%;
+    --y: 50%;
+  }
+  /* Anneau intérieur : jamais rogné par un panneau. */
+  .menu-item:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  .menu-item:where(:not(:disabled, [aria-disabled="true"])):is(:active, [data-pressed="true"]) {
+    --s-hi: transparent;
+    --s-well: var(--m-well);
+    --s-dim: var(--m-dim);
+    --s-dur: var(--m-dur-press);
+  }
+  /* Désactivée : estompée ; en Noir et blanc (opacité 1, aucun gris), un cadre en tirets à l'encre
+     (`--m-disabled-flatten` : 0 % ailleurs, le cadre reste transparent). */
+  .menu-item:is(:disabled, [aria-disabled="true"]) {
+    border-style: var(--m-disabled-border-style);
+    border-color: color-mix(in srgb, var(--text) var(--m-disabled-flatten), transparent);
+    opacity: var(--m-disabled-opacity);
+    cursor: not-allowed;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .menu,
+    .menu-item,
+    .menu-item::before {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}

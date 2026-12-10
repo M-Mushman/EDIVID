@@ -1,0 +1,114 @@
+/* ═══ Recette — la fenêtre flottante et le fond liquide (ST-127, I3) ═══════════════════════════════
+   `ui/FloatingWindow.tsx` (variantes `modal` et `view`), `ui/Dialog.tsx` (la variante `modal` de
+   toutes les popups) et `Splash/LiquidLayer.tsx` (le calque). Blueprint clarification §8.
+
+   - La plaque : le fond de page, un filet clair, le rayon et l'ombre des panneaux flottants. Ni
+     `display` ni `position` : un `<dialog>` fermé doit rester caché, et la couche supérieure le
+     place elle-même.
+   - Le voile d'une fenêtre modale : teinté et flouté par la matière (`--m-veil`, `--m-veil-blur`),
+     sur tout l'écran, pour que le fond liquide d'une vue flottante se voie derrière. Une fenêtre
+     tenue dans la fenêtre principale n'en a pas : le calque le fait dans son cadre.
+   - Le sol d'une vue flottante : la marge de la matière (`--m-window-gap`), 16 px en largeur de
+     téléphone.
+   - Le calque liquide : sous l'interface, motif animé (mode `ground`) ; ou, sous une fenêtre
+     modale ouverte sur une conversation, motif et dégradé cachés, sans animation (mode `veil`,
+     G-183, qui remplace le « Liquide voilé » de G-146) : un voile simple par-dessus la fenêtre
+     principale — la même teinte et le même flou — quand la fenêtre y est tenue, transparent quand
+     elle voile elle-même tout l'écran. Un seul voile, jamais deux. Caché quand rien ne le justifie
+     (son motif est alors en pause). Le canvas apparaît en fondu depuis le dégradé du contrat à
+     chaque reprise. */
+
+@layer components {
+  .floating-window {
+    overflow: hidden;
+    border: var(--m-border-w) solid var(--border-light);
+    border-radius: var(--m-radius-window);
+    background: var(--bg);
+    color: var(--text);
+    box-shadow: var(--m-float);
+  }
+  /* Ouverte, la fenêtre modale est une colonne : son contenu s'y range (`min-h-0`) et défile sous
+     sa hauteur maximale. Seulement `[open]` : fermée, le `<dialog>` reste caché. */
+  .floating-window--modal[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  .floating-window--modal::backdrop {
+    background: var(--m-veil);
+    -webkit-backdrop-filter: blur(var(--m-veil-blur));
+    backdrop-filter: blur(var(--m-veil-blur));
+  }
+  /* Tenue dans la fenêtre principale : le voile et le fond liquide restent dans son cadre
+     (`LiquidLayer`), le reste de l'écran demeure visible, inerte (2026-10-22). */
+  .floating-window--contained::backdrop {
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  /* Sans plaque (`Dialog bare`, panneau de choix, ST-136) : ni bord, ni fond, ni ombre — les tuiles
+     se posent seules sur le voile simple de la fenêtre principale, sans double cadre. Rien n'est
+     rogné : le halo de l'action attendue déborde des tuiles. La classe `--contained` reste, et avec
+     elle le voile (plus bas). */
+  .floating-window--bare {
+    overflow: visible;
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+  }
+  /* Le corps défile seul, sans entraîner la page sous la fenêtre. */
+  .floating-window__body {
+    overscroll-behavior: contain;
+  }
+
+  .floating-ground {
+    padding: var(--m-window-gap);
+  }
+  @media (max-width: 47.999rem) {
+    .floating-ground {
+      padding: 1rem;
+    }
+  }
+
+  .liquid-layer {
+    position: fixed;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    background: var(--bg);
+  }
+  .liquid-layer[data-shown="false"] {
+    visibility: hidden;
+  }
+  /* Le voile simple (G-183) : rien d'animé dessous. Transparent sous une fenêtre qui voile elle-même
+     tout l'écran (une confirmation, un consentement) ; la teinte et le flou de la matière sous une
+     fenêtre tenue dans la fenêtre principale (fiche, plan), qui n'a pas de voile propre. */
+  .liquid-layer[data-mode="veil"] {
+    z-index: 60;
+    background: transparent;
+  }
+  :root:has(.floating-window--contained[open]) .liquid-layer[data-mode="veil"] {
+    background: var(--m-veil);
+    -webkit-backdrop-filter: blur(var(--m-veil-blur));
+    backdrop-filter: blur(var(--m-veil-blur));
+  }
+  .liquid-layer[data-mode="veil"] :is(.liquid-layer__fallback, .liquid-layer__canvas) {
+    visibility: hidden;
+  }
+  .liquid-layer__canvas {
+    opacity: 0;
+    transition: opacity var(--m-dur-liquid-fade) var(--m-ease-soft);
+  }
+  .liquid-layer__canvas[data-ready="true"] {
+    opacity: var(--m-halo);
+  }
+  /* Le drapé et son dégradé de repli suivent `--m-halo` : éteints en Noir et blanc (aucun dégradé,
+     aucun flou), le calque n'y montre que le fond. */
+  .liquid-layer__fallback {
+    opacity: var(--m-halo);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .liquid-layer__canvas {
+      transition: none !important;
+    }
+  }
+}

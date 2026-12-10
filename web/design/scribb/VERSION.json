@@ -1,0 +1,25 @@
+{
+ "source": "SCRIBB 0.1.37 (contrat KARAYAN 1.4.0), envois de laptop du 2026-12-10 : ~/depot-laptop/scribb-barre-outils et scribb-recettes-2",
+ "modification": "aucune, sauf le retrait des lignes @import et @plugin (Tailwind) que le navigateur ne sait pas suivre",
+ "fichiers": {
+  "accordions.css": "0b7896661787d46c7cbc572de970a7f0ff0523ef6869c6fd648953c242afcd1d",
+  "ambiances.css": "6da02cadf2915d86463790ed022e169bcac021559a92070b0501ca0c836ea0dc",
+  "bubble-toolbar.css": "893bb66a0d1552498db03abe0512b1594846cc7e7551f8f6abb2591aab785d1d",
+  "buttons.css": "7fbfa564023d73de93d1e6df57ef6ef8a6148916039c5467aa0241f1eeecd360",
+  "caps.css": "fb204aee60605a08f4b39b66fcc693d6158309db60706b88eab3d3a0ed615117",
+  "choices.css": "c07124c28c22ddd44de8ac742ac3505282b02a88bf10029cd78b8acc6500b15a",
+  "floating.css": "208c902484ae85804428a8ce69f97b0b3f8f71d97efba4e8f1f2fd559a8a60bb",
+  "marque/fonts/Nunito-latin-Variable.woff2": "ba344451eab25b217a165363b1982048a5e5830a0daf36577973955a04cac793",
+  "marque/fonts/Nunito-latin-ext-Variable.woff2": "2c8d792869818ecb253a46bc3c63c7013df7aac2f69291c3c85e5cdc94160960",
+  "marque/fonts/OFL-Nunito.txt": "40991bfa02ac620aae16dc527f3c47765a25e43f270d4c301ee6ab663a8d9015",
+  "marque/fonts/OFL-overused-grotesk.txt": "a043ec355e8c3d018a265cbacd8e61d736a16a9eb3cd034b7b442b6be549495d",
+  "marque/fonts/overused-grotesk-wght.woff2": "509fa7fd5203e883bb9a98b4108288ceed84358ee2c50e5446c7ff45bbe3601d",
+  "marque/marque.css": "4e5ffe503f0765fe8f161b2f2f94691a4e988c4609e541a29aaf8b9037f0a308",
+  "matiere-strada.css": "a5a5a6ea2e36dbe99302f32ae05d0ae0aee84de7a5d6c3dfb214cfeb7422d8d4",
+  "menus.css": "abcbee0c3005077163baf305000d92f4674fcdb6cbfdf6b38985a97d0b30bf55",
+  "palette-global.css": "c9a0a8092022f271a08e13048b3357f1bffd6fae2dfdcb6938a7ade97141ad89",
+  "scribb-karayan-design.lock": "7b887aa1a2ddfa76e67084d478e061087bb6e4b4b40ac2034fde91da9f58e0e8",
+  "sheen.css": "fb8ef37556a52c4c2a7b821501c871488c9928ffcec31da9ba9256642736ee75",
+  "switch.css": "d5fb12d2545104c5ea4a081c2693db9e2eeaa133c4b672638d674db199131692"
+ }
+}

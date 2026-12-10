@@ -1,0 +1,98 @@
+/* ═══ Recette — les choix d'une liste (fiche de précision, ST-135) ══════════════════════════════
+   `ui/ChoiceList.tsx`. Un rond pour un choix unique, une case carrée arrondie pour un choix
+   multiple ; coché, l'accent : un point dans le rond, une case pleine et sa coche. L'entrée reste
+   native (`appearance: none`), la marque cochée est un élément voisin, posé dans la même cellule de
+   grille et transparent aux clics. Le focus garde l'anneau de l'application (`global.css`, couche
+   `base`), écarté du bord. Palette et matière seulement, rien en dur. */
+
+@layer components {
+  /* La rangée : la case à gauche, le texte à droite ; toute la rangée coche. */
+  .choice {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.625rem;
+    padding: 0.375rem 0.5rem;
+    border-radius: var(--m-radius-row);
+    cursor: pointer;
+    transition: background-color var(--m-dur-row) var(--m-ease-soft);
+  }
+  .choice:has(.choice__input:disabled) {
+    cursor: default;
+    opacity: var(--m-disabled-opacity);
+  }
+  /* Désactivée, la case ou le rond prend le contour du désactivé (`--m-disabled-border-style` : plein
+     partout ; tirets en Noir et blanc, où l'opacité est 1 — aucun gris). */
+  .choice__input:disabled {
+    border-style: var(--m-disabled-border-style);
+  }
+  .choice__control {
+    display: inline-grid;
+    flex-shrink: 0;
+    margin-top: 0.125rem;
+  }
+  .choice__input,
+  .choice__mark {
+    grid-area: 1 / 1;
+  }
+  .choice__input {
+    appearance: none;
+    -webkit-appearance: none;
+    margin: 0;
+    width: var(--m-choice-size);
+    height: var(--m-choice-size);
+    border: var(--m-choice-border) solid var(--border-strong);
+    border-radius: var(--m-radius-round);
+    background-color: transparent;
+    cursor: inherit;
+    transition:
+      background-color var(--m-dur-hover) var(--m-ease-soft),
+      border-color var(--m-dur-hover) var(--m-ease-soft);
+  }
+  .choice__input--box {
+    border-radius: var(--m-radius-link);
+  }
+  .choice__input:checked {
+    border-color: var(--accent);
+  }
+  .choice__input--box:checked {
+    background-color: var(--accent);
+  }
+  .choice__input:focus-visible {
+    outline-offset: 2px;
+  }
+  /* La marque cochée : la coche d'une case (couleur du fond, sur l'accent), le point d'un rond. */
+  .choice__mark {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    opacity: 0;
+    color: var(--bg);
+    transition: opacity var(--m-dur-hover) var(--m-ease-soft);
+  }
+  .choice__mark--dot::before {
+    content: "";
+    width: var(--m-choice-dot);
+    height: var(--m-choice-dot);
+    border-radius: var(--m-radius-round);
+    background-color: var(--accent);
+  }
+  .choice__input:checked + .choice__mark {
+    opacity: 1;
+  }
+  @media (hover: hover) {
+    .choice:hover {
+      background-color: color-mix(in srgb, var(--accent) var(--m-choice-hover), transparent);
+    }
+    .choice:hover .choice__input:not(:checked, :disabled) {
+      border-color: var(--accent);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .choice,
+    .choice__input,
+    .choice__mark {
+      transition: none !important;
+    }
+  }
+}

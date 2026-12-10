@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" data-theme-id="mer" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,16 +7,30 @@
   <meta name="description" content="Monteur vidéo IA local : déposez vos rushs, le LLM propose un montage rythmé, vous l'ajustez en discutant.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23bf0063'/%3E%3Cpath d='M11 9l13 7-13 7z' fill='white'/%3E%3C/svg%3E">
   <script>
-    // Thème (contrat de design KARAYAN, R-03) : data-theme posé avant l'affichage, clé karayan_theme,
-    // préférence du système par défaut.
+    // Thème : celui de SCRIBB, Mer (data-theme-id="mer"), sombre par défaut (décision produit du 2026-12-10) ;
+    // le clair se choisit par le bouton, gardé sous « karayan_theme » (contrat de design, R-03).
     (function () {
       var t = null;
       try { t = localStorage.getItem('karayan_theme'); } catch (e) {}
-      if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      document.documentElement.setAttribute('data-theme', t);
+      document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
     })();
   </script>
+  <!-- Ordre : jetons du contrat (échelle, rayons), puis le design system de SCRIBB tel que livré (palette et thèmes,
+       matière, recettes), puis sa marque (polices), puis la feuille d'EDIVID. -->
   <link rel="stylesheet" href="/design/karayan.css">
+  <link rel="stylesheet" href="/design/scribb/palette-global.css">
+  <link rel="stylesheet" href="/design/scribb/ambiances.css">
+  <link rel="stylesheet" href="/design/scribb/matiere-strada.css">
+  <link rel="stylesheet" href="/design/scribb/sheen.css">
+  <link rel="stylesheet" href="/design/scribb/caps.css">
+  <link rel="stylesheet" href="/design/scribb/buttons.css">
+  <link rel="stylesheet" href="/design/scribb/menus.css">
+  <link rel="stylesheet" href="/design/scribb/accordions.css">
+  <link rel="stylesheet" href="/design/scribb/switch.css">
+  <link rel="stylesheet" href="/design/scribb/choices.css">
+  <link rel="stylesheet" href="/design/scribb/bubble-toolbar.css">
+  <link rel="stylesheet" href="/design/scribb/floating.css">
+  <link rel="stylesheet" href="/design/scribb/marque/marque.css">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>

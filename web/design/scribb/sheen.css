@@ -1,0 +1,54 @@
+/* ═══ Recette — la lueur intérieure, partagée par tout ce qui est fait de la matière ═════════════
+   Boutons, en-têtes d'accordéon, rangées de menu, piste de l'interrupteur. Une lueur douce posée
+   DANS la bordure (`inset: 0`, sous le contenu et sous la lentille), ÉTEINTE au repos (rien n'est
+   repeint) : le projecteur, qui suit le pointeur (`--x`/`--y`, posés par `src/lib/sheen.ts` ; sans
+   lui, il reste en haut au centre).
+
+   Reflet en tour retiré (ST-138 I10, décision G-218) : plus d'anneau masqué de 1 px sur la bordure,
+   plus de comète ni de contre-reflet. Lissé par un autre chemin de rendu que la bordure, l'anneau
+   doublait le contour en escalier aux coins arrondis. Le contour du survol est porté par la bordure
+   (`--v-bd-h`), le focus par l'anneau global de 2 px, l'action attendue par son halo (`buttons.css`).
+
+   Ce que l'hôte fournit (variables lues ici, héritées par le pseudo-élément) :
+   `--v-sheen` couleur du projecteur, `--v-spot` son intensité, `--s-glow-o` opacité de la lueur
+   (lue aussi par `src/lib/sheen.ts` : lueur restée allumée, la position est gardée), `--v-deco`
+   (none retire la lueur et la lentille : lien d'action).
+
+   Couleurs, durée, courbe, taille et intensité : jetons de palette et de matière (`skins/strada.css`). */
+
+@layer components {
+  :is(.btn, .acc-head, .menu-item, .strada-switch-track)::before {
+    content: "";
+    display: var(--v-deco, block);
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    /* Hérité : un peu plus arrondi que le bord intérieur, donc tout entier dedans. */
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(circle var(--m-spot-size) at var(--x, 50%) var(--y, -30%),
+      color-mix(in srgb, var(--v-sheen) var(--v-spot), transparent), transparent 70%);
+    opacity: var(--s-glow-o, 0);
+    transition: opacity var(--m-dur-hover) var(--m-ease);
+  }
+
+  /* En-têtes d'accordéon et rangées de menu : larges et plats, un projecteur rond y faisait une
+     tache rose floue à côté du titre, sous le pointeur resté posé après un clic (parcours réels du
+     2026-11-05, tours 1 et 2). Une lueur égale sur toute la rangée, sans tache. */
+  :is(.acc-head, .menu-item)::before {
+    background: color-mix(in srgb, var(--v-sheen) calc(var(--v-spot) * 0.35), transparent);
+  }
+
+  /* Mouvement réduit : la lueur s'allume sans fondu. */
+  @media (prefers-reduced-motion: reduce) {
+    :is(.btn, .acc-head, .menu-item, .strada-switch-track)::before {
+      transition: none !important;
+    }
+  }
+
+  /* Désactivé : pas de lueur. */
+  :is(.btn, .acc-head, .menu-item):is(:disabled, [aria-disabled="true"])::before,
+  .strada-switch:disabled .strada-switch-track::before {
+    display: none;
+  }
+}

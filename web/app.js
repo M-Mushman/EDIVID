@@ -30,40 +30,40 @@ function h(tag, attrs, ...enfants) {
 const TRACES = {
   lecture: '<path d="M7 5l12 7-12 7z" fill="currentColor" stroke="none"/>',
   pause: '<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" stroke="none"/>',
-  televerser: '<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',
+  televerser: '<path d="M12 20V9M7 14l5-5 5 5M5 4h14"/>',
   film: '<path d="M4 4h16v16H4zM8 4v16M16 4v16M4 9h4M4 15h4M16 9h4M16 15h4"/>',
-  ciseaux: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.6 7.6L20 18M8.6 16.4L20 6"/>',
+  ciseaux: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 7.5 20 18M8.5 16.5 20 6"/>',
   discussion: '<path d="M4 5h16v11H9l-5 4z"/>',
   reglages: '<path d="M4 7h10M18 7h2M16 5v4M4 17h4M12 17h8M10 15v4"/>',
-  image: '<path d="M4 5h16v14H4zM4 15l4-4 4 4 3-3 5 5"/><circle cx="15" cy="9.5" r="1.5"/>',
-  etincelles: '<path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8zM19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2-2.2-.8 2.2-.8z"/>',
-  corbeille: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  image: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m21 16-5-5-8 8"/>',
+  etincelles: '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+  corbeille: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',
   haut: '<path d="M12 19V5M6 11l6-6 6 6"/>',
-  loupe: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
+  loupe: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
   bas: '<path d="M12 5v14M6 13l6 6 6-6"/>',
   telecharger: '<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>',
   relancer: '<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>',
-  aide: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/>',
-  fermer: '<path d="M6 6l12 12M18 6L6 18"/>',
-  ok: '<path d="M5 12l5 5 9-10"/>',
+  aide: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.8-.9 1.4v.3M12 16.5h.01"/>',
+  fermer: '<path d="M6 6l12 12M18 6 6 18"/>',
+  ok: '<path d="m5 12 5 5 9-10"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   retour: '<path d="M15 5l-7 7 7 7"/>',
-  envoyer: '<path d="M4 12l16-8-6 16-3-7z"/>',
+  envoyer: '<path d="M12 19V5M6 11l6-6 6 6"/>',
   musique: '<path d="M9 18V6l10-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/>',
-  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/>',
-  soleil: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
-  lune: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  soleil: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  lune: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/><path d="M17 3v3M15.5 4.5h3"/>',
   baguette: '<path d="M5 19L16 8M14 6l4 4M18 3v3M21 6h-3M10 3v2M3 10h2"/>',
-  alerte: '<path d="M12 3l10 18H2zM12 10v5M12 18v.01"/>',
-  crayon: '<path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/>',
-  chevron: '<path d="M6 9l6 6 6-6"/>',
+  alerte: '<path d="M12 3 2 20h20zM12 10v4M12 17h.01"/>',
+  crayon: '<path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/>',
+  chevron: '<path d="m6 9 6 6 6-6"/>',
   google: '<path d="M20.5 12.2c0-.6-.1-1.2-.2-1.7H12v3.3h4.8a4.1 4.1 0 0 1-1.8 2.7v2.2h2.9c1.7-1.6 2.6-3.9 2.6-6.5z"/><path d="M12 21c2.4 0 4.5-.8 5.9-2.2l-2.9-2.2c-.8.5-1.8.9-3 .9-2.3 0-4.3-1.6-5-3.7H4v2.3A9 9 0 0 0 12 21z"/><path d="M7 13.8a5.4 5.4 0 0 1 0-3.5V8H4a9 9 0 0 0 0 8.1z"/><path d="M12 6.6c1.3 0 2.5.5 3.4 1.3l2.6-2.6A9 9 0 0 0 4 8l3 2.3c.7-2.1 2.7-3.7 5-3.7z"/>',
   engrenage: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
   livre: '<path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z"/>',
-  etoile: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+  etoile: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
   nuage: '<path d="M7 18a4 4 0 0 1-.6-8 6 6 0 0 1 11.5 1.5A3.5 3.5 0 0 1 17.5 18z"/>',
   courriel: '<path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/>',
-  copier: '<path d="M9 9h11v11H9z"/><path d="M5 15H4V4h11v1"/>',
+  copier: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
   zoom: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M11 8v6M8 11h6"/>',
   texte: '<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',
   couches: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
@@ -73,8 +73,8 @@ const TRACES = {
   telephone: '<rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/>',
   youtube: '<rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor" stroke="none"/>',
   peau: '<circle cx="12" cy="12" r="8"/><path d="M8.5 14.5c1.8 1.4 5.2 1.4 7 0M9 10h.01M15 10h.01"/>',
-  palette: '<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.5-.8 1.5-1.5 0-1.2-1-1.5-1-2.5s.7-1.5 1.8-1.5H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z"/><path d="M7.5 11h.01M10 7h.01M15 7h.01"/>',
-  dossier: '<path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/>',
+  palette: '<path d="M12 3a9 9 0 0 0 0 18c1.1 0 1.5-.8 1.2-1.7-.4-1.1.3-2.3 1.5-2.3H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16.5" cy="11" r="1"/>',
+  dossier: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
   agrandir: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
   reduire: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
   lien: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
@@ -89,7 +89,7 @@ function icone(nom) {
   s.setAttribute('viewBox', '0 0 24 24');
   s.setAttribute('fill', 'none');
   s.setAttribute('stroke', 'currentColor');
-  s.setAttribute('stroke-width', '2');
+  s.setAttribute('stroke-width', '1.8');
   s.setAttribute('stroke-linecap', 'round');
   s.setAttribute('stroke-linejoin', 'round');
   s.setAttribute('aria-hidden', 'true');
@@ -158,16 +158,16 @@ async function api(methode, chemin, corps) {
   return v;
 }
 
-/** Thème du contrat de design KARAYAN : data-theme toujours posé, choix gardé sous « karayan_theme ». */
+/** Thème de SCRIBB, Mer, sombre par défaut (décision produit du 2026-12-10) ; le clair se choisit, gardé sous
+ *  « karayan_theme ». */
 function appliquerTheme() {
-  const t = lire('karayan_theme');
-  document.documentElement.dataset.theme = t === 'light' || t === 'dark' ? t
-    : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  document.documentElement.dataset.themeId = 'mer';
+  document.documentElement.dataset.theme = lire('karayan_theme') === 'light' ? 'light' : 'dark';
 }
 function boutonTheme() {
   const sombre = document.documentElement.dataset.theme === 'dark';
   return h('button', {
-    class: 'btn icone fantome', title: sombre ? 'Passer en thème clair' : 'Passer en thème sombre',
+    class: 'btn btn--icon btn--ghost', title: sombre ? 'Passer en thème clair' : 'Passer en thème sombre',
     onclick: () => { stocker('karayan_theme', sombre ? 'light' : 'dark'); appliquerTheme(); route(); },
   }, icone(sombre ? 'soleil' : 'lune'));
 }
@@ -185,11 +185,12 @@ function fenetre(titre, contenu, { large = false, largeur = null, quandFerme = n
     document.removeEventListener('keydown', echap);
     quandFerme?.();
   };
-  const echap = (e) => { if (e.key === 'Escape') fermer(); };
+  // Échap ferme la fenêtre du dessus seulement (une confirmation ouverte par-dessus une autre).
+  const echap = (e) => { if (e.key === 'Escape' && voile === [...document.querySelectorAll('.voile')].pop()) fermer(); };
   const voile = h('div', { class: 'voile', onclick: (e) => { if (e.target === voile) fermer(); } },
     h('div', { class: 'carte fenetre', role: 'dialog', 'aria-modal': 'true', style: largeur ? { width: `min(${largeur}, 100%)` } : large ? { width: 'min(760px, 100%)' } : null },
       h('div', { class: 'fenetre-tete' }, h('h2', {}, titre),
-        h('button', { class: 'btn icone fantome', title: 'Fermer', onclick: fermer }, icone('fermer'))),
+        h('button', { class: 'btn btn--icon btn--ghost', title: 'Fermer', onclick: fermer }, icone('fermer'))),
       typeof contenu === 'function' ? contenu(fermer) : contenu));
   document.addEventListener('keydown', echap);
   document.body.append(voile);
@@ -201,8 +202,10 @@ function confirmer(titre, texte, libelle = 'Confirmer') {
     fenetre(titre, (fermer) => h('div', {},
       h('p', { class: 'muet' }, texte),
       h('div', { style: { display: 'flex', gap: '8px', justifyContent: 'flex-end', marginTop: '18px' } },
-        h('button', { class: 'btn', onclick: () => { fermer(); ok(false); } }, 'Annuler'),
-        h('button', { class: 'btn primaire', onclick: () => { fermer(); ok(true); } }, libelle))));
+        h('button', { class: 'btn', onclick: () => { ok(false); fermer(); } }, 'Annuler'),
+        // Réponse d'abord : la fermeture répond « non », ignoré une fois la promesse tenue.
+        h('button', { class: 'btn btn--primary', onclick: () => { ok(true); fermer(); } }, libelle))),
+      { quandFerme: () => ok(false) });
   });
 }
 
@@ -219,7 +222,7 @@ function enteteRepliable(nom, titre, ...extras) {
     carte?.classList.toggle('replie', estReplie(nom));
     chevron.setAttribute('aria-expanded', estReplie(nom) ? 'false' : 'true');
   };
-  const chevron = h('button', { class: 'btn icone fantome chevron', title: 'Replier ou déplier ce panneau', 'aria-expanded': replie ? 'false' : 'true',
+  const chevron = h('button', { class: 'btn btn--icon btn--ghost chevron', title: 'Replier ou déplier ce panneau', 'aria-expanded': replie ? 'false' : 'true',
     onclick: (e) => { e.stopPropagation(); basculer(); } }, icone('chevron'));
   const tete = h('div', { class: 'carte-tete repliable', onclick: (e) => { if (e.target === tete || e.target.tagName === 'H2') basculer(); } },
     h('h2', {}, titre), h('span', { class: 'espace' }), ...extras, chevron);
@@ -321,6 +324,56 @@ const E = {
 
 window.addEventListener('hashchange', route);
 appliquerTheme();
+
+/* Infobulles (décision produit du 2026-12-10, habillage SCRIBB) : l'aide d'un réglage et l'étiquette d'un champ
+ *  de saisie ne s'affichent plus en clair ; elles passent dans l'infobulle (title) du réglage ou du champ, et
+ *  restent lues par les lecteurs d'écran (classe sr-only). Un message d'état (« Pas encore de vignette ») n'a
+ *  pas de titre à côté de lui : il reste visible. Les curseurs reçoivent leur part parcourue (--pct). */
+function poserInfobulles(racine) {
+  for (const aide of racine.querySelectorAll('.reglage-aide:not([data-ib])')) {
+    const hote = aide.parentElement;
+    if (!hote || !hote.querySelector(':scope > .reglage-titre, :scope > .reglage-tete, :scope > label, :scope > h3')) continue;
+    aide.dataset.ib = '1';
+    aide.classList.add('sr-only');
+    hote.dataset.aide = '1';
+    hote.title = aide.textContent.trim();
+  }
+  for (const lab of racine.querySelectorAll('.ligne-champ:not([data-ib]) > label:first-child')) {
+    const ligne = lab.parentElement;
+    ligne.dataset.ib = '1';
+    const el = lab.nextElementSibling;
+    if (!el) continue;
+    const texte = lab.textContent.trim();
+    const saisie = el.matches('input, textarea, select') ? el : el.querySelector('input, textarea, select');
+    if (!saisie) continue;
+    if (!saisie.getAttribute('aria-label')) saisie.setAttribute('aria-label', texte);
+    if (saisie.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]), textarea')) {
+      if (!saisie.placeholder) saisie.placeholder = texte;
+      if (!saisie.title) saisie.title = texte;
+      lab.classList.add('sr-only');
+    }
+  }
+  for (const c of racine.querySelectorAll('input[type=range]')) remplirCurseur(c);
+}
+function remplirCurseur(c) {
+  const min = Number(c.min || 0), max = Number(c.max || 100), v = Number(c.value);
+  c.style.setProperty('--pct', `${max > min ? ((v - min) / (max - min)) * 100 : 0}%`);
+}
+document.addEventListener('input', (e) => { if (e.target instanceof HTMLInputElement && e.target.type === 'range') remplirCurseur(e.target); }, true);
+{
+  let prevu = false;
+  new MutationObserver((mutations) => {
+    for (const m of mutations) {
+      // Une aide déjà passée en infobulle dont le texte change (réglage dépendant d'un autre) : l'infobulle suit.
+      const el = m.target.nodeType === 1 ? m.target : m.target.parentElement;
+      const aide = el?.closest?.('.reglage-aide[data-ib]');
+      if (aide && aide.parentElement) aide.parentElement.title = aide.textContent.trim();
+    }
+    if (prevu) return;
+    prevu = true;
+    requestAnimationFrame(() => { prevu = false; poserInfobulles(document.body); });
+  }).observe(document.body, { childList: true, subtree: true, characterData: true });
+}
 route();
 
 async function route() {
@@ -367,7 +420,7 @@ function puceCompte() {
   const c = E.session?.compte;
   if (!c) return null;
   const initiale = (c.nom || c.email).trim()[0]?.toUpperCase() || '?';
-  return h('button', { class: 'btn petit fantome puce-compte', title: `${c.nom} — ${c.email}\nCliquer pour se déconnecter`, onclick: async () => {
+  return h('button', { class: 'btn btn--sm btn--ghost puce-compte', title: `${c.nom} — ${c.email}\nCliquer pour se déconnecter`, onclick: async () => {
     if (!(await confirmer('Se déconnecter ?', `Vous êtes connecté avec ${c.email}.`, 'Se déconnecter'))) return;
     await api('POST', '/api/deconnexion');
     location.hash = '#/';
@@ -383,7 +436,7 @@ function fermerFlux() {
 
 function afficherConnexion() {
   fermerFlux();
-  const champ = h('input', { class: 'champ code', placeholder: 'XXXX-XXXX', autocomplete: 'one-time-code', maxlength: '12', 'aria-label': "Code d'accès" });
+  const champ = h('input', { class: 'champ code', placeholder: 'XXXX-XXXX', autocomplete: 'one-time-code', maxlength: '12', 'aria-label': "Code d'accès", title: "Code d'accès" });
   const erreur = h('p', { class: 'petit', style: { color: 'var(--erreur)', minHeight: '20px', margin: '8px 0 0' } });
   const valider = async (e) => {
     e.preventDefault();
@@ -402,9 +455,9 @@ function afficherConnexion() {
         h('a', { class: 'btn bouton-google', href: '/api/google/connexion?mode=connexion' }, icone('google'), 'Se connecter avec Google'),
         h('p', { class: 'tres-petit muet', style: { margin: '8px 0 0' } }, 'Votre compte doit avoir été autorisé. La connexion relie aussi votre Google Drive.'),
         h('div', { class: 'separateur' }, h('span', {}, 'ou'))) : null,
-      h('label', { class: 'petit', style: { fontWeight: 600, display: 'block', marginBottom: '6px' } }, "Code d'accès"),
+      h('label', { class: 'sr-only' }, "Code d'accès"),
       champ, erreur,
-      h('button', { class: 'btn primaire', type: 'submit', style: { width: '100%', marginTop: '10px' } }, 'Entrer'),
+      h('button', { class: 'btn btn--primary', type: 'submit', style: { width: '100%', marginTop: '10px' } }, 'Entrer'),
       h('p', { class: 'tres-petit muet', style: { marginTop: '14px' } },
         "Les appareils du tailnet entrent sans code par l'adresse en https. Sinon, le code vous a été donné par la personne qui gère cet ordinateur ; il n'est demandé qu'une fois par navigateur."))));
   champ.focus();
@@ -422,20 +475,20 @@ async function afficherAccueil() {
   ];
   remplir($app, h('div', { class: 'accueil' },
     h('div', { style: { display: 'flex', alignItems: 'center', gap: '12px' } }, logo(), h('span', { class: 'espace' }),
-      h('a', { class: 'btn petit fantome', href: '#/parametres', title: 'Courriel, Google Drive, encodage' }, icone('engrenage'), 'Paramètres'), puceCompte(), boutonTheme()),
+      h('a', { class: 'btn btn--sm btn--ghost', href: '#/parametres', title: 'Courriel, Google Drive, encodage' }, icone('engrenage'), 'Paramètres'), puceCompte(), boutonTheme()),
     h('div', { style: { display: 'flex', alignItems: 'end', justifyContent: 'space-between', gap: '12px', marginTop: '28px', flexWrap: 'wrap' } },
       h('div', {}, h('h1', {}, 'Vos projets'),
         h('p', { class: 'muet', style: { margin: '4px 0 0' } }, 'Un projet = une vidéo à monter.')),
       h('div', { style: { display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap' } },
         h('button', { class: 'btn', onclick: importerSauvegarde, title: 'Reprendre un projet depuis son zip de sauvegarde' }, icone('televerser'), 'Importer une sauvegarde'),
-        h('button', { class: 'btn primaire', onclick: nouveauProjet }, icone('plus'), 'Nouveau projet'))),
+        h('button', { class: 'btn btn--primary', onclick: nouveauProjet }, icone('plus'), 'Nouveau projet'))),
     h('div', { class: 'etapes-accueil' }, etapes.map(([t, d], i) =>
       h('div', { class: 'carte etape-accueil' }, h('div', { class: 'num' }, i + 1), h('h3', {}, t), h('p', { class: 'petit muet', style: { margin: '4px 0 0' } }, d)))),
     projets.length === 0
       ? h('div', { class: 'carte carte-corps', style: { textAlign: 'center', padding: '36px 16px' } },
           h('h2', {}, 'Aucun projet pour l’instant'),
           h('p', { class: 'muet' }, 'Créez votre premier projet pour déposer une vidéo.'),
-          h('button', { class: 'btn primaire', onclick: nouveauProjet }, icone('plus'), 'Créer un projet'))
+          h('button', { class: 'btn btn--primary', onclick: nouveauProjet }, icone('plus'), 'Créer un projet'))
       : h('div', { class: 'grille-projets' }, projets.map((p) =>
           h('button', { class: 'carte projet-carte', onclick: () => { location.hash = `#/projet/${p.id}`; } },
             h('h2', {}, p.nom),
@@ -450,11 +503,11 @@ async function afficherAccueil() {
 
 function nouveauProjet() {
   fenetre('Nouveau projet', (fermer) => {
-    const champ = h('input', { class: 'champ', placeholder: 'Par exemple : Présentation de la chaîne', maxlength: '80' });
+    const champ = h('input', { class: 'champ', placeholder: 'Nom du projet (par exemple : Présentation de la chaîne)', 'aria-label': 'Nom du projet', title: 'Nom du projet', maxlength: '80' });
     // Un jeu de réglages enregistré peut servir de point de départ.
-    const jeu = h('select', { class: 'champ', 'aria-label': 'Réglages de départ' }, h('option', { value: '' }, 'Réglages par défaut'));
+    const jeu = h('select', { class: 'champ', 'aria-label': 'Réglages de départ', title: 'Partir d’un jeu de réglages enregistré' }, h('option', { value: '' }, 'Réglages par défaut'));
     const ligneJeu = h('div', { hidden: true, style: { marginTop: '14px' } },
-      h('label', { class: 'petit', style: { fontWeight: 600, display: 'block', marginBottom: '6px' } }, 'Partir d’un jeu de réglages'), jeu);
+      h('label', { class: 'sr-only' }, 'Partir d’un jeu de réglages'), jeu);
     api('GET', '/api/jeux').then(({ jeux }) => {
       if (!jeux.length) return;
       jeu.append(...jeux.map((j) => h('option', { value: j.id }, j.nom)));
@@ -472,11 +525,11 @@ function nouveauProjet() {
         location.hash = `#/projet/${id}`;
       },
     },
-    h('label', { class: 'petit', style: { fontWeight: 600, display: 'block', marginBottom: '6px' } }, 'Nom du projet'),
+    h('label', { class: 'sr-only' }, 'Nom du projet'),
     champ, ligneJeu,
     h('div', { style: { display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '16px' } },
       h('button', { class: 'btn', type: 'button', onclick: fermer }, 'Annuler'),
-      h('button', { class: 'btn primaire', type: 'submit' }, 'Créer')));
+      h('button', { class: 'btn btn--primary', type: 'submit' }, 'Créer')));
   });
 }
 
@@ -499,6 +552,12 @@ document.addEventListener('visibilitychange', () => {
 async function ouvrirProjet(id) {
   if (E.projetId !== id) {
     fermerFlux();
+    // Rien de l'ancien projet ne suit : commentaire en cours (et sa proposition), recherche, réponse attendue.
+    if (E.proposition && E.projetId) api('DELETE', `/api/projets/${E.projetId}/commentaire/${E.proposition.id}`).catch(() => {});
+    E.commentaire = null;
+    E.proposition = null;
+    E.recherche = { terme: '', resultats: [], courant: 0 };
+    E.attenteReponse = false;
     E.projetId = id;
     E.vue = null;
     E.progression = null;
@@ -605,15 +664,15 @@ function construireProjet() {
   n.dockDiscussion = h('section', { class: 'dock-discussion', 'aria-label': 'Discussion avec EDIVID' });
   remplir($app, 
     h('header', { class: 'barre-haut' }, h('div', { class: 'barre-haut-int' },
-      h('button', { class: 'btn icone fantome', title: 'Retour aux projets', onclick: () => { location.hash = '#/'; } }, icone('retour')),
+      h('button', { class: 'btn btn--icon btn--ghost', title: 'Retour aux projets', onclick: () => { location.hash = '#/'; } }, icone('retour')),
       h('span', { class: 'masque-mobile' }, logo()),
       n.nom,
       h('span', { class: 'espace' }),
-      h('button', { class: 'btn petit fantome', onclick: afficherGuide, title: 'Comment ça marche' }, icone('aide'), h('span', { class: 'masque-mobile' }, 'Guide')),
-      h('a', { class: 'btn icone fantome', href: '#/parametres', title: 'Paramètres : courriel, Google Drive' }, icone('engrenage')),
+      h('button', { class: 'btn btn--sm btn--ghost', onclick: afficherGuide, title: 'Comment ça marche' }, icone('aide'), h('span', { class: 'masque-mobile' }, 'Guide')),
+      h('a', { class: 'btn btn--icon btn--ghost', href: '#/parametres', title: 'Paramètres : courriel, Google Drive' }, icone('engrenage')),
       puceCompte(),
       boutonTheme(),
-      h('button', { class: 'btn icone fantome danger', title: 'Supprimer le projet', onclick: supprimerProjet }, icone('corbeille')))),
+      h('button', { class: 'btn btn--icon btn--ghost-danger', title: 'Supprimer le projet', onclick: supprimerProjet }, icone('corbeille')))),
     n.parcours,
     n.main = h('main', { class: 'mise-en-page' },
       h('div', { class: 'colonne' }, n.rushs,
@@ -647,10 +706,10 @@ function supprimerProjet() {
         : s.sauvegarde
           ? h('div', { class: 'aide', style: { background: 'var(--alerte-doux)' } }, icone('alerte'), h('span', {}, `La dernière sauvegarde (${quand}) date d’avant des changements : téléchargez-en une nouvelle.`))
           : null;
-      const telecharger = h('a', { class: `btn ${s.a_jour ? '' : 'primaire'}`, href: `/api/projets/${id}/sauvegarde.zip`,
+      const telecharger = h('a', { class: `btn ${s.a_jour ? '' : 'btn--primary'}`, href: `/api/projets/${id}/sauvegarde.zip`,
         onclick: () => { toast('Téléchargement lancé : le navigateur l’enregistre. Cette fenêtre le dira quand il sera complet.', 'ok'); suivre(); } },
         icone('telecharger'), `Télécharger la sauvegarde (${taille(s.taille_zip || 0)})`);
-      const supprimer = h('button', { class: `btn ${s.a_jour ? 'primaire' : ''} danger`, onclick: async () => {
+      const supprimer = h('button', { class: `btn ${s.a_jour ? 'btn--danger' : 'btn--outline-danger'}`, onclick: async () => {
         if (!s.a_jour && !(await confirmer('Supprimer sans sauvegarde à jour ?', `« ${nom} » sera effacé de ce serveur, et aucune sauvegarde ne contient son état actuel. C’est définitif.`, 'Supprimer quand même'))) return;
         try {
           const r = await api('DELETE', `/api/projets/${id}`);
@@ -770,12 +829,15 @@ function zoneDepot(texte, sous, accepte, rappel) {
 
 let fileTeleversement = Promise.resolve();
 function televerser(fichiers, genre) {
+  // Le projet du dépôt, gardé pour toute la file : changer de projet pendant l'envoi ne détourne rien.
+  const projet = E.projetId;
+  if (!projet) return;
   for (const f of fichiers) {
     const cle = `${Date.now()}-${Math.random()}`;
-    E.televersements.set(cle, { nom: f.name, pct: 0, genre, taille: f.size });
+    E.televersements.set(cle, { nom: f.name, pct: 0, genre, taille: f.size, projet });
     fileTeleversement = fileTeleversement.then(() => new Promise((fini) => {
       const x = new XMLHttpRequest();
-      x.open('PUT', `/api/projets/${E.projetId}/${genre}?nom=${encodeURIComponent(f.name)}`);
+      x.open('PUT', `/api/projets/${projet}/${genre}?nom=${encodeURIComponent(f.name)}`);
       x.setRequestHeader('X-EDIVID', '1');
       x.upload.onprogress = (e) => {
         if (e.lengthComputable) { E.televersements.get(cle).pct = (100 * e.loaded) / e.total; dessinerTeleversements(); }
@@ -789,7 +851,7 @@ function televerser(fichiers, genre) {
         } else {
           toast(genre === 'rushs' ? `${f.name} déposé : préparation puis analyse automatiques.` : `${f.name} ajouté à la médiathèque.`, 'ok');
         }
-        rafraichir();
+        if (E.projetId === projet) rafraichir(); else dessinerTeleversements();
         fini();
       };
       x.onerror = () => { E.televersements.delete(cle); toast(`${f.name} : envoi interrompu`, 'erreur'); dessinerTeleversements(); fini(); };
@@ -802,7 +864,7 @@ function televerser(fichiers, genre) {
 function dessinerTeleversements() {
   for (const [genre, noeud] of [['rushs', E.noeuds.televersementsRushs], ['medias', E.noeuds.televersementsMedias]]) {
     if (!noeud) continue;
-    remplir(noeud, ...[...E.televersements.values()].filter((t) => t.genre === genre).map((t) =>
+    remplir(noeud, ...[...E.televersements.values()].filter((t) => t.genre === genre && t.projet === E.projetId).map((t) =>
       h('div', { class: 'rush' },
         h('div', { class: 'vignette' }, icone('televerser')),
         h('div', { style: { minWidth: 0 } }, h('div', { class: 'titre' }, t.nom),
@@ -883,7 +945,7 @@ function dessinerRushs() {
       p.rushs.length === 0 ? h('div', { class: 'aide', style: { marginBottom: '12px' } }, icone('info'),
         h('span', {}, "Déposez une vidéo entière, ou plusieurs prises : EDIVID les prépare (rotation, couleurs HDR de l'iPhone, cadence), puis les transcrit et repère le visage. Comptez environ une minute d’analyse pour cinq minutes de vidéo.")) : null,
       zoneDepot('Glissez vos vidéos ici', 'ou cliquez pour les choisir — MOV, MP4, HEVC, HDR', 'video/*,.mov,.mp4,.m4v,.mkv', (f) => televerser(f, 'rushs')),
-      h('button', { class: 'btn petit doux', style: { marginTop: '8px' }, onclick: () => choisirDepuisDrive('rushs') }, icone('google'), 'Choisir sur Google Drive'),
+      h('button', { class: 'btn btn--sm btn--secondary', style: { marginTop: '8px' }, onclick: () => choisirDepuisDrive('rushs') }, icone('google'), 'Choisir sur Google Drive'),
       h('div', { class: 'liste-rushs' }, p.rushs.map((r, i) => {
         const [libelle, classe] = ETATS_RUSH[r.etat] || [r.etat, 'pastille'];
         const s = r.source;
@@ -901,12 +963,12 @@ function dessinerRushs() {
             r.erreur ? h('div', { class: 'tres-petit', style: { color: 'var(--erreur)', marginTop: '4px' } }, r.erreur) : null,
             zoneProgression),
           h('div', { class: 'actions' },
-            r.etat === 'erreur' ? h('button', { class: 'btn icone fantome', title: 'Relancer', onclick: () => api('POST', `/api/projets/${E.projetId}/rushs/${r.id}/relancer`) }, icone('relancer')) : null,
-            r.etat === 'pret' ? h('button', { class: `btn icone fantome${E.fichesOuvertes.has(r.id) ? ' actif' : ''}`, title: 'Réglages du rush : type, plage gardée, recadrage',
+            r.etat === 'erreur' ? h('button', { class: 'btn btn--icon btn--ghost', title: 'Relancer', onclick: () => api('POST', `/api/projets/${E.projetId}/rushs/${r.id}/relancer`) }, icone('relancer')) : null,
+            r.etat === 'pret' ? h('button', { class: 'btn btn--icon btn--ghost', 'aria-pressed': E.fichesOuvertes.has(r.id) ? 'true' : 'false', title: 'Réglages du rush : type, plage gardée, recadrage',
               'aria-expanded': String(E.fichesOuvertes.has(r.id)), onclick: () => basculerFicheRush(r.id) }, icone('reglages')) : null,
-            i > 0 ? h('button', { class: 'btn icone fantome', title: 'Monter plus tôt', onclick: () => deplacer(i, -1) }, icone('haut')) : null,
-            i < p.rushs.length - 1 ? h('button', { class: 'btn icone fantome', title: 'Monter plus tard', onclick: () => deplacer(i, 1) }, icone('bas')) : null,
-            h('button', { class: 'btn icone fantome danger', title: 'Retirer ce rush', onclick: async () => {
+            i > 0 ? h('button', { class: 'btn btn--icon btn--ghost', title: 'Monter plus tôt', onclick: () => deplacer(i, -1) }, icone('haut')) : null,
+            i < p.rushs.length - 1 ? h('button', { class: 'btn btn--icon btn--ghost', title: 'Monter plus tard', onclick: () => deplacer(i, 1) }, icone('bas')) : null,
+            h('button', { class: 'btn btn--icon btn--ghost-danger', title: 'Retirer ce rush', onclick: async () => {
               if (await confirmer('Retirer ce rush ?', `« ${r.nom} » et son analyse seront effacés.`, 'Retirer')) {
                 try { await api('DELETE', `/api/projets/${E.projetId}/rushs/${r.id}`); } catch (e) { toast(e.message, 'erreur'); }
               }
@@ -996,7 +1058,7 @@ function ficheRush(r) {
     h('div', { class: 'tres-petit muet' }, 'Le cadre garde le format de la vidéo.'),
     info.effective ? h('div', { class: 'tres-petit muet' }, `Plage gardée actuellement : ${minutes(info.effective.debut)} → ${minutes(info.effective.fin)} sur ${minutes(info.duree)}.`) : null,
     h('div', { style: { display: 'flex', justifyContent: 'flex-end', marginTop: '8px' } },
-      h('button', { class: 'btn petit', onclick: enregistrer }, icone('ok'), 'Enregistrer')));
+      h('button', { class: 'btn btn--sm', onclick: enregistrer }, icone('ok'), 'Enregistrer')));
 }
 
 // ------------------------------------------------------------------ lecteur et timelines
@@ -1041,19 +1103,24 @@ function construireLecteur() {
     }, true);
   }
   // Filet : si la vidéo se retrouve quand même seule en plein écran (raccourci du navigateur), on en sort et on le dit.
-  document.addEventListener('fullscreenchange', () => {
+  // Un seul écouteur à la fois : celui du lecteur précédent (autre projet ouvert avant) est retiré.
+  if (E.ecouteurPleinEcran) document.removeEventListener('fullscreenchange', E.ecouteurPleinEcran);
+  E.ecouteurPleinEcran = () => {
     if (document.fullscreenElement === n.video) {
       document.exitFullscreen().then(() => n.ecran.requestFullscreen())
         .catch(() => toast('Pour le plein écran avec sous-titres et habillage : bouton en haut à droite de la vidéo, ou « Plein écran » dessous.'));
     }
     dessinerOutilsLecteur();
-  });
+  };
+  document.addEventListener('fullscreenchange', E.ecouteurPleinEcran);
   // La vitesse choisie tient d'une vidéo à l'autre (aperçu, origine, vidéo finale).
   n.video.addEventListener('loadedmetadata', () => { n.video.defaultPlaybackRate = E.vitesse; n.video.playbackRate = E.vitesse; });
   // PostProd en direct (WebGL) : null si le navigateur ne le permet pas, l'aperçu reste alors sans PostProd.
   n.direct = creerApercuDirect(n.video, n.ecran);
   // Son en direct (Web Audio) : null si le navigateur n'a pas les processeurs audio.
+  E.sonPrecedent?.detruire();
   n.son = window.AudioWorkletNode ? creerSonDirect(n.video) : null;
+  E.sonPrecedent = n.son;
   n.habillage = creerHabillageDirect(n.video, n.ecran);
   n.textes = creerTextesDirect(n.video, n.ecran);
   const pause = () => n.ecran.classList.toggle('en-pause', n.video.paused);
@@ -1253,7 +1320,7 @@ function dessinerOutilsLecteur() {
   const p = E.vue.projet;
   const enPause = n.video.paused && !!n.video.dataset.url;
   const commenter = h('button', {
-    class: `btn petit ${enPause && p.montage ? 'doux' : ''}`, disabled: !enPause || !p.montage || !!E.commentaire,
+    class: `btn btn--sm ${enPause && p.montage ? 'btn--secondary' : ''}`, disabled: !enPause || !p.montage || !!E.commentaire,
     title: !p.montage ? 'Proposez d’abord un montage' : enPause ? 'Dites au LLM ce qu’il faut corriger à cet instant' : 'Mettez la vidéo en pause à l’endroit voulu',
     onclick: ouvrirCommentaire,
   }, icone('discussion'), 'Commenter ce moment');
@@ -1264,10 +1331,10 @@ function dessinerOutilsLecteur() {
   const bascule = (cle, libelle, valeur) => h('label', { class: 'bascule', title: `Afficher ou masquer la ${libelle.toLowerCase()}` },
     h('input', { type: 'checkbox', checked: valeur, onchange: (e) => { E[cle] = e.target.checked; stocker(`edivid_${cle}`, e.target.checked ? '1' : '0'); dessinerTimelines(); } }),
     h('span', {}, libelle));
-  const pleinEcran = n.ecran.requestFullscreen ? h('button', { class: 'btn petit', title: 'Plein écran, avec sous-titres, habillage et PostProd (double-clic sur la vidéo)',
+  const pleinEcran = n.ecran.requestFullscreen ? h('button', { class: 'btn btn--sm', title: 'Plein écran, avec sous-titres, habillage et PostProd (double-clic sur la vidéo)',
     onclick: basculerPleinEcran }, icone('film'), document.fullscreenElement === n.ecran ? 'Quitter le plein écran' : 'Plein écran') : null;
   const qualite = E.lecteur === 'apercu' && p.apercu ? h('button', {
-    class: 'btn petit', disabled: !enPause || E.qualiteEnCours,
+    class: 'btn btn--sm', disabled: !enPause || E.qualiteEnCours,
     title: enPause ? 'Calcule ce plan (et les suivants, quelques secondes) comme dans la vidéo finale — définition, netteté IA — pour le comparer à l’aperçu'
       : 'Mettez la vidéo en pause sur le plan voulu',
     onclick: voirQualiteFinale,
@@ -1324,11 +1391,11 @@ async function voirQualiteFinale() {
   const montrer = (mode) => {
     vu.mode = mode;
     apercu.style.visibility = mode === 'apercu' ? 'visible' : 'hidden';
-    for (const [m, b] of Object.entries(boutons)) b.classList.toggle('primaire', m === mode);
+    for (const [m, b] of Object.entries(boutons)) b.classList.toggle('btn--primary', m === mode);
   };
-  boutons.finale = h('button', { class: 'btn petit', onclick: () => montrer('finale') }, `Qualité finale (${r.largeur} × ${r.hauteur})`);
-  boutons.apercu = h('button', { class: 'btn petit', onclick: () => montrer('apercu') }, `Aperçu (${p.apercu.rapport?.largeur || 960} × ${p.apercu.rapport?.hauteur || 540})`);
-  const pause = h('button', { class: 'btn petit', onclick: () => { if (finale.paused) finale.play(); else finale.pause(); pause.textContent = finale.paused ? 'Lecture' : 'Pause'; } }, 'Pause');
+  boutons.finale = h('button', { class: 'btn btn--sm', onclick: () => montrer('finale') }, `Qualité finale (${r.largeur} × ${r.hauteur})`);
+  boutons.apercu = h('button', { class: 'btn btn--sm', onclick: () => montrer('apercu') }, `Aperçu (${p.apercu.rapport?.largeur || 960} × ${p.apercu.rapport?.hauteur || 540})`);
+  const pause = h('button', { class: 'btn btn--sm', onclick: () => { if (finale.paused) finale.play(); else finale.pause(); pause.textContent = finale.paused ? 'Lecture' : 'Pause'; } }, 'Pause');
   const detail = r.plans.map((x, i) => `plan ${i + 1} : ${x.agrandissement > 1.001 ? `agrandi ×${String(x.agrandissement).replace('.', ',')}` : 'sans zoom'}${x.nettete ? ', netteté IA' : ''}`).join(' · ');
   fenetre('Ce plan en qualité finale', h('div', {},
     h('div', { class: 'comparaison-qualite', style: { aspectRatio: `${r.largeur} / ${r.hauteur}`, maxHeight: '70vh', margin: '0 auto' } }, finale, apercu),
@@ -1758,7 +1825,7 @@ function dessinerCommentaire(etape = 'saisie') {
     h('b', {}, `Commentaire à ${minutes(c.t)}`),
     h('span', { class: 'muet petit' }, c.vue === 'origine' ? ' · dans la vidéo d’origine' : ' · dans le montage'),
     h('span', { class: 'espace' }),
-    h('button', { class: 'btn icone fantome', title: 'Fermer', onclick: fermerCommentaire }, icone('fermer')));
+    h('button', { class: 'btn btn--icon btn--ghost', title: 'Fermer', onclick: fermerCommentaire }, icone('fermer')));
   let corps;
   if (etape === 'attente') {
     corps = h('div', { class: 'ecrit', style: { padding: '10px 0' } }, h('i'), h('i'), h('i'), h('span', { style: { marginLeft: '6px' } }, 'EDIVID reformule et prépare une correction…'));
@@ -1775,8 +1842,8 @@ function dessinerCommentaire(etape = 'saisie') {
       etape === 'proposition' && E.correction ? h('div', { style: { marginTop: '8px' } }, zone) : null,
       h('div', { class: 'commentaire-boutons' },
         E.correction
-          ? h('button', { class: 'btn primaire', onclick: () => { E.correction = false; envoyerCommentaire(); } }, icone('envoyer'), 'Reproposer')
-          : h('button', { class: 'btn primaire', disabled: !prop.actions.some((a) => !a.startsWith('non appliqué')), onclick: async () => {
+          ? h('button', { class: 'btn btn--primary', onclick: () => { E.correction = false; envoyerCommentaire(); } }, icone('envoyer'), 'Reproposer')
+          : h('button', { class: 'btn btn--primary', disabled: !prop.actions.some((a) => !a.startsWith('non appliqué')), onclick: async () => {
               try {
                 await api('POST', `/api/projets/${E.projetId}/commentaire/${prop.id}/valider`);
                 toast('Correction appliquée : un nouvel aperçu se prépare.', 'ok');
@@ -1788,7 +1855,7 @@ function dessinerCommentaire(etape = 'saisie') {
               } catch (err) { toast(err.message, 'erreur'); }
             } }, icone('ok'), 'Valider'),
         h('button', { class: 'btn', onclick: () => { E.correction = !E.correction; dessinerCommentaire('proposition'); if (E.correction) setTimeout(() => zone.focus(), 30); } }, E.correction ? 'Ne pas corriger' : 'Corriger'),
-        h('button', { class: 'btn fantome', onclick: fermerCommentaire }, 'Annuler')));
+        h('button', { class: 'btn btn--ghost', onclick: fermerCommentaire }, 'Annuler')));
   } else {
     corps = h('div', {},
       zone,
@@ -1799,8 +1866,8 @@ function dessinerCommentaire(etape = 'saisie') {
         if (d >= 0) zone.setSelectionRange(d, d + 1);
       } }, ex))),
       h('div', { class: 'commentaire-boutons' },
-        h('button', { class: 'btn primaire', onclick: envoyerCommentaire }, icone('envoyer'), 'Proposer une correction'),
-        h('button', { class: 'btn fantome', onclick: fermerCommentaire }, 'Annuler')));
+        h('button', { class: 'btn btn--primary', onclick: envoyerCommentaire }, icone('envoyer'), 'Proposer une correction'),
+        h('button', { class: 'btn btn--ghost', onclick: fermerCommentaire }, 'Annuler')));
     setTimeout(() => zone.focus(), 30);
   }
   remplir(n.zoneCommentaire, h('div', { class: 'commentaire' }, entete, corps));
@@ -1869,7 +1936,7 @@ function ligneAccroche() {
             onclick: () => changerAccroche(cles.filter((x) => x !== c)) }, icone('fermer')));
       }))),
     h('div', { class: 'boutons' },
-      h('button', { class: 'btn icone fantome', title: 'Supprimer l’accroche : la vidéo commence directement par le début', onclick: () => changerAccroche([]) }, icone('corbeille'))));
+      h('button', { class: 'btn btn--icon btn--ghost', title: 'Supprimer l’accroche : la vidéo commence directement par le début', onclick: () => changerAccroche([]) }, icone('corbeille'))));
 }
 
 async function changerPhrase(cle, changement) {
@@ -2383,9 +2450,9 @@ function ouvrirEditeur(ph) {
     });
     remplir(zone, champ,
       h('div', { class: 'boutons-correction' },
-        h('button', { class: 'btn petit primaire', type: 'button', onclick: () => valider(champ.value) }, icone('ok'), 'Enregistrer le texte'),
-        h('button', { class: 'btn petit', type: 'button', onclick: () => { etat.correction = false; dessiner(); } }, 'Annuler'),
-        corrigee ? h('button', { class: 'btn petit fantome', type: 'button', title: 'Revenir au texte transcrit', onclick: () => valider('') }, 'Texte d’origine') : null,
+        h('button', { class: 'btn btn--sm btn--primary', type: 'button', onclick: () => valider(champ.value) }, icone('ok'), 'Enregistrer le texte'),
+        h('button', { class: 'btn btn--sm', type: 'button', onclick: () => { etat.correction = false; dessiner(); } }, 'Annuler'),
+        corrigee ? h('button', { class: 'btn btn--sm btn--ghost', type: 'button', title: 'Revenir au texte transcrit', onclick: () => valider('') }, 'Texte d’origine') : null,
         h('span', { class: 'tres-petit muet' }, 'Entrée : enregistrer. Si le nombre de mots change, les réglages de sous-titres de la phrase repartent de zéro.')));
     setTimeout(() => { champ.focus(); champ.setSelectionRange(champ.value.length, champ.value.length); }, 20);
   };
@@ -2433,7 +2500,7 @@ function ouvrirEditeur(ph) {
       { icone: 'crayon', libelle: 'Corriger le texte', faire: () => { etat.correction = true; dessiner(); } },
     ]);
   });
-  // Raccourcis de traitement de texte : Ctrl+B (gras), Ctrl+E (emphase), Suppr (barrer), Ctrl+A (tout choisir).
+  // Raccourcis de traitement de texte : Ctrl+B ou G (gras), Ctrl+E ou E (emphase), Suppr ou S (barrer), Ctrl+A (tout choisir).
   const touches = (e) => {
     if (etat.correction || E.menuPhrases) return;
     const k = e.key.toLowerCase();
@@ -2441,6 +2508,12 @@ function ouvrirEditeur(ph) {
     else if ((e.ctrlKey || e.metaKey) && k === 'e') { e.preventDefault(); appliquer('emphase'); }
     else if ((e.ctrlKey || e.metaKey) && k === 'a') { e.preventDefault(); plage(0, etat.ph.mots.length - 1); montrerChoix(); }
     else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); appliquer('retirer'); }
+    // G, S, E seules, comme l'annoncent les boutons ; jamais pendant une saisie dans un champ.
+    else if (!e.ctrlKey && !e.metaKey && !e.altKey && ['g', 's', 'e'].includes(k)
+      && !e.target.closest?.('input, textarea, select, [contenteditable="true"]')) {
+      e.preventDefault();
+      appliquer({ g: 'afficher', s: 'retirer', e: 'emphase' }[k]);
+    }
   };
   document.addEventListener('keydown', touches);
 
@@ -2548,7 +2621,7 @@ function ligneChapitre(c) {
     h('span', { class: 'etiquette-accroche', title: actif ? 'Titre affiché à l’image au début de la partie' : 'Les titres de parties sont éteints dans les réglages' },
       actif ? 'Partie' : 'Partie (titre non affiché)'),
     champ,
-    h('button', { class: 'btn icone fantome', title: 'Supprimer cette partie et son titre', onclick: () => enregistrer('') }, icone('corbeille')));
+    h('button', { class: 'btn btn--icon btn--ghost', title: 'Supprimer cette partie et son titre', onclick: () => enregistrer('') }, icone('corbeille')));
 }
 
 /** Images et vidéos posées sur la phrase, en vignettes sous ses outils : un clic rouvre leurs réglages. */
@@ -2611,7 +2684,7 @@ function dessinerPhrases() {
         h('span', { class: 'ic-lecture' }, icone('lecture')), h('span', { class: 'ic-pause' }, icone('pause')), tempsPhrase(ph)),
       h('div', { style: { minWidth: 0 } }, zoneTexte, d && d.garder ? etiquettesPhrase(ph) : null),
       monte ? h('div', { class: 'boutons' },
-        h('button', { class: 'btn icone fantome', title: 'Tous les outils de cette phrase (ou clic droit)', 'aria-haspopup': 'menu',
+        h('button', { class: 'btn btn--icon btn--ghost', title: 'Tous les outils de cette phrase (ou clic droit)', 'aria-haspopup': 'menu',
           onclick: (e) => {
             e.stopPropagation();
             if (!E.selPhrases.has(ph.cle)) { E.selPhrases = new Set([ph.cle]); E.ancrePh = ph.cle; montrerSelection(); }
@@ -2619,7 +2692,7 @@ function dessinerPhrases() {
             ouvrirMenuPhrases(r.left, r.bottom + 4);
           } }, '⋯'),
         vignettesIncrustations(ph)) : h('div', { class: 'boutons' },
-        h('button', { class: 'btn icone fantome', title: 'Corriger le texte', onclick: () => ouvrirEditeur(ph) }, icone('crayon'))));
+        h('button', { class: 'btn btn--icon btn--ghost', title: 'Corriger le texte', onclick: () => ouvrirEditeur(ph) }, icone('crayon'))));
   }
   const carte = E.noeuds.phrases;
   // La recherche suit le texte tel qu'il est maintenant ; le champ garde sa saisie et son curseur.
@@ -2638,7 +2711,7 @@ function dessinerPhrases() {
       monte ? h('div', { class: 'onglets-petits' },
         [['toutes', 'Toutes'], ['gardees', 'Gardées'], ['coupees', `Coupées (${nbCoupees})`]].map(([v, l]) =>
           h('button', { class: E.filtre === v ? 'actif' : '', onclick: () => { E.filtre = v; viderSelection(); dessinerPhrases(); } }, l))) : null,
-      h('button', { class: 'btn icone fantome', title: E.maximise ? 'Revenir à la page (Échap)' : 'Agrandir le texte pour travailler à l’aise',
+      h('button', { class: 'btn btn--icon btn--ghost', title: E.maximise ? 'Revenir à la page (Échap)' : 'Agrandir le texte pour travailler à l’aise',
         'aria-pressed': E.maximise ? 'true' : 'false', onclick: (e) => { e.stopPropagation(); basculerMaximise(); } }, icone(E.maximise ? 'reduire' : 'agrandir'))),
     h('div', { class: 'carte-corps' },
       phrases.length === 0 ? h('p', { class: 'muet petit', style: { margin: 0 } }, 'La transcription apparaîtra ici après l’analyse.')
@@ -2670,15 +2743,15 @@ function construirePanneau() {
   n.saisie = h('textarea', { rows: '1', placeholder: 'Demandez un changement…', 'aria-label': 'Message pour EDIVID' });
   n.saisie.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); envoyer(); } });
   n.saisie.addEventListener('input', () => { n.saisie.style.height = 'auto'; n.saisie.style.height = `${Math.min(140, n.saisie.scrollHeight)}px`; });
-  n.envoyer = h('button', { class: 'btn primaire icone', title: 'Envoyer', onclick: () => envoyer() }, icone('envoyer'));
+  n.envoyer = h('button', { class: 'btn btn--primary btn--icon', title: 'Envoyer', onclick: () => envoyer() }, icone('envoyer'));
   n.suggestions = h('div', { class: 'suggestions' });
-  n.garder = h('button', { class: 'btn icone fantome', title: 'Enregistrer cette demande dans ma bibliothèque', onclick: enregistrerDemande }, icone('etoile'));
+  n.garder = h('button', { class: 'btn btn--icon btn--ghost', title: 'Enregistrer cette demande dans ma bibliothèque', onclick: enregistrerDemande }, icone('etoile'));
   n.discussion = h('div', { class: 'discussion' }, n.messages, n.suggestions,
     h('div', { class: 'saisie' },
-      h('button', { class: 'btn icone fantome', title: 'Bibliothèque de demandes', onclick: () => afficherBibliotheque() }, icone('livre')),
+      h('button', { class: 'btn btn--icon btn--ghost', title: 'Bibliothèque de demandes', onclick: () => afficherBibliotheque() }, icone('livre')),
       n.saisie, n.garder, n.envoyer));
   n.apercuDiscussion = h('span', { class: 'apercu-discussion muet' });
-  n.chevronDiscussion = h('button', { class: 'btn icone fantome chevron', title: 'Replier ou déplier la discussion', onclick: (e) => { e.stopPropagation(); basculerDiscussion(); } }, icone('chevron'));
+  n.chevronDiscussion = h('button', { class: 'btn btn--icon btn--ghost chevron', title: 'Replier ou déplier la discussion', onclick: (e) => { e.stopPropagation(); basculerDiscussion(); } }, icone('chevron'));
   n.teteDiscussion = h('div', { class: 'dock-tete', onclick: () => basculerDiscussion() },
     icone('discussion'), h('b', {}, 'Assistant'), n.apercuDiscussion, n.chevronDiscussion);
   remplir(n.dockDiscussion, h('div', { class: 'dock-int' }, n.teteDiscussion, n.discussion));
@@ -2859,7 +2932,7 @@ function sectionConsignes(corps) {
     resume: p.consignes?.trim() ? p.consignes.trim().replace(/\s+/g, ' ').slice(0, 80) : 'Aucune consigne pour l’instant' },
     h('div', { class: 'reglage-aide' }, 'Vos préférences, en toutes lettres. Le LLM les lit à chaque montage et dans la conversation, en plus de ses propres consignes.'),
     zone, exemples,
-    h('button', { class: 'btn petit fantome', style: { marginTop: '6px' }, onclick: afficherCoulisses }, icone('livre'), 'Voir les consignes complètes du LLM')));
+    h('button', { class: 'btn btn--sm btn--ghost', style: { marginTop: '6px' }, onclick: afficherCoulisses }, icone('livre'), 'Voir les consignes complètes du LLM')));
 }
 
 const POSITIONS_HABILLAGE = [['haut_gauche', 'En haut à gauche'], ['haut', 'En haut'], ['haut_droite', 'En haut à droite'],
@@ -2940,7 +3013,7 @@ function blocHabillage(corps) {
     toast('Logo posé sur la vidéo : réglez sa place et sa taille.', 'ok');
   });
   const element = (x, i) => {
-    const retirer = h('button', { class: 'btn icone petit fantome danger', title: 'Retirer cet élément',
+    const retirer = h('button', { class: 'btn btn--icon btn--sm btn--ghost-danger', title: 'Retirer cet élément',
       onclick: () => { liste.splice(i, 1); enregistrer(true, 'Élément retiré.'); dessiner(); } }, icone('corbeille'));
     const position = h('select', { class: 'champ', 'aria-label': 'Place' }, POSITIONS_HABILLAGE.map(([v, l]) => h('option', { value: v, selected: x.position === v }, l)));
     position.addEventListener('change', () => { x.position = position.value; enregistrer(); });
@@ -2981,8 +3054,8 @@ function blocHabillage(corps) {
     h('div', { class: 'reglage-aide' }, 'Un logo ou un texte posé sur toute la durée du montage (pas sur le générique) : votre marque, votre nom, votre compte. Un PNG à fond transparent rend le mieux. Les sous-titres passent au-dessus.'),
     liste.map(element),
     h('div', { style: { display: 'flex', gap: '8px', marginTop: '10px', flexWrap: 'wrap' } },
-      h('button', { class: 'btn petit doux', onclick: ajouterLogo }, icone('image'), 'Ajouter un logo'),
-      h('button', { class: 'btn petit doux', onclick: () => {
+      h('button', { class: 'btn btn--sm btn--secondary', onclick: ajouterLogo }, icone('image'), 'Ajouter un logo'),
+      h('button', { class: 'btn btn--sm btn--secondary', onclick: () => {
         liste.push({ genre: 'texte', texte: '@votrecompte', position: 'bas_droite', taille: 0.035, opacite: 0.85, couleur: 'blanc' });
         enregistrer(true, 'Texte ajouté : écrivez-le, puis choisissez sa place.');
         dessiner();
@@ -3065,7 +3138,7 @@ function blocFiche(corps) {
     const c = catalogueRayons;
     if (c && !c.photos.includes(photo)) photo = c.photos[0] || '';
     if (c && !c.styles.some((x) => x.id === style)) style = c.styles[0]?.id || '';
-    const proposer = h('button', { class: 'btn petit doux', onclick: async () => {
+    const proposer = h('button', { class: 'btn btn--sm btn--secondary', onclick: async () => {
       proposer.disabled = true;
       proposer.lastChild.textContent = 'Le LLM rédige…';
       try {
@@ -3083,14 +3156,14 @@ function blocFiche(corps) {
       onclick: () => { style = x.id; stocker('edivid_vignette_style', x.id); dessiner(); } }, x.id.replace(/_/g, ' '))));
     const exemples = h('div', { class: 'grille-styles' }, (c?.styles.find((x) => x.id === style)?.images || []).map((n) =>
       h('img', { src: `${c.base}/styles/${style}/${encodeURIComponent(n)}`, alt: '', loading: 'lazy' })));
-    const dessinerLot = h('button', { class: 'btn primaire petit', onclick: async () => {
+    const dessinerLot = h('button', { class: 'btn btn--primary btn--sm', onclick: async () => {
       try {
         await api('POST', `/api/projets/${E.projetId}/vignettes`, { photo, style, logo });
         toast('Quatre vignettes en préparation : le LLM imagine la scène, puis la carte graphique les dessine (quelques minutes).', 'ok');
         setTimeout(dessinerVignettes, 1500);
       } catch (e) { toast(e.message, 'erreur'); }
     } }, icone('etincelles'), 'Dessiner 4 vignettes');
-    const retitrer = h('button', { class: 'btn petit', title: 'Reposer le texte et le logo sur les vignettes déjà dessinées, sans les redessiner', onclick: async () => {
+    const retitrer = h('button', { class: 'btn btn--sm', title: 'Reposer le texte et le logo sur les vignettes déjà dessinées, sans les redessiner', onclick: async () => {
       retitrer.disabled = true;
       try { clearTimeout(minuterie); await api('POST', `/api/projets/${E.projetId}/fiche`, f); await api('POST', `/api/projets/${E.projetId}/vignettes/titrer`, { logo }); await dessinerVignettes(); toast('Texte reposé.', 'ok'); }
       catch (e) { toast(e.message, 'erreur'); }
@@ -3183,7 +3256,7 @@ function blocGenerique(corps) {
           grilleRayon(rayon, s.element, (el) => { s.element = el.id; s.duree = el.duree; enregistrer(); dessiner(); }),
           h('div', { class: 'reglage-aide' }, 'La version au format de la vidéo (horizontal, carré ou vertical ; 1080 ou 2160) est prise toute seule. Survolez une vignette pour la voir bouger.')),
         h('div', { class: 'reglage' }, h('div', { class: 'reglage-titre' }, 'Son'),
-          h('div', { class: 'ligne-son' }, son, h('button', { class: 'btn petit', onclick: ecouter, title: 'Écouter ou arrêter' }, icone('lecture'), 'Écouter')),
+          h('div', { class: 'ligne-son' }, son, h('button', { class: 'btn btn--sm', onclick: ecouter, title: 'Écouter ou arrêter' }, icone('lecture'), 'Écouter')),
           h('div', { class: 'reglage-aide' }, `Le jingle est intégré à ${nom} ; un autre jingle de la bibliothèque peut le remplacer. Le raccord avec le montage se fait en fondu enchaîné d’une demi-seconde, image et son.`)));
     } else if (s?.genre === 'video') {
       const choix = choixMedia({ genres: ['video'], valeur: s.media, libelle: 'Vidéo', changer: (id) => { s.media = id; enregistrer(); dessiner(); } });
@@ -3225,7 +3298,7 @@ function choisirDepuisDrive(cible) {
   let compte = '';
   fenetre(cible === 'rushs' ? 'Choisir des vidéos sur Google Drive' : 'Choisir des médias sur Google Drive', (fermer) => {
     const zone = h('div', {}, h('p', { class: 'petit muet' }, 'Lecture du Drive…'));
-    const bouton = h('button', { class: 'btn primaire', disabled: true, onclick: async () => {
+    const bouton = h('button', { class: 'btn btn--primary', disabled: true, onclick: async () => {
       bouton.disabled = true;
       try {
         const r = await api('POST', `/api/projets/${E.projetId}/drive/importer`, { compte, cible, fichiers: [...choisis.values()] });
@@ -3245,7 +3318,7 @@ function choisirDepuisDrive(cible) {
         r = await api('GET', `/api/drive/parcourir?compte=${encodeURIComponent(compte)}&chemin=${encodeURIComponent(chemin)}&genre=${cible}`);
       } catch (e) {
         remplir(zone, h('div', { class: 'aide', style: { background: 'var(--erreur-doux)' } }, icone('alerte'), h('span', {}, e.message)),
-          h('a', { class: 'btn petit doux', href: '#/parametres', style: { marginTop: '10px' }, onclick: fermer }, icone('engrenage'), 'Ouvrir les Paramètres'));
+          h('a', { class: 'btn btn--sm btn--secondary', href: '#/parametres', style: { marginTop: '10px' }, onclick: fermer }, icone('engrenage'), 'Ouvrir les Paramètres'));
         return;
       }
       compte = r.compte;
@@ -3298,20 +3371,20 @@ function blocJeux(corps) {
     nom.addEventListener('keydown', (e) => { if (e.key === 'Enter') enregistrer(); });
     remplir(zone,
       h('div', { class: 'reglage-aide' }, 'Enregistrez les réglages et la PostProd de ce projet sous un nom, puis rechargez-les d’un clic sur n’importe quel projet. Les vidéos venues du Drive peuvent aussi les reprendre (Paramètres). Un nom déjà pris est mis à jour.'),
-      h('div', { class: 'ligne-jeu' }, nom, h('button', { class: 'btn petit primaire', onclick: enregistrer }, icone('signet'), 'Enregistrer')),
+      h('div', { class: 'ligne-jeu' }, nom, h('button', { class: 'btn btn--sm btn--primary', onclick: enregistrer }, icone('signet'), 'Enregistrer')),
       jeux.length
         ? h('div', { class: 'liste-jeux' }, jeux.map((j) => h('div', { class: 'jeu' },
           h('div', { class: 'jeu-infos' }, h('b', {}, j.nom),
             h('span', { class: 'tres-petit muet' }, [j.postprod?.look ? `look ${catalogueLooks?.looks.find((l) => l.cle === j.postprod.look)?.nom || j.postprod.look}` : null, `zooms ${j.reglages.zooms || 'normal'}`,
               j.reglages.timbre_voix ? `voix ${j.reglages.timbre_voix}` : null].filter(Boolean).join(' · '))),
-          h('button', { class: 'btn petit doux', title: 'Appliquer ce jeu à ce projet', onclick: async () => {
+          h('button', { class: 'btn btn--sm btn--secondary', title: 'Appliquer ce jeu à ce projet', onclick: async () => {
             try {
               const r = await api('POST', `/api/projets/${E.projetId}/jeux/${j.id}`);
               E.aMettreAJour = true;
               toast(`« ${r.jeu} » rechargé${r.faits.length ? ` : ${r.faits.length} réglage(s) changé(s)` : ' : rien ne changeait'}. Mettez à jour l’aperçu.`, 'ok');
             } catch (e) { toast(e.message, 'erreur'); }
           } }, 'Charger'),
-          h('button', { class: 'btn icone petit fantome danger', title: 'Supprimer ce jeu', onclick: async () => {
+          h('button', { class: 'btn btn--icon btn--sm btn--ghost-danger', title: 'Supprimer ce jeu', onclick: async () => {
             if (!(await confirmer('Supprimer ce jeu de réglages ?', `« ${j.nom} » ne pourra plus être rechargé. Les projets qui l’ont utilisé gardent leurs réglages.`, 'Supprimer'))) return;
             try { await api('DELETE', `/api/jeux/${j.id}`); dessiner(); } catch (e) { toast(e.message, 'erreur'); }
           } }, icone('corbeille')))))
@@ -3351,7 +3424,7 @@ function blocFichiers(corps) {
     remplir(liste, d.categories.filter((c) => c.octets > 0).map((c) => h('div', { class: 'fichier-categorie', title: c.aide },
       h('span', { class: 'fichier-titre' }, c.titre),
       h('b', { class: 'petit' }, taille(c.octets)),
-      c.supprimable ? h('button', { class: 'btn petit doux', title: `Libérer : ${c.aide}`, onclick: async () => {
+      c.supprimable ? h('button', { class: 'btn btn--sm btn--secondary', title: `Libérer : ${c.aide}`, onclick: async () => {
         if (!await confirmer(`Libérer « ${c.titre} » ?`, `${taille(c.octets)} seront libérés. ${c.aide}`, 'Libérer')) return;
         try { const r = await api('DELETE', `/api/projets/${E.projetId}/stockage/${c.cle}`); toast(`${taille(r.libere)} libérés.`, 'ok'); }
         catch (e) { toast(e.message, 'erreur'); }
@@ -3408,7 +3481,7 @@ function ecouter(cle, bouton) {
 function boutonEcoute(cle, libelle) {
   const joue = ecoute.cle === cle && ecoute.audio && !ecoute.audio.paused;
   const prepare = ecoute.attente === cle;
-  const b = h('button', { class: 'btn petit doux', disabled: prepare, title: 'Vingt secondes de votre rush avec ce son ; recliquez pour mettre en pause',
+  const b = h('button', { class: 'btn btn--sm btn--secondary', disabled: prepare, title: 'Vingt secondes de votre rush avec ce son ; recliquez pour mettre en pause',
     onclick: (e) => { e.stopPropagation(); ecouter(cle, b); } },
   icone(joue ? 'pause' : 'lecture'), h('span', {}, prepare ? 'Préparation…' : joue ? 'Pause' : libelle));
   return b;
@@ -3497,7 +3570,7 @@ function blocsSon(corps) {
   ligneSon('Timbre de référence', R('reference_timbre').aide, [controleReglage(R('reference_timbre'), r.reference_timbre),
     r.reference_timbre === 'media' ? h('div', { style: { marginTop: '6px' } }, controleReglage(R('reference_media'), r.reference_media)) : null,
     r.reference_timbre === 'cette_voix' ? h('div', { style: { display: 'flex', gap: '8px', alignItems: 'center', marginTop: '6px', flexWrap: 'wrap' } },
-      h('button', { class: `btn petit ${E.timbreDirect?.prete ? 'doux' : 'primaire'}`, disabled: E.vue.occupe,
+      h('button', { class: `btn btn--sm ${E.timbreDirect?.prete ? 'btn--secondary' : 'btn--primary'}`, disabled: E.vue.occupe,
         title: 'Une minute de votre voix est séchée puis reconstruite en studio par IA sur la carte graphique (environ une minute) ; seul son spectre est gardé',
         onclick: async (e) => {
           e.target.disabled = true; e.target.textContent = 'Calcul en cours…';
@@ -3544,7 +3617,7 @@ function cartesAmbiances() {
         class: `look ${active?.cle === a.cle ? 'choisi' : ''}` },
       h('b', {}, a.nom), h('span', {}, a.description),
       h('div', { class: 'actions-look' }, boutonEcoute(a.cle, 'Écouter'),
-        h('button', { class: 'btn petit', disabled: active?.cle === a.cle, onclick: async () => {
+        h('button', { class: 'btn btn--sm', disabled: active?.cle === a.cle, onclick: async () => {
           try {
             await api('POST', `/api/projets/${E.projetId}/reglages`, a.reglages);
             E.aMettreAJour = true;
@@ -3578,7 +3651,7 @@ function dessinerMedias(corps) {
     h('div', { class: 'aide', style: { marginBottom: '12px' } }, icone('info'),
       h('span', {}, 'Vos images, GIF, vidéos et sons. Les images et vidéos se posent sur une phrase (la baguette dans le texte, ou en le demandant à l’assistant) ; les sons servent de musique de fond (onglet Réglages).')),
     zoneDepot('Ajoutez des médias', 'Images, GIF, vidéos courtes, musiques', 'image/*,video/*,audio/*,.gif', (f) => televerser(f, 'medias')),
-    h('button', { class: 'btn petit doux', style: { marginTop: '8px' }, onclick: () => choisirDepuisDrive('medias') }, icone('google'), 'Choisir sur Google Drive'),
+    h('button', { class: 'btn btn--sm btn--secondary', style: { marginTop: '8px' }, onclick: () => choisirDepuisDrive('medias') }, icone('google'), 'Choisir sur Google Drive'),
     E.noeuds.televersementsMedias,
     p.medias.some((m) => m.genre !== 'son') ? h('p', { class: 'tres-petit muet', style: { margin: '10px 0 0' } }, 'Astuce : mettez la vidéo en pause, puis glissez une image ou un GIF directement sur la vidéo, à l’endroit voulu.') : null,
     p.medias.length ? h('div', { class: 'grille-medias' }, p.medias.map((m) =>
@@ -3590,12 +3663,12 @@ function dessinerMedias(corps) {
         h('div', { class: 'apercu-media' }, vignetteMedia(m)),
         h('div', { class: 'infos' }, h('b', { title: m.nom }, m.nom),
           h('span', { class: 'muet' }, `${GENRES_MEDIA[m.genre] || m.genre}${m.duree ? ` · ${fr(m.duree)} s` : ''}`),
-          m.genre === 'son' ? h('button', { class: 'btn petit doux', style: { marginTop: '6px', width: '100%' }, onclick: async () => {
+          m.genre === 'son' ? h('button', { class: 'btn btn--sm btn--secondary', style: { marginTop: '6px', width: '100%' }, onclick: async () => {
             await api('POST', `/api/projets/${E.projetId}/reglages`, { musique: m.id });
             E.aMettreAJour = true;
             toast(`« ${m.nom} » devient la musique de fond.`, 'ok');
           } }, p.reglages.musique === m.id ? 'Musique de fond ✓' : 'Utiliser en musique') : null),
-        h('button', { class: 'btn petit fantome', style: { width: '100%', marginTop: '2px' }, title: 'Remplacer le fichier : partout où ce média sert, le nouveau prend sa place',
+        h('button', { class: 'btn btn--sm btn--ghost', style: { width: '100%', marginTop: '2px' }, title: 'Remplacer le fichier : partout où ce média sert, le nouveau prend sa place',
           onclick: () => chargerMedia(ACCEPTE_MEDIA[m.genre === 'gif' ? 'image' : m.genre] || '*/*', () => toast(`« ${m.nom} » remplacé partout où il sert.`, 'ok'), m.id) },
         icone('relancer'), 'Remplacer le fichier'),
         h('button', { class: 'supprimer', title: 'Retirer ce média', onclick: async () => {
@@ -3658,8 +3731,8 @@ function moduleTexte(corps) {
     h('div', { class: 'ligne-champ' }, libDuree, h('input', { type: 'range', min: '0.5', max: '8', step: '0.5', value: T.duree, oninput: (e) => { T.duree = Number(e.target.value); libDuree.textContent = `Durée : ${fr(T.duree)} s`; } })),
     apercu,
     h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } },
-      h('button', { class: 'btn petit', onclick: dessinerApercu, title: 'Rejouer l’effet dans l’aperçu' }, icone('lecture'), 'Voir l’effet'),
-      h('button', { class: 'btn petit doux', onclick: async () => {
+      h('button', { class: 'btn btn--sm', onclick: dessinerApercu, title: 'Rejouer l’effet dans l’aperçu' }, icone('lecture'), 'Voir l’effet'),
+      h('button', { class: 'btn btn--sm btn--secondary', onclick: async () => {
         if (!T.texte.trim()) { toast('Écrivez d’abord le texte.'); return; }
         const n = E.noeuds;
         if (!n.video.dataset.url || !n.video.paused) { toast('Mettez la vidéo en pause à l’instant voulu.'); return; }
@@ -3701,8 +3774,8 @@ function dessinerEffets(corps) {
         h('div', { class: 'tres-petit muet', style: { marginTop: '3px' } }, ph ? `« ${ph.texte.slice(0, 90)}${ph.texte.length > 90 ? '…' : ''} »` : 'phrase introuvable'),
         h('div', { class: 'tres-petit muet' }, `${inc.decalage ? `après ${fr(inc.decalage)} s · ` : ''}${fr(inc.duree)} s${inc.effet ? '' : inc.x != null ? ' · position libre' : ` · ${NOMS_POSITION[inc.position] || inc.position}`}${inc.entree ? ` · ${(EFFETS_TEXTE.find(([v]) => v === inc.entree) || [, inc.entree])[1].toLowerCase()}` : ''}${inc.fond_vert ? ' · fond vert retiré' : ''}`)),
       h('div', {},
-        ph ? h('button', { class: 'btn icone fantome', title: 'Voir ce moment', onclick: () => allerALaPhrase(inc.phrase) }, icone('lecture')) : null,
-        h('button', { class: 'btn icone fantome danger', title: 'Retirer', onclick: async () => {
+        ph ? h('button', { class: 'btn btn--icon btn--ghost', title: 'Voir ce moment', onclick: () => allerALaPhrase(inc.phrase) }, icone('lecture')) : null,
+        h('button', { class: 'btn btn--icon btn--ghost-danger', title: 'Retirer', onclick: async () => {
           await api('DELETE', `/api/projets/${E.projetId}/incrustations/${inc.id}`);
           E.aMettreAJour = true;
         } }, icone('corbeille')))));
@@ -3780,9 +3853,9 @@ function dialogueIncrustation(ph, existante = null) {
         choix.genre === 'media' && media?.genre === 'video' && media.a_son ? h('div', { class: 'reglage' }, h('div', { class: 'reglage-tete' }, h('span', { class: 'reglage-titre' }, 'Garder son son'),
           h('label', { class: 'interrupteur' }, h('input', { type: 'checkbox', checked: choix.son, onchange: (e) => { choix.son = e.target.checked; } }), h('span')))) : null,
         h('div', { style: { display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '20px' } },
-          existante ? h('button', { class: 'btn danger', style: { marginRight: 'auto' }, onclick: async () => { await retirerIncrustation(existante); fermer(); } }, icone('corbeille'), 'Retirer') : null,
+          existante ? h('button', { class: 'btn btn--outline-danger', style: { marginRight: 'auto' }, onclick: async () => { await retirerIncrustation(existante); fermer(); } }, icone('corbeille'), 'Retirer') : null,
           h('button', { class: 'btn', onclick: fermer }, 'Annuler'),
-          existante ? h('button', { class: 'btn primaire', onclick: async () => {
+          existante ? h('button', { class: 'btn btn--primary', onclick: async () => {
             try {
               await api('POST', `/api/projets/${E.projetId}/incrustations/${existante.id}`, {
                 media: choix.genre === 'media' ? choix.media : undefined, entree: choix.genre === 'media' ? choix.entree : undefined,
@@ -3793,7 +3866,7 @@ function dialogueIncrustation(ph, existante = null) {
               fermer();
               toast('Incrustation réglée. Mettez à jour l’aperçu pour la voir.', 'ok');
             } catch (e) { toast(e.message, 'erreur'); }
-          } }, icone('ok'), 'Enregistrer') : h('button', { class: 'btn primaire', disabled: choix.genre === 'media' && !choix.media, onclick: async () => {
+          } }, icone('ok'), 'Enregistrer') : h('button', { class: 'btn btn--primary', disabled: choix.genre === 'media' && !choix.media, onclick: async () => {
             try {
               await api('POST', `/api/projets/${E.projetId}/incrustations`, {
                 media: choix.genre === 'media' ? choix.media : '', effet: choix.genre === 'effet' ? choix.effet : '',
@@ -3863,7 +3936,7 @@ function dessinerBarre() {
         : pct !== null ? h('div', { class: 'jauge' }, h('div', { style: { width: `${pct}%` } })) : null,
       detail ? h('span', { class: 'tres-petit muet' }, detail) : null),
     h('button', {
-      class: `btn ${!p.montage && E.vue.pret_a_monter ? 'primaire' : ''}`, disabled: !E.vue.pret_a_monter || occupe,
+      class: `btn btn--lg ${!p.montage && E.vue.pret_a_monter ? 'btn--primary' : ''}`, disabled: !E.vue.pret_a_monter || occupe,
       title: 'Le LLM décide coupes, rythme, zooms, accroche et parties',
       onclick: async () => {
         if (p.montage && !(await confirmer('Refaire le montage ?', 'Le LLM remonte toute la vidéo avec les réglages actuels. Vos changements phrase par phrase seront remplacés (les incrustations sont gardées).', 'Refaire'))) return;
@@ -3871,23 +3944,23 @@ function dessinerBarre() {
       },
     }, icone('etincelles'), h('span', { class: 'long' }, p.montage ? 'Refaire le montage' : 'Proposer un montage'), h('span', { class: 'court' }, 'Monter')),
     h('button', {
-      class: `btn ${E.aMettreAJour ? 'primaire' : ''}`, disabled: !prets || !p.montage || occupe,
+      class: `btn btn--lg ${E.aMettreAJour ? 'btn--primary' : ''}`, disabled: !prets || !p.montage || occupe,
       title: 'Aperçu en demi-définition, sans netteté IA : rapide',
       onclick: async () => { try { await api('POST', `/api/projets/${E.projetId}/apercu`); } catch (e) { toast(e.message, 'erreur'); } },
     }, icone('relancer'), h('span', { class: 'long' }, 'Mettre à jour l’aperçu'), h('span', { class: 'court' }, 'Aperçu')),
     h('button', {
-      class: `btn ${p.montage && !E.aMettreAJour && (!p.rendu || E.vue.rendu_a_jour === false) ? 'primaire' : ''}`, disabled: !p.montage,
+      class: `btn btn--lg ${p.montage && !E.aMettreAJour && (!p.rendu || E.vue.rendu_a_jour === false) ? 'btn--primary' : ''}`, disabled: !p.montage,
       title: 'La vidéo en pleine définition, d’où partent les exports : ses réglages (définition, cadence, format…) et son lancement',
       onclick: afficherVideoFinale,
     }, icone('film'), h('span', { class: 'long' }, 'Fabriquer la vidéo finale'), h('span', { class: 'court' }, 'Vidéo finale')),
-    p.rendu ? h('a', { class: 'btn doux', href: `/api/projets/${E.projetId}/sorties/${p.rendu.fichier}`, download: `${p.nom}.mp4` }, icone('telecharger'), h('span', { class: 'long' }, 'Télécharger'), h('span', { class: 'court' }, 'Fichier')) : null,
-    h('button', { class: 'btn doux', disabled: !p.rendu,
+    p.rendu ? h('a', { class: 'btn btn--secondary', href: `/api/projets/${E.projetId}/sorties/${p.rendu.fichier}`, download: `${p.nom}.mp4` }, icone('telecharger'), h('span', { class: 'long' }, 'Télécharger'), h('span', { class: 'court' }, 'Fichier')) : null,
+    h('button', { class: 'btn btn--secondary', disabled: !p.rendu,
       title: p.rendu ? 'Versions prêtes pour YouTube, pour l’iPhone ou l’archive ; publication sur YouTube'
         : 'Fabriquez d’abord la vidéo finale : les exports partent d’elle.',
       onclick: afficherExport },
       icone('televerser'), h('span', { class: 'long' }, 'Exporter'), h('span', { class: 'court' }, 'Export')),
     p.rendu && E.driveActif ? h('button', {
-      class: 'btn doux', title: p.depot_drive ? `Déjà déposée : ${p.depot_drive}` : 'Déposer la vidéo finale dans le dossier de sortie du Drive',
+      class: 'btn btn--secondary', title: p.depot_drive ? `Déjà déposée : ${p.depot_drive}` : 'Déposer la vidéo finale dans le dossier de sortie du Drive',
       onclick: async () => { try { await api('POST', `/api/projets/${E.projetId}/drive`); toast('Envoi sur le Google Drive…'); } catch (e) { toast(e.message, 'erreur'); } },
     }, icone('nuage'), h('span', { class: 'long' }, p.depot_drive ? 'Redéposer sur Drive' : 'Envoyer sur Drive'), h('span', { class: 'court' }, 'Drive')) : null);
 }
@@ -3922,7 +3995,7 @@ function afficherGuide() {
     h('div', { class: 'aide', style: { marginTop: '8px' } }, icone('nuage'),
       h('span', {}, 'Depuis l’iPhone : déposez la vidéo dans le dossier Google Drive « À monter ». EDIVID la monte seul et dépose le résultat dans « Montages » (Paramètres, en haut à droite).')),
     h('div', { style: { display: 'flex', justifyContent: 'flex-end', marginTop: '16px' } },
-      h('button', { class: 'btn primaire', onclick: fermer }, 'C’est parti'))), { large: true });
+      h('button', { class: 'btn btn--primary', onclick: fermer }, 'C’est parti'))), { large: true });
 }
 
 // ------------------------------------------------------------------ bibliothèque de demandes
@@ -3954,9 +4027,9 @@ function carteDemande(d, fermer, retirer) {
       h('div', { class: 'petit', style: { marginTop: '3px' } }, d.texte),
       d.aide ? h('div', { class: 'tres-petit muet', style: { marginTop: '3px' } }, d.aide) : null),
     h('div', { style: { display: 'flex', flexDirection: 'column', gap: '4px' } },
-      h('button', { class: 'btn petit doux', onclick: () => { fermer(); insererDemande(d.texte); } }, aCompleter ? 'Compléter' : 'Utiliser'),
-      !aCompleter && E.vue?.projet.montage ? h('button', { class: 'btn petit', onclick: () => { fermer(); envoyer(d.texte); } }, 'Envoyer') : null,
-      retirer ? h('button', { class: 'btn petit fantome danger', onclick: retirer }, 'Retirer') : null));
+      h('button', { class: 'btn btn--sm btn--secondary', onclick: () => { fermer(); insererDemande(d.texte); } }, aCompleter ? 'Compléter' : 'Utiliser'),
+      !aCompleter && E.vue?.projet.montage ? h('button', { class: 'btn btn--sm', onclick: () => { fermer(); envoyer(d.texte); } }, 'Envoyer') : null,
+      retirer ? h('button', { class: 'btn btn--sm btn--ghost-danger', onclick: retirer }, 'Retirer') : null));
 }
 
 async function afficherBibliotheque(onglet = 'demandes') {
@@ -3986,7 +4059,7 @@ async function afficherBibliotheque(onglet = 'demandes') {
           })) : h('p', { class: 'petit muet' }, 'Aucune demande enregistrée pour l’instant.'),
           h('div', { class: 'carte carte-corps', style: { marginTop: '10px', boxShadow: 'none' } },
             h('h3', { style: { margin: '0 0 8px' } }, 'Ajouter une demande'), titre, texte,
-            h('button', { class: 'btn primaire petit', style: { marginTop: '8px' }, onclick: async () => {
+            h('button', { class: 'btn btn--primary btn--sm', style: { marginTop: '8px' }, onclick: async () => {
               try {
                 const d = await api('POST', '/api/bibliotheque', { titre: titre.value, texte: texte.value });
                 b.perso.push(d);
@@ -3998,7 +4071,7 @@ async function afficherBibliotheque(onglet = 'demandes') {
           h('p', { class: 'petit muet', style: { marginTop: 0 } }, 'Des consignes durables, à placer dans l’onglet Réglages (« Vos consignes au monteur ») : le LLM les suit à chaque montage du projet.'),
           (b.integree.consignes || []).map((c) => h('div', { class: 'incrustation' },
             h('div', {}, h('b', { class: 'petit' }, c.titre), h('div', { class: 'petit', style: { marginTop: '3px' } }, c.texte)),
-            E.vue ? h('button', { class: 'btn petit doux', onclick: async () => {
+            E.vue ? h('button', { class: 'btn btn--sm btn--secondary', onclick: async () => {
               const actuelles = (E.vue.projet.consignes || '').trim();
               const texte = (actuelles ? `${actuelles}\n` : '') + c.texte;
               await api('POST', `/api/projets/${E.projetId}/consignes`, { texte });
@@ -4036,7 +4109,7 @@ function enregistrerDemande() {
     h('p', { class: 'petit muet', style: { marginTop: 0 } }, `« ${texte} »`), titre,
     h('div', { style: { display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '14px' } },
       h('button', { class: 'btn', type: 'button', onclick: fermer }, 'Annuler'),
-      h('button', { class: 'btn primaire', type: 'submit' }, 'Enregistrer')));
+      h('button', { class: 'btn btn--primary', type: 'submit' }, 'Enregistrer')));
   });
 }
 
@@ -4055,7 +4128,7 @@ function ligneInterrupteur(titre, aide, valeur, rappel) {
 function blocCommande(texte, copie = 'Commande copiée.') {
   return h('div', { style: { display: 'flex', gap: '6px', alignItems: 'center', marginTop: '6px' } },
     h('code', { style: { flex: 1, background: 'var(--surface-2)', padding: '8px 10px', borderRadius: '8px', fontSize: '13px', overflowX: 'auto', whiteSpace: 'nowrap' } }, texte),
-    h('button', { class: 'btn icone fantome', title: 'Copier', onclick: async () => { try { await navigator.clipboard.writeText(texte); toast(copie); } catch { toast('Copie impossible : sélectionnez le texte.'); } } }, icone('copier')));
+    h('button', { class: 'btn btn--icon btn--ghost', title: 'Copier', onclick: async () => { try { await navigator.clipboard.writeText(texte); toast(copie); } catch { toast('Copie impossible : sélectionnez le texte.'); } } }, icone('copier')));
 }
 
 async function afficherParametres() {
@@ -4098,7 +4171,7 @@ async function afficherParametres() {
 
   remplir($app, h('div', { class: 'accueil', style: { maxWidth: '820px' } },
     h('div', { style: { display: 'flex', alignItems: 'center', gap: '12px' } },
-      h('a', { class: 'btn icone fantome', href: '#/', title: 'Retour aux projets' }, icone('retour')), logo(), h('span', { class: 'espace' }), boutonTheme()),
+      h('a', { class: 'btn btn--icon btn--ghost', href: '#/', title: 'Retour aux projets' }, icone('retour')), logo(), h('span', { class: 'espace' }), boutonTheme()),
     h('h1', { style: { margin: '24px 0 4px' } }, 'Paramètres'),
     h('p', { class: 'muet', style: { marginTop: 0 } }, 'Communs à tous les projets et à toutes les personnes qui utilisent EDIVID sur cet ordinateur.'),
     sectionGoogle(P),
@@ -4122,7 +4195,7 @@ async function afficherParametres() {
         champ('Mot de passe', entree(c, 'mot_de_passe', { type: 'password', autocomplete: 'new-password', placeholder: c.mot_de_passe_defini ? '•••••••• (enregistré — laissez vide pour le garder)' : '' })),
         champ('Expéditeur', entree(c, 'expediteur'), 'Tel qu’il apparaît dans la boîte de réception, par exemple « EDIVID <adresse@exemple.fr> ».')),
       h('div', { style: { display: 'flex', gap: '8px', marginTop: '16px', flexWrap: 'wrap' } },
-        h('button', { class: 'btn primaire', onclick: () => enregistrer() }, 'Enregistrer'),
+        h('button', { class: 'btn btn--primary', onclick: () => enregistrer() }, 'Enregistrer'),
         h('button', { class: 'btn', onclick: async () => {
           if (!(await enregistrer('Enregistré. Envoi de l’essai…'))) return;
           try { const r = await api('POST', '/api/parametres/courriel/essai'); toast(r.message, 'ok'); } catch (e) { toast(e.message, 'erreur'); }
@@ -4151,7 +4224,7 @@ async function afficherParametres() {
                 : etatDrive.dernier_passage ? `Dernier passage : ${new Date(etatDrive.dernier_passage).toLocaleTimeString('fr-FR')} — ${etatDrive.message}`
                   : veilles ? 'Premier passage en attente.' : 'Veille désactivée (interrupteur « Veille » à côté du compte).')),
       h('div', { style: { display: 'flex', gap: '8px', marginTop: '16px', flexWrap: 'wrap' } },
-        h('button', { class: 'btn primaire', onclick: () => enregistrer() }, 'Enregistrer'),
+        h('button', { class: 'btn btn--primary', onclick: () => enregistrer() }, 'Enregistrer'),
         h('button', { class: 'btn', onclick: async () => {
           if (!(await enregistrer('Enregistré. Vérification…'))) return;
           try { const r = await api('POST', '/api/parametres/drive/verifier'); toast(r.message, 'ok'); } catch (e) { toast(e.message, 'erreur'); }
@@ -4163,7 +4236,7 @@ async function afficherParametres() {
     h('div', { class: 'carte carte-corps', style: { marginTop: '16px' } },
       h('h2', {}, 'Lien des courriels'),
       champ('Adresse de l’interface', entree(P, 'url_publique'), 'Utilisée dans les liens des courriels : l’adresse par laquelle on ouvre EDIVID sur le tailnet.'),
-      h('button', { class: 'btn primaire', style: { marginTop: '12px' }, onclick: () => enregistrer() }, 'Enregistrer')),
+      h('button', { class: 'btn btn--primary', style: { marginTop: '12px' }, onclick: () => enregistrer() }, 'Enregistrer')),
 
     h('div', { class: 'carte carte-corps', style: { marginTop: '16px' } },
       h('h2', {}, 'Encodage matériel'),
@@ -4181,7 +4254,7 @@ const PORTEES_GOOGLE = 'https://www.googleapis.com/auth/drive, https://www.googl
 
 /** Lien vers une page de la console Google, ouvert dans un nouvel onglet. */
 function lienConsole(chemin, libelle) {
-  return h('a', { class: 'btn petit doux', href: `${CONSOLE_GOOGLE}${chemin}`, target: '_blank', rel: 'noopener' }, libelle, ' ↗');
+  return h('a', { class: 'btn btn--sm btn--secondary', href: `${CONSOLE_GOOGLE}${chemin}`, target: '_blank', rel: 'noopener' }, libelle, ' ↗');
 }
 
 /** Lit le fichier « client_secret_….json » téléchargé chez Google et enregistre l'identifiant. */
@@ -4218,13 +4291,13 @@ function sectionGoogle(P) {
   const ligneCompte = (c) => h('div', { class: 'incrustation' },
     h('div', { style: { minWidth: 0 } }, h('b', { class: 'petit' }, c.nom || c.email), h('div', { class: 'tres-petit muet' }, c.email), pastilles(c)),
     h('div', { style: { display: 'flex', alignItems: 'center', gap: '10px' } },
-      h('a', { class: 'btn petit doux', href: reautoriser(c), title: 'Refaire l’autorisation de ce compte chez Google (Drive)' }, icone('relancer'), 'Reconnecter'),
+      h('a', { class: 'btn btn--sm btn--secondary', href: reautoriser(c), title: 'Refaire l’autorisation de ce compte chez Google (Drive)' }, icone('relancer'), 'Reconnecter'),
       c.distant ? h('label', { class: 'bascule', title: 'Surveiller le dossier d’entrée de ce Drive' },
         h('input', { type: 'checkbox', checked: c.veille, onchange: async (e) => {
           try { await api('POST', '/api/comptes', { email: c.email, veille: e.target.checked }); toast(e.target.checked ? 'Veille de ce Drive activée.' : 'Veille de ce Drive arrêtée.', 'ok'); }
           catch (err) { toast(err.message, 'erreur'); e.target.checked = !e.target.checked; }
         } }), h('span', {}, 'Veille')) : null,
-      h('button', { class: 'btn petit fantome danger', onclick: async () => {
+      h('button', { class: 'btn btn--sm btn--ghost-danger', onclick: async () => {
         if (!(await confirmer('Retirer ce compte ?', `${c.email} ne pourra plus se connecter et son Drive sera délié.`, 'Retirer'))) return;
         await api('DELETE', `/api/comptes/${encodeURIComponent(c.email)}`);
         afficherParametres();
@@ -4235,7 +4308,7 @@ function sectionGoogle(P) {
     carte.append(avantages,
       h('div', { class: 'aide', style: { background: 'var(--alerte-doux)', marginTop: '14px' } }, icone('info'),
         h('span', {}, 'Pas encore disponible ici : la connexion avec Google s’active une seule fois, par la personne qui gère EDIVID (une quinzaine de minutes dans un navigateur, sans rien installer). Ensuite, chacun se connecte en un clic.')),
-      h('button', { class: 'btn primaire', style: { marginTop: '12px' }, onclick: () => {
+      h('button', { class: 'btn btn--primary', style: { marginTop: '12px' }, onclick: () => {
         const a = document.getElementById('activation-google');
         if (a) { a.open = true; a.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
       } }, icone('engrenage'), 'Activer la connexion Google'));
@@ -4249,20 +4322,20 @@ function sectionGoogle(P) {
         carte.append(h('div', { class: 'aide', style: { background: 'var(--alerte-doux)', marginTop: '12px' } }, icone('alerte'),
           h('span', {}, 'Google n’a pas encore accordé le Drive à EDIVID. '
             + 'Cliquez ci-dessous ; sur l’écran de Google, cochez la case « Google Drive » (elle peut être décochée), puis Continuer.')),
-        h('a', { class: 'btn primaire', href: reautoriser(moi), style: { marginTop: '10px' } }, icone('google'), 'Autoriser le Drive'));
+        h('a', { class: 'btn btn--primary', href: reautoriser(moi), style: { marginTop: '10px' } }, icone('google'), 'Autoriser le Drive'));
       }
       // La chaîne YouTube se choisit à part : Google y propose toutes les chaînes du compte, chaînes de marque comprises.
       carte.append(h('div', { class: 'aide', style: { marginTop: '12px' } }, icone('youtube'),
           h('span', {}, moi.youtube
             ? `Vos vidéos partent sur la chaîne « ${moi.chaine || 'reliée'} ». Pour en changer, choisissez-en une autre.`
             : 'Choisissez la chaîne YouTube où publier : Google affiche toutes les chaînes de votre compte. Cochez ensuite les cases « YouTube », puis Continuer.')),
-        h('a', { class: moi.youtube ? 'btn doux' : 'btn primaire', href: '/api/google/connexion?mode=youtube', style: { marginTop: '10px' } },
+        h('a', { class: moi.youtube ? 'btn btn--secondary' : 'btn btn--primary', href: '/api/google/connexion?mode=youtube', style: { marginTop: '10px' } },
           icone('youtube'), moi.youtube ? 'Changer de chaîne YouTube' : 'Choisir la chaîne YouTube'));
     } else {
       carte.append(avantages);
     }
     carte.append(
-      h('a', { class: 'btn bouton-google grand', href: '/api/google/connexion?mode=liaison', style: { marginTop: '14px' } }, icone('google'),
+      h('a', { class: 'btn bouton-google btn--lg', href: '/api/google/connexion?mode=liaison', style: { marginTop: '14px' } }, icone('google'),
         moi ? 'Relier un autre compte Google' : 'Se connecter avec Google'),
       h('p', { class: 'tres-petit muet' }, 'Google vous demande d’autoriser EDIVID à utiliser votre Drive : cochez la case. La chaîne YouTube se choisit ensuite, ci-dessus. Si un écran « Google n’a pas validé cette application » apparaît, cliquez « Continuer » (ou « Paramètres avancés », puis « Accéder à EDIVID »).'),
       comptes.length ? h('details', { style: { marginTop: '10px' }, open: comptes.length > 0 && !moi },
@@ -4320,7 +4393,7 @@ function carteActivationGoogle(P) {
       h('details', { style: { marginTop: '8px' } }, h('summary', { class: 'petit', style: { cursor: 'pointer' } }, 'Ou saisir l’identifiant à la main'),
         champ('ID client', entreeG('client_id', { placeholder: '…apps.googleusercontent.com' })),
         champ('Code secret du client', entreeG('client_secret', { type: 'password', autocomplete: 'new-password', placeholder: g.secret_defini ? '•••••••• (enregistré — laissez vide pour le garder)' : '' })),
-        h('button', { class: 'btn primaire', style: { marginTop: '10px' }, onclick: async () => {
+        h('button', { class: 'btn btn--primary', style: { marginTop: '10px' }, onclick: async () => {
           try { await api('POST', '/api/parametres', { google: { client_id: g.client_id, client_secret: g.client_secret } }); toast('Identifiant Google enregistré.', 'ok'); afficherParametres(); }
           catch (e) { toast(e.message, 'erreur'); }
         } }, 'Enregistrer')))],
@@ -4430,10 +4503,10 @@ function champRecherche() {
     } });
   n.compteRecherche = h('span', { class: 'compte-recherche', 'aria-live': 'polite' });
   n.boutonsRecherche = [
-    h('button', { class: 'btn icone fantome', type: 'button', title: 'Occurrence précédente (Maj+Entrée)', 'aria-label': 'Occurrence précédente', disabled: true, onclick: () => allerRecherche(-1) }, icone('haut')),
-    h('button', { class: 'btn icone fantome', type: 'button', title: 'Occurrence suivante (Entrée)', 'aria-label': 'Occurrence suivante', disabled: true, onclick: () => allerRecherche(1) }, icone('bas')),
+    h('button', { class: 'btn btn--icon btn--ghost', type: 'button', title: 'Occurrence précédente (Maj+Entrée)', 'aria-label': 'Occurrence précédente', disabled: true, onclick: () => allerRecherche(-1) }, icone('haut')),
+    h('button', { class: 'btn btn--icon btn--ghost', type: 'button', title: 'Occurrence suivante (Entrée)', 'aria-label': 'Occurrence suivante', disabled: true, onclick: () => allerRecherche(1) }, icone('bas')),
   ];
-  n.effacerRecherche = h('button', { class: 'btn icone fantome cache', type: 'button', title: 'Effacer la recherche (Échap)', 'aria-label': 'Effacer la recherche',
+  n.effacerRecherche = h('button', { class: 'btn btn--icon btn--ghost cache', type: 'button', title: 'Effacer la recherche (Échap)', 'aria-label': 'Effacer la recherche',
     onclick: () => { n.saisieRecherche.value = ''; lancer(); n.saisieRecherche.focus(); } }, '×');
   n.recherche = h('div', { class: 'recherche-texte', role: 'search' }, icone('loupe'), n.saisieRecherche, n.compteRecherche, ...n.boutonsRecherche, n.effacerRecherche);
   return n.recherche;
@@ -4443,21 +4516,24 @@ function champRecherche() {
 
 function zoneRemplacer() {
   if (!E.voirRemplacer) {
-    return h('button', { class: 'btn petit fantome', title: 'Corriger un mot mal transcrit dans tout le texte', onclick: () => { E.voirRemplacer = true; dessinerPhrases(); } },
+    return h('button', { class: 'btn btn--sm btn--ghost', title: 'Corriger un mot mal transcrit dans tout le texte', onclick: () => { E.voirRemplacer = true; dessinerPhrases(); } },
       icone('crayon'), 'Remplacer partout…');
   }
+  // Le même nœud d'un rafraîchissement à l'autre : la saisie en cours et le curseur restent.
+  if (E.noeuds.zoneRemplacer) return E.noeuds.zoneRemplacer;
   const cherche = h('input', { class: 'champ', placeholder: 'Mot mal transcrit (ex. : mon moyenne)' });
   const remplace = h('input', { class: 'champ', placeholder: 'Remplacer par (ex. : mon moyen)' });
   const lancer = async () => {
     try {
       const r = await api('POST', `/api/projets/${E.projetId}/remplacer`, { cherche: cherche.value, remplace: remplace.value });
-      toast(r.phrases ? `${r.phrases} phrase(s) corrigée(s).` : 'Rien trouvé.', r.phrases ? 'ok' : '');
+      toast(r.phrases ? `${r.phrases} phrase(s) corrigée(s).` : 'Rien trouvé (seuls les mots entiers sont remplacés).', r.phrases ? 'ok' : '');
       if (r.phrases) E.aMettreAJour = true;
     } catch (e) { toast(e.message, 'erreur'); }
   };
-  return h('div', { class: 'remplacer' }, cherche, remplace,
-    h('button', { class: 'btn petit primaire', onclick: lancer }, 'Remplacer partout'),
-    h('button', { class: 'btn icone fantome', title: 'Fermer', onclick: () => { E.voirRemplacer = false; dessinerPhrases(); } }, icone('fermer')));
+  E.noeuds.zoneRemplacer = h('div', { class: 'remplacer' }, cherche, remplace,
+    h('button', { class: 'btn btn--sm btn--primary', onclick: lancer }, 'Remplacer partout'),
+    h('button', { class: 'btn btn--icon btn--ghost', title: 'Fermer', onclick: () => { E.voirRemplacer = false; E.noeuds.zoneRemplacer = null; dessinerPhrases(); } }, icone('fermer')));
+  return E.noeuds.zoneRemplacer;
 }
 
 // ------------------------------------------------------------------ PostProd
@@ -4523,7 +4599,7 @@ function dessinerPostProd(corps) {
       }, h('b', {}, l.nom), h('span', {}, l.description))))),
     blocOutil('pp_comparer', { icone: 'image', titre: 'Avant / après', famille: 'recettes', resume: 'Comparer sur l’image affichée dans le lecteur' },
       h('div', { class: 'reglage-aide' }, 'Sur l’image d’origine, à l’instant affiché dans le lecteur (mettez en pause là où le visage est bien visible).'),
-      h('button', { class: 'btn petit doux', style: { marginTop: '8px' }, onclick: () => { E.comparaison = true; comparer(); } }, icone('image'), 'Comparer à l’instant affiché'),
+      h('button', { class: 'btn btn--sm btn--secondary', style: { marginTop: '8px' }, onclick: () => { E.comparaison = true; comparer(); } }, icone('image'), 'Comparer à l’instant affiché'),
       E.noeuds.comparaison),
     blocOutil('pp_couleur', { icone: 'palette', titre: 'Couleur', famille: 'cadre',
       resume: [catalogueLooks.couleurs.find((c) => c.cle === pp.couleur)?.nom, `expo ${signe(pp.exposition)}`, `contraste ${signe(pp.contraste)}`, `temp. ${signe(pp.temperature)}`].join(' · ') },
@@ -4544,7 +4620,7 @@ function dessinerPostProd(corps) {
       h('div', { class: 'reglage' }, h('div', { class: 'reglage-tete' }, h('span', { class: 'reglage-titre' }, 'Bandes cinéma'),
         interrupteurSimple(pp.bandes, (v) => { pp.bandes = v; pp.look = ''; enregistrer(); })),
         h('div', { class: 'reglage-aide' }, horizontal ? 'Bandes noires au format 2,39:1, comme au cinéma.' : 'Pour les vidéos horizontales seulement : sans effet en vertical.'))),
-    h('button', { class: 'btn petit fantome', onclick: async () => {
+    h('button', { class: 'btn btn--sm btn--ghost', onclick: async () => {
       E.postprod = { look: '', couleur: 'naturel', exposition: 0, contraste: 0, saturation: 0, temperature: 0, lissage: 0, diffusion: 0, nettete: 0, grain: 0, vignette: 0, bandes: false };
       await api('POST', `/api/projets/${E.projetId}/postprod`, E.postprod);
       E.vue.projet.postprod = { ...E.postprod };
@@ -4641,8 +4717,8 @@ function afficherVideoFinale() {
         carte = h('div', { class: 'carte suivi-export pret' },
           h('div', { class: 'ligne' }, h('b', {}, 'Vidéo finale à jour'), h('span', { class: 'muet' }, description)),
           h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '8px' } },
-            h('a', { class: 'btn petit doux', href: `/api/projets/${E.projetId}/sorties/${p.rendu.fichier}`, download: `${p.nom}.mp4` }, icone('telecharger'), 'Télécharger'),
-            h('button', { class: 'btn petit primaire', onclick: () => { fermer(); afficherExport(); } }, icone('televerser'), 'Exporter')));
+            h('a', { class: 'btn btn--sm btn--secondary', href: `/api/projets/${E.projetId}/sorties/${p.rendu.fichier}`, download: `${p.nom}.mp4` }, icone('telecharger'), 'Télécharger'),
+            h('button', { class: 'btn btn--sm btn--primary', onclick: () => { fermer(); afficherExport(); } }, icone('televerser'), 'Exporter')));
       }
       const q = QUALITE_FINALE;
       const choisie = Object.entries(q.reglages).every(([k, v]) => String(p.reglages[k]) === v);
@@ -4691,9 +4767,9 @@ async function afficherExport() {
         h('div', { class: 'ligne' }, h('b', {}, `Export ${nom} prêt`), h('span', { class: 'muet' }, `${x.largeur}×${x.hauteur} · ${taille(x.taille)}`)),
         h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '8px' } },
           // L'envoi sur YouTube part d'azoth : rien à télécharger d'abord.
-          h('button', { class: `btn petit ${x.preset === 'youtube' ? 'primaire' : 'doux'}`, onclick: () => { fermer(); dialogueYoutube(x, P); } }, icone('youtube'), 'Publier sur YouTube'),
-          h('a', { class: 'btn petit doux', href: `/api/projets/${E.projetId}/sorties/${x.fichier}`, download: `${E.vue.projet.nom} (${x.preset}).mp4` }, icone('telecharger'), 'Télécharger'),
-          h('button', { class: 'btn petit doux', onclick: ouvrirDossier }, icone('dossier'), 'Ouvrir le dossier'))) : null;
+          h('button', { class: `btn btn--sm ${x.preset === 'youtube' ? 'btn--primary' : 'btn--secondary'}`, onclick: () => { fermer(); dialogueYoutube(x, P); } }, icone('youtube'), 'Publier sur YouTube'),
+          h('a', { class: 'btn btn--sm btn--secondary', href: `/api/projets/${E.projetId}/sorties/${x.fichier}`, download: `${E.vue.projet.nom} (${x.preset}).mp4` }, icone('telecharger'), 'Télécharger'),
+          h('button', { class: 'btn btn--sm btn--secondary', onclick: ouvrirDossier }, icone('dossier'), 'Ouvrir le dossier'))) : null;
     };
     const dessiner = () => {
       const p = E.vue.projet;
@@ -4702,12 +4778,12 @@ async function afficherExport() {
         suivi(),
         E.vue.rendu_a_jour === false ? h('div', { class: 'aide', style: { background: 'var(--alerte-doux)', marginBottom: '12px' } }, icone('alerte'),
           h('span', {}, `La vidéo finale (${new Date(p.rendu.cree).toLocaleString('fr-FR')}) date d’avant vos derniers changements : montage, réglages, PostProd ou textes. Les exports partent d’elle ; refaites-la d’abord pour qu’ils les contiennent.`),
-          h('button', { class: 'btn petit primaire', style: { marginLeft: 'auto', flexShrink: 0 }, onclick: () => { fermer(); afficherVideoFinale(); } }, 'Fabriquer la vidéo finale')) : null,
+          h('button', { class: 'btn btn--sm btn--primary', style: { marginLeft: 'auto', flexShrink: 0 }, onclick: () => { fermer(); afficherVideoFinale(); } }, 'Fabriquer la vidéo finale')) : null,
         h('p', { class: 'petit muet', style: { marginTop: 0 } }, `À partir de la vidéo finale (${p.rendu.rapport.largeur}×${p.rendu.rapport.hauteur}, ${minutes(p.rendu.rapport.duree_montage)}).`),
         h('div', { class: 'grille-medias', style: { gridTemplateColumns: 'repeat(3, 1fr)' } }, PRESETS_EXPORT.map(([cle, nom, aide]) =>
           h('div', { class: `look ${cle === 'youtube' ? 'choisi' : ''}`, style: { cursor: 'default' } },
             h('b', {}, nom), h('span', {}, aide),
-            h('button', { class: `btn petit ${cle === 'youtube' ? 'primaire' : ''}`, style: { marginTop: '8px' }, onclick: async () => {
+            h('button', { class: `btn btn--sm ${cle === 'youtube' ? 'btn--primary' : ''}`, style: { marginTop: '8px' }, onclick: async () => {
               try {
                 await api('POST', `/api/projets/${E.projetId}/export`, { preset: cle });
                 E.exportVue = { preset: cle, etat: 'en_cours', debut: Date.now(), redessiner: dessiner };
@@ -4717,16 +4793,16 @@ async function afficherExport() {
             } }, 'Exporter')))),
         h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', margin: '18px 0 8px' } },
           h('h3', { style: { margin: 0 } }, 'Vos exports'), h('span', { class: 'espace' }),
-          h('button', { class: 'btn petit doux', title: 'Tous les fichiers produits pour ce projet, dans un nouvel onglet', onclick: ouvrirDossier }, icone('dossier'), 'Ouvrir le dossier')),
+          h('button', { class: 'btn btn--sm btn--secondary', title: 'Tous les fichiers produits pour ce projet, dans un nouvel onglet', onclick: ouvrirDossier }, icone('dossier'), 'Ouvrir le dossier')),
         exports.length ? exports.map((x) => h('div', { class: 'incrustation' },
           h('div', { style: { minWidth: 0 } },
             h('b', { class: 'petit' }, (PRESETS_EXPORT.find(([k]) => k === x.preset) || [, x.preset])[1]),
             h('div', { class: 'tres-petit muet' }, `${x.largeur}×${x.hauteur} · ${taille(x.taille)} · ${new Date(x.cree).toLocaleString('fr-FR')}`),
             x.youtube ? h('a', { class: 'tres-petit', href: x.youtube, target: '_blank', rel: 'noopener' }, `Sur YouTube : ${x.youtube}`) : null),
           h('div', { style: { display: 'flex', gap: '4px', flexWrap: 'wrap', justifyContent: 'flex-end' } },
-            h('a', { class: 'btn petit doux', href: `/api/projets/${E.projetId}/sorties/${x.fichier}`, download: `${p.nom} (${x.preset}).mp4` }, icone('telecharger'), 'Télécharger'),
-            h('button', { class: 'btn petit', onclick: () => { fermer(); dialogueYoutube(x, P); } }, 'Publier sur YouTube'),
-            h('button', { class: 'btn icone fantome danger', title: 'Supprimer cet export', onclick: async () => {
+            h('a', { class: 'btn btn--sm btn--secondary', href: `/api/projets/${E.projetId}/sorties/${x.fichier}`, download: `${p.nom} (${x.preset}).mp4` }, icone('telecharger'), 'Télécharger'),
+            h('button', { class: 'btn btn--sm', onclick: () => { fermer(); dialogueYoutube(x, P); } }, 'Publier sur YouTube'),
+            h('button', { class: 'btn btn--icon btn--ghost-danger', title: 'Supprimer cet export', onclick: async () => {
               await api('DELETE', `/api/projets/${E.projetId}/exports/${x.id}`);
               await rafraichir();
               dessiner();
@@ -4753,11 +4829,11 @@ async function afficherDossier(id) {
   remplir(app, h('main', { class: 'page dossier-projet' },
     h('div', { style: { display: 'flex', alignItems: 'center', gap: '10px' } }, logo(), h('h1', { style: { margin: 0 } }, `Dossier de « ${d.projet} »`)),
     h('p', { class: 'petit muet' }, 'Sur le serveur : ', h('code', {}, d.chemin),
-      h('button', { class: 'btn petit fantome', title: 'Copier le chemin', onclick: () => navigator.clipboard?.writeText(d.chemin).then(() => toast('Chemin copié.', 'ok')) }, 'Copier')),
+      h('button', { class: 'btn btn--sm btn--ghost', title: 'Copier le chemin', onclick: () => navigator.clipboard?.writeText(d.chemin).then(() => toast('Chemin copié.', 'ok')) }, 'Copier')),
     d.fichiers.length ? h('div', { class: 'carte', style: { padding: '6px 14px' } }, d.fichiers.map((f) => h('div', { class: 'incrustation' },
       h('div', { style: { minWidth: 0 } }, h('b', { class: 'petit' }, f.genre),
         h('div', { class: 'tres-petit muet' }, `${f.nom} · ${taille(f.taille)} · ${new Date(f.date).toLocaleString('fr-FR')}`)),
-      h('a', { class: 'btn petit doux', href: `/api/projets/${id}/sorties/${encodeURIComponent(f.nom)}`, download: `${d.projet} — ${f.genre}.mp4` }, icone('telecharger'), 'Télécharger'))))
+      h('a', { class: 'btn btn--sm btn--secondary', href: `/api/projets/${id}/sorties/${encodeURIComponent(f.nom)}`, download: `${d.projet} — ${f.genre}.mp4` }, icone('telecharger'), 'Télécharger'))))
       : h('p', { class: 'muet' }, 'Pas encore de vidéo produite.')));
 }
 
@@ -4779,7 +4855,7 @@ function dialogueYoutube(x, P) {
       if (!comptes.length) {
         remplir(zone, h('div', { class: 'aide', style: { background: 'var(--alerte-doux)' } }, icone('alerte'),
           h('span', {}, 'Aucune chaîne YouTube n’est reliée. Dans Paramètres, carte « Votre compte Google », cliquez « Choisir la chaîne YouTube », puis revenez ici.')),
-          h('a', { class: 'btn primaire', href: '#/parametres', style: { marginTop: '12px' }, onclick: fermer }, 'Ouvrir les Paramètres'));
+          h('a', { class: 'btn btn--primary', href: '#/parametres', style: { marginTop: '12px' }, onclick: fermer }, 'Ouvrir les Paramètres'));
         return;
       }
       const visibilite = h('div', { class: 'segments' });
@@ -4791,7 +4867,7 @@ function dialogueYoutube(x, P) {
       categorie.addEventListener('change', () => { f.categorie = categorie.value; });
       const compte = h('select', { class: 'champ' }, comptes.map((c) => h('option', { value: c.email, selected: f.compte === c.email }, `${c.chaine || 'Chaîne YouTube'} — ${c.nom || c.email}`)));
       compte.addEventListener('change', () => { f.compte = compte.value; });
-      const proposer = h('button', { class: 'btn petit doux', onclick: async () => {
+      const proposer = h('button', { class: 'btn btn--sm btn--secondary', onclick: async () => {
         proposer.disabled = true;
         proposer.lastChild.textContent = 'Le LLM rédige…';
         try {
@@ -4817,7 +4893,7 @@ function dialogueYoutube(x, P) {
             + 'Pour une vidéo à rendre publique, téléchargez l’export YouTube et envoyez-le à la main depuis YouTube Studio. L’audit se demande par le formulaire « YouTube API Services – Audit and Quota Extension ».')),
         h('div', { style: { display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '16px' } },
           h('button', { class: 'btn', onclick: fermer }, 'Annuler'),
-          h('button', { class: 'btn primaire', onclick: async () => {
+          h('button', { class: 'btn btn--primary', onclick: async () => {
             try {
               await api('POST', `/api/projets/${E.projetId}/youtube`, { export: x.id, compte: f.compte, titre: f.titre, description: f.description,
                 mots_cles: f.mots_cles.split(',').map((m) => m.trim()).filter(Boolean), visibilite: f.visibilite, categorie: f.categorie, vignette: f.vignette });
