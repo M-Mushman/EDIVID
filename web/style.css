@@ -844,3 +844,10 @@ button.temps .horloge.rush { font-style: italic; opacity: .75; }
 .carte.maximise > .carte-corps { display: flex; flex-direction: column; min-height: 0; flex: 1; }
 .carte.maximise .phrases { max-height: none !important; flex: 1; min-height: 0; }
 .carte.maximise .phrase .texte { font-size: 16px; line-height: 1.55; }
+
+/* Rappel des réglages d'une phrase : du texte, pas des outils. */
+.rappel-reglages { font-size: 11.5px; color: var(--texte-3); }
+.rappel-reglages.impact { color: color-mix(in srgb, var(--impact) 75%, var(--texte-3)); }
+.rappel-reglages.rafale { color: color-mix(in srgb, var(--alerte) 70%, var(--texte-3)); }
+.rappel-reglages.respiration { color: color-mix(in srgb, var(--respiration) 75%, var(--texte-3)); }
+.phrase .etiquettes { margin-top: 2px; }
