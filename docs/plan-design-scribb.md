@@ -27,30 +27,27 @@ Ce que la réponse de laptop change par rapport aux maquettes :
   pour les maquettes, deux existaient déjà sous un autre nom ; laptop attend les quatorze autres en
   SVG pour les ajouter à la famille de SCRIBB.
 
-## Arbitrages à trancher avant de commencer
+## Arbitrages tranchés (décision produit du 2026-12-10)
 
-1. **Thème par défaut : Nuit ou Mer ?** Nuit est ce que montrent les maquettes (bleu nuit et rose,
-   le plus proche de l'EDIVID actuel). Mais SCRIBB ne l'utilise pas : personne ne vérifie cette
-   palette chez laptop, c'est à EDIVID de la tenir. Mer est le vrai thème de base de SCRIBB (bleu
-   marine et cyan, bouton principal rose), vérifié à chaque version.
-   *Recommandation : garder Nuit, puisque c'est ce qui a été vu et choisi ; je contrôle ses contrastes
-   moi-même à la tranche 0. Clair ou sombre : comme aujourd'hui, selon le réglage du système au
-   premier passage, puis selon le bouton.*
-2. **Étiquettes et aides visibles : les garder ?** EDIVID explique ce qu'il fait (« Une ou plusieurs
-   adresses, séparées par des virgules »). Suivre SCRIBB à la lettre les ferait disparaître dans des
-   infobulles.
-   *Recommandation : les garder. C'est un écart assumé avec SCRIBB, propre à un logiciel
-   pédagogique.*
-3. **Polices : celles de SCRIBB ?** SCRIBB écrit ses titres et boutons en Nunito et son texte en
-   Overused Grotesk. EDIVID utilise aujourd'hui celles du contrat (Space Grotesk, Inter). Les
-   maquettes mélangent : Nunito et Inter.
-   *Recommandation : prendre les deux polices de SCRIBB, pour que les deux logiciels se ressemblent
-   vraiment. C'est un écart au contrat, à déclarer (voir tranche 0).*
-4. **Proposer les autres thèmes de SCRIBB dans EDIVID ?** Les dix thèmes arrivent avec les feuilles.
-   Les offrir dans les Paramètres ne coûte presque rien, mais chaque thème doit alors être vérifié
-   sur les couleurs propres à EDIVID (timelines, mots en emphase, états).
-   *Recommandation : Nuit seul au départ, clair et sombre ; le choix du thème viendra après la
-   reprise, s'il est souhaité.*
+1. **Thème : Mer, sombre par défaut.** Le thème de base de SCRIBB, entretenu chez laptop ; le clair
+   reste au bouton (soleil / lune). Nuit est abandonné.
+2. **Étiquettes et aides : en infobulles.** L'aide d'un réglage passe dans l'infobulle du réglage
+   (un ⓘ le signale) ; l'étiquette d'un champ de saisie devient son texte d'attente et son infobulle.
+   Les deux restent lues par les lecteurs d'écran. Restent visibles : les titres des réglages, les
+   étiquettes des listes déroulantes et des curseurs (elles portent la valeur), les messages d'état
+   et les textes qui expliquent un bloc entier.
+3. **Polices : celles de SCRIBB.** Nunito pour les titres et les boutons, Overused Grotesk pour le
+   texte (Inter et Fira Code en appoint). Espacement des mots élargi (0,12 em) : l'espace d'Overused
+   Grotesk collait les mots aux petites tailles.
+4. **Pas de choix de thème** proposé dans EDIVID.
+
+## Réalisation (nuit du 2026-12-10)
+
+Faite en une passe, sans suivre les tranches une à une : feuilles SCRIBB vendorisées dans
+`web/design/scribb/` (exclues de l'analyse du contrat), `style.css` branché sur leurs jetons (les
+noms d'EDIVID et du contrat sont des alias), recettes SCRIBB pour les boutons, icônes du jeu SCRIBB
+(26 remplacées ; les autres, propres à EDIVID, gardent leur dessin au même trait). Les listes
+déroulantes restent natives, dessinées au style du kit.
 
 ## État des lieux du front
 
