@@ -4,6 +4,7 @@ Usage : python anime_wan.py <image.png> <sortie.mp4> <consigne.txt> [graines=11 
 
 Plusieurs graines : une vidéo par graine (<sortie>_g<graine>.mp4), le modèle chargé une seule fois.
        python anime_wan.py --lot <travaux.json> [images=93] [pas=40] : plusieurs images, une seule charge du modèle.
+       Un travail du lot peut porter sa propre consigne négative (« negatif ») ; sinon NEGATIF.
 
 L'image donne le format (1280×704 ou 704×1280, les deux formats natifs du modèle). Le modèle est fait pour 24 i/s ;
 on garde ses images telles quelles et la sortie est écrite à 30 i/s (93 images ≈ 3,1 s) : le mouvement, lent par
@@ -38,13 +39,13 @@ def charger():
     return pipe
 
 
-def encoder(pipe, consigne: str):
+def encoder(pipe, consigne: str, negatif: str = NEGATIF):
     # Seul sur la carte : le décodeur en descend le temps de l'encodage (11 Go + 1,4 Go dépassaient le bail).
     pipe.vae.to("cpu")
     torch.cuda.empty_cache()
     pipe.text_encoder.to("cuda")
     with torch.inference_mode():
-        positif, negatif = pipe.encode_prompt(consigne, NEGATIF, do_classifier_free_guidance=True,
+        positif, negatif = pipe.encode_prompt(consigne, negatif, do_classifier_free_guidance=True,
                                               max_sequence_length=512, device=torch.device("cuda"))
     pipe.text_encoder.to("cpu")
     torch.cuda.empty_cache()
@@ -52,14 +53,16 @@ def encoder(pipe, consigne: str):
     return positif, negatif
 
 
-def animer(pipe, image: Path, fichiers: dict[int, Path], consigne: str, images: int, pas: int) -> None:
+def animer(pipe, image: Path, fichiers: dict[int, Path], consigne: str, images: int, pas: int,
+           negatif: str | None = None) -> None:
     """Une vidéo par graine ({graine: fichier}) ; une vidéo déjà faite est sautée (reprise après arrêt)."""
     import subprocess
     from diffusers.utils import export_to_video
     a_faire = {g: f for g, f in fichiers.items() if not f.exists()}
     if not a_faire:
         return
-    positif, negatif = encoder(pipe, consigne)
+    negatif = negatif or NEGATIF
+    positif, negatif_enc = encoder(pipe, consigne, negatif)
     img = Image.open(image).convert("RGB")
     w, h = img.size
     def avancement(p, i, t, kw):
@@ -67,7 +70,7 @@ def animer(pipe, image: Path, fichiers: dict[int, Path], consigne: str, images: 
         return kw
     for graine, fichier in a_faire.items():
         debut_tirage = time.time()
-        video = pipe(image=img, prompt_embeds=positif, negative_prompt_embeds=negatif, width=w, height=h, num_frames=images,
+        video = pipe(image=img, prompt_embeds=positif, negative_prompt_embeds=negatif_enc, width=w, height=h, num_frames=images,
                      num_inference_steps=pas, guidance_scale=5.0, generator=torch.Generator("cpu").manual_seed(graine),
                      callback_on_step_end=avancement).frames[0]
         fichier.parent.mkdir(parents=True, exist_ok=True)
@@ -79,7 +82,8 @@ def animer(pipe, image: Path, fichiers: dict[int, Path], consigne: str, images: 
         tmp.unlink()
         bilan = {"image": str(image), "graine": graine, "images": images, "pas": pas, "taille": [w, h],
                  "duree_s": round(time.time() - debut_tirage, 1), "vram_max_mo": round(torch.cuda.max_memory_allocated() / 2**20)}
-        fichier.with_suffix(".json").write_text(json.dumps(bilan | {"consigne": consigne}, ensure_ascii=False, indent=1))
+        fichier.with_suffix(".json").write_text(json.dumps(bilan | {"consigne": consigne, "negatif": negatif},
+                                                           ensure_ascii=False, indent=1))
         print(json.dumps(bilan), flush=True)
 
 
@@ -94,7 +98,7 @@ def main() -> None:
         for t in travaux:
             base = Path(t["sortie"])
             animer(pipe, Path(t["image"]), {g: base.with_name(f"{base.stem}_g{g}.mp4") for g in t["graines"]},
-                   t["consigne"], images, pas)
+                   t["consigne"], images, pas, t.get("negatif"))
     else:
         image, sortie, consigne = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3]).read_text().strip()
         graines = [int(g) for g in sys.argv[4].split(",")] if len(sys.argv) > 4 else [11]

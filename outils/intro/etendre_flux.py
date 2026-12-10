@@ -6,11 +6,12 @@ Usage : python etendre_flux.py <photos.json> <dossier_photos> <dossier_sortie> [
 Mise en page (la même que l'assemblage, composer.py) :
 - horizontale 16:9 : la photo entière, à droite (de 45 % à 82 % de la largeur) ; à gauche, le fond libre reçoit
   le logo et le titre ;
-- verticale 9:16 : la photo entière en bas (62 % de la hauteur), centrée ; au-dessus, le logo et le titre.
+- verticale 9:16 : la photo entière en bas (62 % de la hauteur), centrée ; au-dessus, le logo et le titre ; une photo
+  carrée (ou plus large) remplit la largeur, en bas, et le décor est prolongé au-dessus.
 Studio : le fond est prolongé par dégradé depuis les bords de la photo (sans couture, comme preparer.py) ; FLUX ne
 repeint qu'une bande étroite là où la personne touche un bord (bras, épaule, main coupés par le cadre), pour la
 continuer. Remplir tout le fond par FLUX y ajoutait une seconde personne et un fond d'un autre gris (essai du
-2026-10-28). Rue : FLUX prolonge tout le décor. Le travail se fait à ~2,3 Mpx, la photo d'origine est recollée
+2026-10-28). Rue, port (tout fond autre que le studio) : FLUX prolonge tout le décor. Le travail se fait à ~2,3 Mpx, la photo d'origine est recollée
 (fondu de 16 px vers l'intérieur), puis l'image est ramenée au format de Wan (1280×704, 704×1280).
 Écrit <sortie>/<nom>/depart_{horizontal,vertical}.png.
 """
@@ -36,6 +37,16 @@ DECORS = {
               "studio lighting, soft natural floor shadow, empty background.",
     "rue": "The quiet old Paris street continues naturally: old stone walls, ivy, an old wooden door, cobblestones, "
            "soft daylight.",
+    # Port : sur le côté, l'eau et les barques (nommer les maisons et le clocher en faisait peindre un second village).
+    "port": "The small Italian seaside harbour continues seamlessly to the side, same colours and same evening light: "
+            "calm glittering harbour water with small moored fishing boats, the stone quay in the foreground, the old "
+            "stone breakwater, and behind, the very same dry terraced hillside with stone walls, olive trees and scrub "
+            "in warm golden evening light, blue summer sky.",
+}
+# Au-dessus de la photo (format vertical) : le ciel seul ; décrire le lieu y empilait une seconde ville (2026-12-10).
+DECORS_HAUT = {
+    "port": "Above the scene: a clear blue summer sky with a few small white clouds over the tops of the terraced green "
+            "hills, warm golden evening light, nothing else, no buildings.",
 }
 
 
@@ -48,6 +59,8 @@ def placer(nom_format: str, w: int, h: int, pw: int, ph: int) -> tuple[int, int,
         return x, 0, ww, hh
     hh = round(0.62 * h)
     ww = round(pw * hh / ph)
+    if ww > w:  # photo carrée ou large : toute la largeur, en bas
+        ww, hh = w, round(ph * w / pw)
     return (w - ww) // 2, h - hh, ww, hh
 
 
@@ -164,10 +177,13 @@ def main() -> None:
                     f"{fiche['pose']}. {DECORS[fiche['fond']]} Sharp focus, realistic, high detail.")
         for nom_format, ((w, h), taille_wan) in FORMATS.items():
             x, y, ww, hh = placer(nom_format, w, h, *photo.size)
+            decor = DECORS_HAUT.get(fiche["fond"], DECORS[fiche["fond"]]) if y else DECORS[fiche["fond"]]
+            consigne = (f"Professional fashion photograph of a smiling woman with long blond hair wearing {fiche['tenue']}, "
+                        f"{fiche['pose']}. {decor} Sharp focus, realistic, high detail.")
             p = photo.resize((ww, hh), Image.LANCZOS)
-            rue = fiche["fond"] == "rue"
+            rue = fiche["fond"] != "studio"
             if rue:
-                # Rue : tout le décor par FLUX, la toile n'est qu'un départ.
+                # Rue, port : tout le décor par FLUX, la toile n'est qu'un départ.
                 bord = np.asarray(p)[:, [0, -1]].reshape(-1, 3).mean(axis=0)
                 toile = Image.new("RGB", (w, h), tuple(int(c) for c in bord))
                 toile.paste(p, (x, y))
