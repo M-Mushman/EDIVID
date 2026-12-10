@@ -7,9 +7,10 @@ statiques : rien n'est branché sur le logiciel, les textes et les chiffres sont
 ## Décisions (2026-12-10)
 
 - Toute l'interface d'EDIVID reprend le design system de SCRIBB.
-- Thème par défaut : Nuit, le thème de base de SCRIBB (aucun `data-theme-id`), en sombre.
-- Les recettes de SCRIBB pour les champs, cartes, fenêtres et messages sont demandées ; elles
-  remplaceront les classes `ev-` correspondantes.
+- Thème par défaut : Nuit, c'est-à-dire la palette de base des feuilles (aucun `data-theme-id`).
+  Ce n'est pas un thème de SCRIBB, qui démarre en Mer : voir `docs/plan-design-scribb.md`, arbitrage 1.
+- Les recettes demandées à laptop sont arrivées (`~/depot-laptop/scribb-recettes-2/`). Le plan de
+  reprise est dans `docs/plan-design-scribb.md`.
 
 ## Voir
 
@@ -36,8 +37,8 @@ pas dans l'extrait reçu.
 
 Seize icônes manquaient au jeu (film, réglages, signet, baguette, texte, rognage, cible, séparer,
 courriel, nuage, téléphone, vidéo, volume, loupe +, onde, HD) : elles sont dessinées dans la même
-famille, dans `construire.py`. Huit tracés du jeu reçu sont abîmés (« z-m » au lieu de « zM » :
-models, plug, edit, sparkles, file, document, warning, grid) ; ils sont réparés à l'assemblage.
+famille, dans `construire.py`. Deux ont un équivalent chez SCRIBB (scissors, search) ; laptop attend
+les quatorze autres pour le jeu commun.
 
 Polices : Nunito pour les titres et les boutons (licence OFL), Inter pour le texte.
 

@@ -5,8 +5,7 @@ from pathlib import Path
 
 ICI = Path(__file__).parent
 sprite = (ICI / "icones" / "sprite.svg").read_text()
-# Le jeu reçu porte huit tracés abîmés (« z-m » au lieu de « zM ») : on les répare ici, la copie reste intacte.
-symboles = "".join(re.findall(r"<symbol.*?</symbol>", sprite, re.S)).replace("z-m", "zM")
+symboles = "".join(re.findall(r"<symbol.*?</symbol>", sprite, re.S))
 
 # Icônes qui manquent au jeu de SCRIBB, dessinées dans la même famille (grille 24, trait 1,8, arrondis).
 PLUS = {
