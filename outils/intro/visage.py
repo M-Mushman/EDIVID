@@ -1,6 +1,8 @@
 """Recolle le visage de la photo d'origine sur une animation Wan, image par image (processeur seul, sans carte).
 
-Usage : python visage.py <anim.mp4> <photo.jpg> <sortie.mp4> [agrandissement=3 en horizontal, 2 en vertical]
+Usage : python visage.py <anim.mp4> <photo.jpg> <sortie.mp4> [agrandissement=3 en horizontal, 2 en vertical] [echelle]
+    echelle : rapport approximatif photo → animation (0,88 pour une fenêtre serrée de fenetre.py) ; sinon déduit de la
+    mise en page d'etendre_flux.py.
 
 Sur une pose en pied, le visage ne fait qu'une cinquantaine de pixels dans l'image de Wan (1280×704) : le modèle le
 redessine à chaque image et les traits dérivent (yeux baveux, visage méconnaissable). Ici :
@@ -37,14 +39,15 @@ def lire(video: Path) -> tuple[np.ndarray, int, int]:
     return np.frombuffer(brut, np.uint8).reshape(-1, h, w, 3), w, h
 
 
-def recaler(photo: np.ndarray, image0: np.ndarray) -> np.ndarray:
+def recaler(photo: np.ndarray, image0: np.ndarray, echelle: float | None = None) -> np.ndarray:
     """Affinité 2×3 photo → image de l'animation, par points SIFT appariés."""
     sift = cv2.SIFT_create(6000)
     gp, gi = cv2.cvtColor(photo, cv2.COLOR_RGB2GRAY), cv2.cvtColor(image0, cv2.COLOR_RGB2GRAY)
     # La photo réduite à peu près à l'échelle de l'animation, pour des descripteurs comparables : elle y tient toute
-    # la hauteur (horizontal), 62 % de la hauteur ou toute la largeur (vertical ; mise en page d'etendre_flux.py).
+    # la hauteur (horizontal), 62 % de la hauteur ou toute la largeur (vertical ; mise en page d'etendre_flux.py),
+    # sauf échelle donnée (fenêtre serrée).
     h0, w0 = image0.shape[:2]
-    r = min(w0 / photo.shape[1], h0 / photo.shape[0], (0.62 * h0 / photo.shape[0]) if h0 > w0 else 1.0)
+    r = echelle or min(w0 / photo.shape[1], h0 / photo.shape[0], (0.62 * h0 / photo.shape[0]) if h0 > w0 else 1.0)
     petite = cv2.resize(gp, None, fx=r, fy=r, interpolation=cv2.INTER_AREA)
     kp, dp = sift.detectAndCompute(petite, None)
     ki, di = sift.detectAndCompute(gi, None)
@@ -194,7 +197,8 @@ def main() -> None:
     k = float(sys.argv[4]) if len(sys.argv) > 4 else (3.0 if w > h else 2.0)
     W, H = round(w * k / 2) * 2, round(h * k / 2) * 2
     photo = cv2.cvtColor(cv2.imread(str(photo_f)), cv2.COLOR_BGR2RGB)
-    A = np.vstack([recaler(photo, images[0]), [0, 0, 1]])  # photo → animation
+    echelle = float(sys.argv[5]) if len(sys.argv) > 5 else None
+    A = np.vstack([recaler(photo, images[0], echelle), [0, 0, 1]])  # photo → animation
     f = visage(photo)
     taille = float(f[3])  # hauteur du visage sur la photo
     masque_photo = masque_ellipse(photo.shape[:2], f, 0.07 * taille)
