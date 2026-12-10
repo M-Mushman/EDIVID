@@ -52,7 +52,11 @@ def transcrire(audio: np.ndarray, duree: float) -> list[dict]:
     precharger_cuda()
     from faster_whisper import WhisperModel
     modele = WhisperModel("large-v3", device="cuda", compute_type="float16")
-    segments, _ = modele.transcribe(audio, language="fr", word_timestamps=True, beam_size=5)
+    # Chaque fenêtre est transcrite sans le texte de la précédente, et seulement là où une voix est détectée : sinon,
+    # sur une séance où l'on compte à voix haute, le modèle se met à réciter des nombres à la place des phrases
+    # (constaté sur un rush de 22 min : 563 « mots » dont 5 vrais, contre 1 032 dont 653 vrais avec ces réglages).
+    segments, _ = modele.transcribe(audio, language="fr", word_timestamps=True, beam_size=5,
+                                    condition_on_previous_text=False, vad_filter=True)
     mots = []
     for seg in segments:
         for m in seg.words:
