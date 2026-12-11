@@ -336,7 +336,17 @@ function poserInfobulles(racine) {
     aide.dataset.ib = '1';
     aide.classList.add('sr-only');
     hote.dataset.aide = '1';
-    hote.title = aide.textContent.trim();
+    titrerReglage(hote);
+  }
+  // Le titre d'un réglage passe lui aussi dans l'infobulle (décision produit du 2026-12-11) ; ses marques
+  // (« en direct », « au prochain aperçu ») sortent du titre pour rester visibles.
+  for (const titre of racine.querySelectorAll('.reglage-titre:not([data-ib])')) {
+    titre.dataset.ib = '1';
+    const marques = [...titre.querySelectorAll(':scope > .marque')];
+    if (marques.length) titre.after(...marques);
+    titre.classList.add('sr-only');
+    const hote = titre.closest('.reglage') || titre.parentElement;
+    if (hote) titrerReglage(hote);
   }
   for (const lab of racine.querySelectorAll('.ligne-champ:not([data-ib]) > label:first-child')) {
     const ligne = lab.parentElement;
@@ -345,15 +355,30 @@ function poserInfobulles(racine) {
     if (!el) continue;
     const texte = lab.textContent.trim();
     const saisie = el.matches('input, textarea, select') ? el : el.querySelector('input, textarea, select');
-    if (!saisie) continue;
-    if (!saisie.getAttribute('aria-label')) saisie.setAttribute('aria-label', texte);
-    if (saisie.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]), textarea')) {
-      if (!saisie.placeholder) saisie.placeholder = texte;
-      if (!saisie.title) saisie.title = texte;
+    if (!saisie) {
+      // Un groupe de boutons (segments) : l'étiquette devient l'infobulle et le nom du groupe.
+      if (!el.querySelector('button')) continue;
+      if (!el.getAttribute('role')) el.setAttribute('role', 'group');
+      if (!el.getAttribute('aria-label')) el.setAttribute('aria-label', texte);
+      if (!el.title) el.title = texte;
       lab.classList.add('sr-only');
+      continue;
     }
+    if (!saisie.getAttribute('aria-label')) saisie.setAttribute('aria-label', texte);
+    if (saisie.matches('input[type=checkbox], input[type=radio], input[type=file]')) continue;
+    if (!saisie.title) saisie.title = texte;
+    if (saisie.matches('input:not([type=range]):not([type=color]), textarea') && !saisie.placeholder) saisie.placeholder = texte;
+    lab.classList.add('sr-only');
   }
   for (const c of racine.querySelectorAll('input[type=range]')) remplirCurseur(c);
+}
+/** Infobulle d'un réglage : son titre, puis son aide. */
+function titrerReglage(hote) {
+  const titre = hote.querySelector('.reglage-titre');
+  const aide = hote.querySelector(':scope > .reglage-aide[data-ib]');
+  const t = titre ? titre.textContent.trim() : '';
+  const a = aide ? aide.textContent.trim() : '';
+  hote.title = t && a ? `${t} — ${a}` : (t || a);
 }
 function remplirCurseur(c) {
   const min = Number(c.min || 0), max = Number(c.max || 100), v = Number(c.value);
@@ -367,7 +392,7 @@ document.addEventListener('input', (e) => { if (e.target instanceof HTMLInputEle
       // Une aide déjà passée en infobulle dont le texte change (réglage dépendant d'un autre) : l'infobulle suit.
       const el = m.target.nodeType === 1 ? m.target : m.target.parentElement;
       const aide = el?.closest?.('.reglage-aide[data-ib]');
-      if (aide && aide.parentElement) aide.parentElement.title = aide.textContent.trim();
+      if (aide && aide.parentElement) titrerReglage(aide.parentElement);
     }
     if (prevu) return;
     prevu = true;

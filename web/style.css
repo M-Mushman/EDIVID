@@ -361,8 +361,9 @@ select.puce { appearance: none; -webkit-appearance: none; padding: 1px 20px 1px 
 .reglage { padding: 8px 0; }
 .reglage-tete { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .reglage-titre { font-family: var(--font-round); font-weight: 700; font-size: 13.5px; }
-/* L'aide d'un réglage vit dans l'infobulle (title) ; un ⓘ discret le signale. */
-.reglage[data-aide] > .reglage-tete .reglage-titre::after, .reglage[data-aide] > .reglage-titre::after { content: "ⓘ"; margin-left: 5px; font-weight: 400; color: var(--texte-3); font-size: 12px; }
+/* Le titre et l'aide d'un réglage vivent dans l'infobulle (title) du réglage. */
+.reglage[title] { cursor: help; }
+.reglage-tete:has(> .reglage-titre.sr-only) { justify-content: flex-start; }
 .reglage-aide { font-size: 12.5px; color: var(--texte-2); margin-top: 3px; }
 .reglage .marque { font-size: 11px; color: var(--accent); background: var(--accent-doux); border-radius: 999px; padding: 1px 6px; margin-left: 6px; font-weight: 600; }
 .segments { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 8px; background: var(--bg); border: 1px solid var(--border); padding: 3px; border-radius: var(--m-radius-md);
